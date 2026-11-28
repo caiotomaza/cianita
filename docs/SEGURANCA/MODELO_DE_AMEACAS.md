@@ -107,3 +107,6 @@ Reduz superfície de host/origem, cache, framing, recursos externos e privilégi
 
 ## Tarefa 22 — extração e índice de documentos
 Texto extraído é conteúdo privado; não registrar texto, termos, trechos ou nomes. Fonte rejeitada/quarentenada, saída inválida ou versão divergente não publica; ACL direta consultada na publicação e consulta PostgreSQL de laboratório. Revogação após commit não depende de remoção assíncrona da linha. Abas ocultas e caches de fórmula excluídos no corpus; PDF ativo não aprovado na fixture, sem detector geral. Riscos: resultado forjado, scanner indisponível, corrida em voo, vazamento por timing/SQL/APM, saturação e ACL granular ainda não operacionais. [ADR 0009](../DECISOES/0009-busca-autorizada.md).
+
+## Tarefa 23 — grafo e preferências
+Filtrar antes de resolver e serializar; sem grau, contagem, nomes ou arestas do universo privado, sem aliases/caminhos brutos. Preferências de outro ator/cofre negadas; revogação observada limpa cliente, resposta tardia recusada. Risco residual de corrida em voo, timing, origem incompleta e retenção de preferências; D01/D02/D05/D08 pendentes. [ADR 0005](../DECISOES/0005-caminhos-logicos.md).

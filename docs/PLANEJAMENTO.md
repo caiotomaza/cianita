@@ -113,3 +113,5 @@ A [ERS CIANITA-ERS-001 rev. 0.1](BASELINE_ERS_001.md) propõe decomposição de 
 **Tarefa 21:** [matriz](MATRIZ_HOMOLOGACAO_ERS.md) e [relatório](DESENVOLVIMENTO/HOMOLOGACAO_ALPHA.md) auditam os incrementos. Gate final bloqueado; retornar à ordem crítica F1.2 (#4) → F1 (#3) → ACL (#6) → acervo/portabilidade (#5) conforme decisões aceitas. Não promover main, não anunciar candidata aprovada.
 
 **Tarefa 22 (F4/P2):** PoC e ensaios isolados de texto documental; escopo de operação permanece diferido, condicionado à aprovação formal e aos bloqueadores #3/#4/#6. [ADR 0009](DECISOES/0009-busca-autorizada.md).
+
+**Tarefa 23 (F4/P2):** navegação candidata por lista de adjacência, outline e favoritos; operação diferida, sem promoção de RF-18 ou gate alpha. [ADR 0005](DECISOES/0005-caminhos-logicos.md).

@@ -168,6 +168,28 @@ final class ReferenceGraphCandidate
         return $sources;
     }
 
+    /** Somente IDs/versionamento e arestas resolvidas no snapshot visível; sem graus ou totais globais. */
+    public function graph(): ?array
+    {
+        $nodes = [];
+        $edges = [];
+        foreach ($this->notes as $id => $note) {
+            $nodes[] = ['id' => $id, 'version' => $note['version']];
+            foreach ($note['links'] as $ordinal => $link) {
+                $target = $this->resolve($id, $ordinal)['id'] ?? null;
+                if ($target !== null) {
+                    $edges[$id.':'.$target] = ['from' => $id, 'to' => $target];
+                    if (count($edges) > 512) {
+                        return null;
+                    }
+                }
+            }
+        }
+        ksort($edges, SORT_STRING);
+
+        return ['nodes' => $nodes, 'edges' => array_values($edges)];
+    }
+
     /** Simulação de caminho com referências preservadas; não emite ordem de escrita. */
     public function previewRename(string $id, int $expectedVersion, string $newPath): ?array
     {

@@ -74,3 +74,6 @@ Proprietário ativo ou admin delegado com capacidade específica e escopo verifi
 
 ## Tarefa 19 — auditoria candidata
 Leitura da trilha exige operador de instância ativo, capacidade explícita, reautenticação e geração atual. Propriedade de cofre, editor/leitor e admin de instância sem capacidade não concedem acesso; papel candidato não existe em produção e não concede acesso a conteúdo. Ver [ADR 0011](../DECISOES/0011-hardening-operacional.md).
+
+## Tarefa 23 — grafo, outline e favoritos (proposta)
+Leitura de nós/arestas e outline exige read atual por nota; favorito próprio admite proprietário/editor/leitor autorizados, nunca outro usuário ou cofre. Sem permissão pela preferência, sem divulgação de destino privado, grau global ou título de nota invisível. Revogação torna preferência invisível sem apagar registro interno. Grupo/pasta apenas AclCandidate de laboratório; ACL direta em PG real, não nova Policy/HTTP. [ADR 0005](../DECISOES/0005-caminhos-logicos.md).

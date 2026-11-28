@@ -202,3 +202,6 @@ A [matriz de homologação](MATRIZ_HOMOLOGACAO_ERS.md) atualiza a evidência da 
 
 ### Tarefa 22 — evidência candidata de texto documental
 CX-RF-34 P2, CX-RNF-01/03/07 e T02/T05: projeção PDF/DOCX/XLSX, FTS temporária, revogação direta e reserva Redis de laboratório conforme [ADR 0009](DECISOES/0009-busca-autorizada.md). Sem aprovação D02/D03/D04/D05/D06/D08, acervo persistente, scanner, fila/worker, ACL granular ou busca ativa.
+
+### Tarefa 23 — navegação opcional
+CX-RF-24 P2 e CX-RNF-01/05, T01/T08 parciais: grafo/outline/favoritos em snapshot candidato, ensaios de ACL direta, regras de grupos/pastas e interface descartável. RF-18 P3 preservado; D08 e ACL granular não aprovadas, sem persistência/ativação. [ADR 0005](DECISOES/0005-caminhos-logicos.md).

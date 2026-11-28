@@ -108,7 +108,7 @@ CADDY
 docker run --rm -d --name cianita-tls-lab --network cianita_backend \
   --env-file .env -e APP_DEBUG=false --cap-drop ALL --security-opt no-new-privileges \
   --mount "type=bind,source=$lab_dir/Caddyfile,target=/etc/caddy/Caddyfile,readonly" \
-  cianita:local >/dev/null
+  cianita:local frankenphp run --config /etc/caddy/Caddyfile --adapter caddyfile >/dev/null
 ok=0
 for attempt in $(seq 1 30); do
   if docker exec cianita-tls-lab php -r '

@@ -63,7 +63,7 @@ Registro de mudanças integradas em português brasileiro. A seção [Não lanç
 
 ### Segurança
 
-- Hardening da alpha local (tarefa 19): bloqueio de hosts não-loopback, CSP/no-store e demais headers, CORS externo desabilitado, cookies de sessão host-only/HttpOnly/SameSite=Lax e Secure em HTTPS reconhecido; readiness CLI, rede backend interna, cap-drop e no-new-privileges no app/worker. PoCs isoladas de TOTP/recuperação, revogação, sinais e auditoria; sem 2FA ativa, acesso remoto, schema ou migração. Refs RF-16/17, RNF-02/08/12; ADR 0011.
+- Hardening da alpha local (tarefa 19): bloqueio de hosts não-loopback, CSP/no-store e demais headers, CORS externo desabilitado, cookies de sessão host-only/HttpOnly/SameSite=Lax e Secure em HTTPS reconhecido; readiness CLI, rede backend interna, cap-drop e no-new-privileges no app/worker; remove a capacidade de arquivo herdada do FrankenPHP para executar sem privilégios em porta alta. PoCs isoladas de TOTP/recuperação, revogação, sinais e auditoria; sem 2FA ativa, acesso remoto, schema ou migração. Refs RF-16/17, RNF-02/08/12; ADR 0011.
 
 - Autoriza a ação no cofre antes de resolver UUID de nota e consulta exclusivamente pela relação do cofre, inclusive restauração; UUID inválido e nota ausente/fora do cofre retornam 404 para ator autorizado, sem consulta global. Ator sem capacidade recebe 403 independentemente do UUID. Testes negativos e preservação de hash. Refs [#6](https://github.com/caiotomaza/cianita/issues/6).
 

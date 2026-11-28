@@ -24,6 +24,11 @@ COPY --from=frontend /app/public/build /app/public/build
 COPY docker/Caddyfile /etc/caddy/Caddyfile
 RUN mkdir -p /app/storage/app/private /app/storage/framework/cache/data /app/storage/framework/sessions /app/storage/framework/views /app/storage/logs /app/bootstrap/cache /data /config \
     && chown -R www-data:www-data /app/storage /app/bootstrap/cache /data /config
+# O runtime usa portas >1024: retirar a capacidade de arquivo herdada,
+# senão cap_drop ALL pode impedir execve do FrankenPHP (EPERM).
+RUN set -eu; binary="$(command -v frankenphp)"; \
+    if [ -n "$(getcap "$binary")" ]; then setcap -r "$binary"; fi; \
+    test -z "$(getcap "$binary")"
 ENV SERVER_NAME=:8080
 USER www-data
 EXPOSE 8080

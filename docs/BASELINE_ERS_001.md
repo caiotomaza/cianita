@@ -187,3 +187,6 @@ CX-RF-26/27/28–32, CX-RNF-01/05/07 e T05/T08: PoC de leitura OOXML XLSX, abas 
 
 ## Atualização de rastreabilidade — tarefa 17
 RF-12 P2 preservado; CX-RF-33, CX-RNF-01/07/08, T01/T02 parciais: PoC de busca PostgreSQL por título, tags/propriedades e texto de revisão verificada, ACL direta atual, total/sugestões e rebuild; sem rota, UI, caminhos, ACL de grupo/pasta ou acervo operacional. D08 não aprovada; ver [ADR 0009](DECISOES/0009-busca-autorizada.md).
+
+### Tarefa 18 — evidência parcial de portabilidade
+RF-11, RNF-06, CX-RF-35–37, CX-RNF-01/07, T02/T05/T06: [ADR 0010](DECISOES/0010-portabilidade-cofres.md), PoC de manifesto, ZIP real, prévia, escopo e ticket, ensaio externo. Não substitui matriz nem aprova D02/D04/D05; sem operações ativas ou homologação, #5 aberta.

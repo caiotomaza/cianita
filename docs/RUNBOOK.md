@@ -94,3 +94,6 @@ O ensaio `python3 tests/integration/xlsx_probe.py` é exclusivo de runner descar
 
 ## Busca textual — laboratório não operacional
 No job PostgreSQL descartável, CI=true e CIANITA_SEARCH_LAB=1, executar `vendor/bin/phpunit tests/Integration/SearchPostgresCandidateTest.php` seguido de `vendor/bin/phpunit tests/Integration/SearchCommittedRevocationTest.php`; somente banco/fixtures de teste. Tabela temporária em transação, sem migration; não executar com dados reais, não registrar termos/trechos/planos reais. Ver [ADR 0009](DECISOES/0009-busca-autorizada.md).
+
+## Portabilidade — laboratório não operacional
+Somente em runner CI descartável: CI=true CIANITA_PORTABILITY_LAB=1 python3 tests/integration/portability_probe.py. Usa fixtures sintéticas e diretório temporário exclusivo; não aponta para cofres reais, não restaura instâncias. Ver [ADR 0010](DECISOES/0010-portabilidade-cofres.md).

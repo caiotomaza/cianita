@@ -36,6 +36,13 @@ jobs:
           php artisan key:generate --force
           php artisan test
 
+      - name: Integração ZIP real e ensaio de portabilidade externo
+        env:
+          CIANITA_PORTABILITY_LAB: '1'
+        run: |
+          vendor/bin/phpunit tests/Integration/PortableZipCandidateTest.php
+          python3 tests/integration/portability_probe.py
+
   frontend:
     runs-on: ubuntu-24.04
     steps:

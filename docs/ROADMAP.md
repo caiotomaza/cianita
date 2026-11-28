@@ -90,3 +90,6 @@ Parser OOXML candidato, valores armazenados, abas visíveis e grade paginada ens
 
 ### Tarefa 17 — busca textual
 PoC PostgreSQL temporária e estado cliente candidato; RF-12 P2 preservado e promoção CX-RF-33 P1 depende de D08. Caminhos, ACL de grupos/pastas, acervo, índice persistente, UI, revogação concorrente, backup/restore e T01/T02 integrais pendentes. Ver [ADR 0009](DECISOES/0009-busca-autorizada.md).
+
+### Tarefa 18 — portabilidade
+PoC reversível de ZIP/manifesto, colisões, escopo e ticket; ensaio externo sintético. F2b/F2c parciais: importação/exportação reais bloqueadas por integridade, ACL, árvore e acervo não operacionais, D02/D04/D05 e #3/#4/#6. #5 aberta; ver [ADR 0010](DECISOES/0010-portabilidade-cofres.md).

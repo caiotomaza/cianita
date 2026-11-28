@@ -114,3 +114,6 @@ Nenhum endpoint novo. Projeção vinculada por chave de documento/cofre/versão/
 
 ## Tarefa 17 — busca textual (contrato candidato)
 Nenhuma rota publicada. Proposta de POST por sessão/CSRF/no-store para evitar termos em URL; escopo explícito de cofres como filtro, nunca concessão; consulta literal limitada, página de hits com id/cofre/versão/título/trecho de texto simples e total do mesmo conjunto autorizado. Autocomplete de título por prefixo, sem ranking global ou caminho físico. Nunca devolver dados de ancestrais/pastas/documentos sem autorização. Revalidar por requisição, ignorar respostas obsoletas no cliente, não prometer retirada de dados já entregues. Ver [ADR 0009](../DECISOES/0009-busca-autorizada.md).
+
+## Tarefa 18 — contrato candidato de portabilidade
+Nenhuma rota publicada. Futuras prévias/importações exigem sessão/CSRF, capacidade import e confirmação ligada ao hash/versão/escopo; exportação exige export explícito, snapshot e reautorização em criação/publicação/retirada, expiração e no-store. Erros neutros, sem caminhos privados. Ver [ADR 0010](../DECISOES/0010-portabilidade-cofres.md).

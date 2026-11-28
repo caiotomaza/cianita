@@ -126,3 +126,6 @@ XlsxPackageCandidateTest e XlsxGridCandidateTest: ZIP/XML real sintético, cache
 
 ## Tarefa 17 — busca
 SearchTextCandidateTest e SearchProjectionCandidateTest: regras unitárias de normalização, entrada, escopo, snippet, versão/hash e metadados. search-candidate.test.mjs: tickets e respostas obsoletas. SearchPostgresCandidateTest: integração PostgreSQL 17 com schema real, fixtures, filesystem de teste, ranking, acentos, escopo, contagem, sugestões, revogação direta, archive/restore/rebuild, índices e EXPLAIN; mediana e máximo de 10 consultas no corpus sintético sem metas inventadas. SearchCommittedRevocationTest valida retirada confirmada em conexão escritora e nova consulta em conexão leitora READ COMMITTED, sem atualizar índice. Sem HTTP/E2E de busca, grupos/pastas, Redis ou restore integral. Ver [ADR 0009](../DECISOES/0009-busca-autorizada.md).
+
+## Tarefa 18 — portabilidade
+PortableVaultCandidateTest e PortableExportCandidateTest são Unit de regras; PortableZipCandidateTest é Integration com ZIP/FS real sintético. portability_probe.py verifica ZIP com biblioteca Python independente, reempacota e revalida em PHP. Não são E2E da aplicação, PG/Redis de lote, scanner ou restore. T02/T05/T06 parciais. Ver [ADR 0010](../DECISOES/0010-portabilidade-cofres.md).

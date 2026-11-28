@@ -43,6 +43,8 @@ Registro de mudanças integradas em português brasileiro. A seção [Não lanç
 
 - PoC de busca autorizada com FTS PostgreSQL em índice temporário reconstruível, projeção de revisões verificadas, ranking/contagens/autocomplete restritos à ACL direta atual e estado frontend candidato contra respostas obsoletas (tarefa 17, refs #3/#4/#6). Sem ativação, migration ou dependência nova.
 
+- PoC de portabilidade: manifesto versionado, prévia abort/skip, ZIP real sem extração, caminhos/colisões Unicode, filtro de escopo e ticket com expiração; ensaio externo Python e reempacotamento (tarefa 18, refs [#5](https://github.com/caiotomaza/cianita/issues/5)). Sem importação/exportação operacional, schema, dependências ou migração.
+
 ### Alterado
 
 - Governança de entregas: changelog obrigatório, rastreabilidade, revisão documental e evidências por SHA; sincronização do estado alpha, riscos e implantação com as PRs integradas.

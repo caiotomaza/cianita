@@ -76,3 +76,6 @@ Grade de laboratório paginada somente leitura de abas visíveis e valores armaz
 
 ## Tarefa 17 — busca
 PoC de busca por título, tags/propriedades candidatas e texto de revisão Markdown verificada em PostgreSQL; caminhos e acervo pendentes, trecho literal sem renderização HTML. Sem UI ativa; estado candidato limpa resultados/contagens/autocomplete ao observar mudança de autorização. Ver [ADR 0009](../DECISOES/0009-busca-autorizada.md).
+
+## Tarefa 18 — portabilidade candidata
+PoC de inventário ZIP real, nomes/colisões NFC e case fold, prévia abort/skip, manifesto v1 e roundtrip de bytes sintéticos com verificação externa Python. Markdown e referências literais, PNG/JPEG/WebP em triagem; diretórios explícitos, sem .obsidian/plugins/scripts. Não há importação de pasta/ZIP operacional, resolução de referências, publicação ou exportação ativa; não é compatibilidade integral. Ver [ADR 0010](../DECISOES/0010-portabilidade-cofres.md).

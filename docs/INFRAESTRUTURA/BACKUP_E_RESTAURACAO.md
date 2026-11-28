@@ -79,3 +79,6 @@ Logs devem trazer horários, estado, bytes e hashes, nunca conteúdo de notas ou
 
 ## Tarefa 17 — busca derivada
 Índice experimental em pg_temp, sem backup próprio. Índice persistente futuro deve ser reconstruído a partir de fonte pareada restaurada, revisões verificadas e ACL vigente, não restaurado como autoridade ou servido durante reconstrução incompleta. Tratar derivados como dados privados; não registrar termos nem expor dumps. Ver [ADR 0009](../DECISOES/0009-busca-autorizada.md).
+
+## Tarefa 18 — exportação não é backup
+Manifesto portátil candidato contém apenas caminhos lógicos, bytes e metadados do corpus; não contém DB, histórico completo, ACL, chaves ou configuração. Roundtrip ZIP externo de fixture não é restore da instância e não fecha #4. Ver [ADR 0010](../DECISOES/0010-portabilidade-cofres.md).

@@ -98,3 +98,6 @@ Negar partes e relações desconhecidas, DTD/XXE, macros, DDE, links, fórmulas 
 
 ## Tarefa 17 — busca e projeções
 Índice e snippets têm classificação privada; nunca usar índice como ACL, não registrar termos/trechos/parâmetros, não expor caminhos/breadcrumbs de ancestrais privados ou contagens globais. Bound parameters, FTS sem operadores de cliente, limites, comparação de versão/hash e revisão ativa, revogação direta consultada no SQL, texto simples. Riscos residuais: corrida em voo, timing, saturação, corrupção pós-indexação, logs de banco e autorização de grupo/pasta; sem ativação. Ver [ADR 0009](../DECISOES/0009-busca-autorizada.md).
+
+## Tarefa 18 — ZIP de portabilidade
+Recusar traversal, nomes conflitantes, dotfiles, symlinks, tipos especiais, expansão/contagem excessivas, manifesto divergente e formatos fora da triagem. ZIP de laboratório lido sem extrair; conteúdo não executado. Riscos residuais: headers adversariais, TOCTOU, scanner, cotas/timeout reais, publicação parcial, ACL/expiração concorrentes, referência literal a conteúdo privado. Não ativar antes de controles operacionais. Ver [ADR 0010](../DECISOES/0010-portabilidade-cofres.md).

@@ -6,7 +6,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 
-const base = 'http://127.0.0.1:8080';
+// Usar a mesma origem de APP_URL do Compose, inclusive para assets e redirects.
+const base = 'http://localhost:8080';
 if (process.env.CIANITA_SMOKE_LAB !== '1' || process.env.CI !== 'true') {
     throw new Error('Laboratório descartável obrigatório.');
 }
@@ -19,7 +20,7 @@ const browser = spawn(executable, [
     '--headless=new', '--no-sandbox', '--disable-dev-shm-usage',
     '--disable-background-networking', '--disable-component-update', '--no-first-run',
     '--no-default-browser-check', '--remote-debugging-port=0',
-    '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1',
+    '--host-resolver-rules=MAP localhost 127.0.0.1, MAP * ~NOTFOUND, EXCLUDE 127.0.0.1',
     '--user-data-dir=' + profile, 'about:blank',
 ], { stdio: 'ignore', detached: true });
 const exited = new Promise(resolve => browser.once('exit', resolve));
@@ -27,6 +28,8 @@ let ws;
 let seq = 0;
 const pending = new Map();
 const external = [];
+let jsErrors = 0;
+let networkFailures = 0;
 async function until(fn, label, timeout = 15000) {
     const deadline = Date.now() + timeout;
     do {
@@ -106,6 +109,10 @@ try {
             clearTimeout(entry.timer);
             if (message.error) entry.reject(new Error('Operação CDP recusada.'));
             else entry.resolve(message.result);
+        } else if (message.method === 'Runtime.exceptionThrown') {
+            jsErrors++;
+        } else if (message.method === 'Network.loadingFailed') {
+            networkFailures++;
         } else if (message.method === 'Fetch.requestPaused') {
             const event = message.params;
             const local = new URL(event.request.url).origin === base;
@@ -116,6 +123,7 @@ try {
     });
     await send('Page.enable');
     await send('Runtime.enable');
+    await send('Network.enable');
     await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
     await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'light' }] });
     await send('Fetch.enable', { patterns: [{ urlPattern: 'http*://*', requestStage: 'Request' }] });
@@ -158,6 +166,12 @@ try {
 } catch (error) {
     // Registrar a falha do ensaio antes da limpeza, sem HTML ou credenciais.
     console.error('FALHA no ensaio: ' + (error instanceof Error ? error.message : 'erro inesperado'));
+    if (ws?.readyState === WebSocket.OPEN) {
+        try {
+            const state = await evaluate('({origin:location.origin, path:location.pathname, ready:document.readyState, login:!!document.querySelector("#email"), shell:!!document.querySelector("#app"), mounted:!!document.querySelector("select"), busy:!!document.querySelector("main[aria-busy=true]")})');
+            console.error('Diagnóstico redigido: ' + JSON.stringify({state, jsErrors, networkFailures, blocked:external.length}));
+        } catch { console.error('Contexto do navegador indisponível para diagnóstico.'); }
+    }
     throw error;
 } finally {
     if (ws?.readyState === WebSocket.OPEN) {

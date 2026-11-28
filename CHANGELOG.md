@@ -17,6 +17,8 @@ Registro de mudanças integradas em português brasileiro. A seção [Não lanç
 
 ### Segurança
 
+- Atualização direcionada de Symfony HTTP Foundation, HTTP Kernel, Mailer e Routing para 8.1.12; corrige os cinco avisos da [#15](https://github.com/caiotomaza/cianita/issues/15), sem alterar composer.json, licença ou schema. Lock gerado pelo Composer e sujeito à CI integral.
+
 - Exclusão de artefatos, backups, logs locais e conteúdo privado do contexto de build Docker. Revisar imagens construídas anteriormente caso tenham recebido dados locais; a exclusão não remove imagens anteriores.
 
 ### Compatibilidade e migrações

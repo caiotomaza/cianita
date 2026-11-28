@@ -43,7 +43,7 @@ class NavigationCandidateTest extends TestCase
 
     public function test_outline_uses_ast_not_fences_frontmatter_html_or_link_destinations(): void
     {
-        $source = "---\ntitle: Fixture\n---\n# **Início** e \`código\`\n\nSubtítulo\n---------\n\n~~~md\n# Falso\n~~~\n\n### [rótulo](privado.md) ![oculto](foto.png)\n\n### Repetido\n### Repetido";
+        $source = "---\ntitle: Fixture\n---\n# **Início** e `código`\n\nSubtítulo\n---------\n\n~~~md\n# Falso\n~~~\n\n### [rótulo](privado.md) ![oculto](foto.png)\n\n### Repetido\n### Repetido";
         $outline = MarkdownMetadataCandidate::analyze($source, true)['outline'];
         $this->assertSame([
             ['ordinal' => 0, 'level' => 1, 'text' => 'Início e código'],

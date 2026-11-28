@@ -84,3 +84,6 @@ Estado candidato TS e laboratório de renderização PDF.js real com release pin
 
 ### Tarefa 15 — leitor DOCX
 Subconjunto candidato OOXML, contrato de conversão e ensaio LibreOffice/PDF.js em laboratório; sem ativação. D03/D04, acervo/ACL, scanner, fila, publicação e T05/T08 integrais pendentes. Ver [ADR 0008](DECISOES/0008-previews-isolados.md).
+
+### Tarefa 16 — grade XLSX
+Parser OOXML candidato, valores armazenados, abas visíveis e grade paginada ensaiada sem ativação. D03/D04, ACL, quarentena, persistência de derivados e T05/T08 integrais pendentes. Ver [ADR 0008](DECISOES/0008-previews-isolados.md).

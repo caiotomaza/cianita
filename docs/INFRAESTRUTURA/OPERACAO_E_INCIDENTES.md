@@ -49,3 +49,6 @@ Desabilitar conversão se isolamento, quota, autorização ou scanner não compr
 
 ## Tarefa 15 — ensaio DOCX
 Executar python3 tests/integration/docx_probe.py somente em runner descartável CI com PHP intl/zip/dom e Docker/Chrome. Não passar arquivos reais, não habilitar conversor no worker global. Timeout termina contêiner antes de retry; saída ausente ou inválida nunca publica. Sem stderr privado no log; preservar original. Ver [ADR 0008](../DECISOES/0008-previews-isolados.md).
+
+## Tarefa 16 — laboratório XLSX
+Executar python3 tests/integration/xlsx_probe.py somente em CI descartável com PHP ZIP, Docker, Node 22 e dependências npm travadas. Não enviar dados reais. Sandbox recebe stdin, sem rede/mounts, com limites e timeout; preservar hash do original e não registrar conteúdo. Sem serviço de produção ou leitor ativo. Ver [ADR 0008](../DECISOES/0008-previews-isolados.md).

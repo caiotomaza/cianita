@@ -27,3 +27,6 @@ O leitor PDF da tarefa 14 permanece experimental e não está disponível na int
 
 ## DOCX — indisponível na aplicação
 O leitor de DOCX permanece experimental; futura leitura paginada por PDF derivado, sem edição, com fontes locais e layout aproximado. Não usar arquivos reais no laboratório nem prometer fidelidade absoluta. Arquivos incompatíveis não são convertidos; download depende de autorização/política ainda pendentes.
+
+## XLSX — indisponível na aplicação
+Leitor experimental de valores armazenados em abas visíveis, sem recálculo ou edição. Fórmula sem cache recebe indicação; datas seriais são rotuladas, não convertidas. Arquivos comuns com estilos ou recursos fora do subconjunto podem ser incompatíveis. Não usar arquivos reais no laboratório. Download do original depende de autorização/política pendentes.

@@ -88,3 +88,6 @@ O ensaio foi aprovado no [SHA integrado da PR #13](https://github.com/caiotomaza
 ## Contas e recuperação (restrição atual)
 
 O CLI `cianita:user:create` apenas provisiona contas locais; não promove administrador, não cria espaço pessoal e não redefine senha de conta existente. Não excluir usuário, manipular hash ou transferir propriedade manualmente para recuperar acesso. A [ADR candidata 0004](DECISOES/0004-identidade-e-espacos.md) descreve proposta pendente de política e ensaio. O smoke de laboratório acrescenta logout/CSRF/replay e limitação de tentativas com credenciais sintéticas; nunca usar o smoke em instância com dados importantes.
+
+## Leitor XLSX — laboratório não operacional
+O ensaio `python3 tests/integration/xlsx_probe.py` é exclusivo de runner descartável com dados sintéticos; consulte [operação](INFRAESTRUTURA/OPERACAO_E_INCIDENTES.md) e [ADR 0008](DECISOES/0008-previews-isolados.md). Não disponibilizar leitor ou converter documentos reais antes dos gates P0 e decisões pendentes.

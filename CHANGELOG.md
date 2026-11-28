@@ -39,6 +39,8 @@ Registro de mudanças integradas em português brasileiro. A seção [Não lanç
 
 - PoC DOCX: leitura limitada de ZIP/XML real, comando fixo de conversão, hash/limites de derivado e ensaio LibreOffice headless isolado com corpus sintético; leitor PDF reutilizado no laboratório. Sem ativação, novos endpoints, migrações ou dependências de runtime (tarefa 15, refs #3/#4/#6).
 
+- PoC XLSX de leitura somente leitura: parser ZIP/XML de valores armazenados, projeção de abas visíveis, paginação com escopo/hash e grade de laboratório; novo gate de sandbox e navegador. Sem ativação, cálculo de fórmulas, migração ou dependência de runtime (tarefa 16, refs #3/#4/#6).
+
 ### Alterado
 
 - Governança de entregas: changelog obrigatório, rastreabilidade, revisão documental e evidências por SHA; sincronização do estado alpha, riscos e implantação com as PRs integradas.

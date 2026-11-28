@@ -181,3 +181,6 @@ CX-RF-25/26/28–32, CX-RNF-01/05/06, T05/T08: PoC TS de estado de leitor e ensa
 
 ## Atualização de rastreabilidade — tarefa 15
 CX-RF-26/27/28–32, CX-RNF-01/06/07, T05/T08: validação limitada DOCX ZIP/XML real, regras de conversão e laboratório LibreOffice/PDF.js; sem aceite integral, D03/D04 pendentes. RF-10 preservado. Ver [ADR 0008](DECISOES/0008-previews-isolados.md).
+
+## Atualização de rastreabilidade — tarefa 16
+CX-RF-26/27/28–32, CX-RNF-01/05/07 e T05/T08: PoC de leitura OOXML XLSX, abas visíveis, cache armazenado, paginação e laboratório Docker/Chrome; RF-10 preservado. D03/D04 pendentes, sem aceite integral ou ativação. Ver [ADR 0008](DECISOES/0008-previews-isolados.md).

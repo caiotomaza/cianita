@@ -69,7 +69,8 @@ final class XlsxPackageCandidate
                 $parts[$name] = self::xml($data);
             }
             $sheets = self::workbook($parts);
-            self::ensure(hash_file('sha256', $path) === $hash);
+            self::ensure(hash_file('sha256', $path) === $hash
+                && strlen(json_encode($sheets, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE)) <= 4 * 1024 * 1024);
 
             return ['sha256' => $hash, 'size' => $size, 'renderer' => self::RENDERER, 'sheets' => $sheets];
         } catch (DomainException) {
@@ -240,7 +241,7 @@ final class XlsxPackageCandidate
             $fold = mb_convert_case($name, MB_CASE_FOLD, 'UTF-8');
             $state = $node->getAttribute('state');
             $target = $links[$node->getAttributeNS(self::R, 'id')] ?? '';
-            self::ensure(self::children($node) === [] && mb_strlen($name) >= 1 && mb_strlen($name) <= 31
+            self::ensure(self::children($node) === [] && mb_strlen($name, 'UTF-8') >= 1 && mb_strlen($name, 'UTF-8') <= 31
                 && preg_match('~[\p{C}\[\]:*?/\\\\]~u', $name) === 0
                 && preg_match('/\A[1-9][0-9]{0,8}\z/', $sheetId) === 1
                 && ! isset($ids[$sheetId]) && ! isset($names[$fold])

@@ -11,3 +11,6 @@ PDF.js v6.5.438, Mozilla Foundation e contribuidores, Apache-2.0 ([licença upst
 
 ## LibreOffice e fontes — laboratório não distribuído
 LibreOffice Writer, The Document Foundation e contribuidores, [licenças upstream](https://www.libreoffice.org/licenses/) (MPL-2.0, contribuições MPL/LGPLv3+ e componentes de terceiros com termos próprios). Pacotes Debian autenticados no build de CI; fontes Liberation e Poppler usados no ensaio, avisos dos pacotes preservados na imagem descartável. Sem distribuição no runtime Cianita, sem alteração AGPL-3.0-only; antes da adoção conferir versões, licenças transitivas e SBOM. Ver [ADR 0008](DECISOES/0008-previews-isolados.md).
+
+## XLSX — parser candidato
+Código de projeto AGPL-3.0-only, sem motor de cálculo adicional. Usa extensões PHP ZIP/DOM (ver [licenças PHP](https://www.php.net/license/)), [libzip BSD-3-Clause](https://libzip.org/license/) e [libxml2 MIT](https://github.com/GNOME/libxml2/blob/master/Copyright), já previstos no runtime; preservar avisos das versões efetivas. Base FrankenPHP pinada e extensões no laboratório, sem mudança de locks do app; validar SBOM e advisories antes de ativar. Ver [ADR 0008](DECISOES/0008-previews-isolados.md).

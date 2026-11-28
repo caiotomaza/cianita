@@ -129,3 +129,6 @@ SearchTextCandidateTest e SearchProjectionCandidateTest: regras unitárias de no
 
 ## Tarefa 18 — portabilidade
 PortableVaultCandidateTest e PortableExportCandidateTest são Unit de regras; PortableZipCandidateTest é Integration com ZIP/FS real sintético. portability_probe.py verifica ZIP com biblioteca Python independente, reempacota e revalida em PHP. Não são E2E da aplicação, PG/Redis de lote, scanner ou restore. T02/T05/T06 parciais. Ver [ADR 0010](../DECISOES/0010-portabilidade-cofres.md).
+
+## Tarefa 19 — hardening local
+Unit LocalHttpPolicyTest, ReadinessTest, SecondFactorCandidateTest e OperationalSignalsCandidateTest; Feature LocalSecurityHeadersTest. operation_probe.sh usa runner descartável, para/reinicia Redis e PostgreSQL sem remover volumes, verifica readiness 0/1, privilégio/portas e segunda instância efêmera apenas em rede interna. Smoke HTTP/CSRF/brute force e navegador existentes continuam gates. TLS/proxy real, 2FA concorrente/recuperação HTTP, alertas e auditoria operacional ainda não testáveis; T09 parcial. Ver [ADR 0011](../DECISOES/0011-hardening-operacional.md).

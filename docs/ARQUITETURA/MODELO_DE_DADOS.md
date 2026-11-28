@@ -119,3 +119,6 @@ PoC de análise e grafo em memória; não há tabela de tags, links ou proprieda
 
 ## Tarefa 18 — portabilidade
 Sem schema novo. Candidato de lote futuro: operação, ator, cofre, pasta, geração ACL/árvore, manifesto/hash, versões esperadas, quota/reserva e journal; estado não visível até commit verificado. Exportação: snapshot de versões, artefato privado, hash, expiração e geração ACL; não persistir ACL de terceiros no ZIP. Ver [ADR 0010](../DECISOES/0010-portabilidade-cofres.md).
+
+## Tarefa 19 — identidade e auditoria propostas
+Sem schema novo. Futuro segundo fator: segredo protegido, contador consumido, geração de credencial, códigos HMAC de uso único e expiração, com atomicidade e revogação de sessões; trilha de auditoria separada por ator/alvo opacos, ação/instante/resultado, retenção D05. Nenhuma conta ou sessão atual recebe MFA. Ver [ADR 0011](../DECISOES/0011-hardening-operacional.md).

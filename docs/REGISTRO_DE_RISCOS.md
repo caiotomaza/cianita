@@ -25,3 +25,5 @@ Cada risco deve ter issue/controle verificável, status e evidência de encerram
 **R-01 — atualização experimental (tarefa 03):** FKs separadas, ausência de unicidade de PREPARED, reconciliação parcial e falta de idempotência de criação continuam abertas. A [ADR 0002](DECISOES/0002-consistencia-de-notas.md) registra PoC pura e ensaio de filesystem, não mitigação operacional comprovada. R-02 (restore) permanece bloqueador.
 
 **Tarefa 18:** R-03/R-06/R-08/R-12 permanecem abertos. PoC de portabilidade reduz incerteza de formato, caminhos e hashes, sem mitigar operacionalmente ACL concorrente, publicação de lote, scanner, expansão sob saturação ou perda de referência. Ver [ADR 0010](DECISOES/0010-portabilidade-cofres.md).
+
+**Tarefa 19:** R-05 mitigado parcialmente em laboratório por hosts/headers locais, redes e menor privilégio; exposição por proxy segue bloqueada. R-01/R-02/R-03 e R-12 não encerrados por readiness ou sinais em memória. R-04: auditorias de dependências não equivalem a scanner de imagens/SBOM. Ver [ADR 0011](DECISOES/0011-hardening-operacional.md).

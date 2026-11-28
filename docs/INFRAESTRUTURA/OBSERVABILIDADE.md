@@ -3,7 +3,7 @@
 ## Instrumentação atual
 
 - Endpoint HTTP `GET /up` fornecido pelo Laravel.
-- Healthchecks Compose: app (HTTP `/up`), db (`pg_isready`), redis (`PING`).
+- Healthchecks Compose: app (HTTP `/up` e CLI `cianita:ready`), db (`pg_isready`), redis (`PING`).
 - Logs da aplicação em `stderr` pelo `.env.example`, disponíveis em `docker compose logs`.
 - CI executa build Docker, migrations efêmeras e smoke test `/login`.
 
@@ -41,3 +41,6 @@ Tarefa 08 não cria nem modifica concessões; não há evento de gestão operaci
 
 ## Tarefa 13 — previews (proposta)
 Contabilizar fila/idade, tentativas, duração, bytes temporários, saturação, timeout, revogação e falhas por enum; sem conteúdo, paths, stderr, hash ou nomes privados em logs. Correlacionar execução por ID opaco. PoC não instrumenta filas reais. Ver [ADR 0008](../DECISOES/0008-previews-isolados.md).
+
+## Tarefa 19 — readiness local e sinais candidatos
+cianita:ready (exit 0/1) verifica PG/tabelas, Redis PING e diretório privado/espaço positivo; três categorias sem detalhes privados, sem endpoint HTTP. Healthcheck app combina /up e CLI. Sinais candidatos distinguem desconhecido de saudável e avaliam limites fornecidos para espaço, fila, falhas, reconciliação e idade do backup verificado. Sem coleta, alertas ou auditoria persistente. Ver [ADR 0011](../DECISOES/0011-hardening-operacional.md).

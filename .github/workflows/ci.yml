@@ -179,7 +179,9 @@ jobs:
       - name: Busca experimental em PostgreSQL real, ACL e reconstrução
         env:
           CIANITA_SEARCH_LAB: '1'
-        run: vendor/bin/phpunit tests/Integration/SearchPostgresCandidateTest.php
+        run: |
+          vendor/bin/phpunit tests/Integration/SearchPostgresCandidateTest.php
+          vendor/bin/phpunit tests/Integration/SearchCommittedRevocationTest.php
       - name: SIGKILL real e reconciliação em PostgreSQL descartável
         env:
           APP_ENV: testing

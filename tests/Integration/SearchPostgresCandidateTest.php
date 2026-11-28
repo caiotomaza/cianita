@@ -99,6 +99,10 @@ class SearchPostgresCandidateTest extends TestCase
         $current = $this->projection($note);
         $this->search->rebuild([$current]);
         $this->assertSame(1, $this->search->search($actor->id, [$vault->id], 'chá')['total']);
+        DB::update('UPDATE pg_temp.cianita_search_candidate SET sha256 = ? WHERE id = ?', [str_repeat('b', 64), $note->id]);
+        $this->assertSame(['total' => 0, 'hits' => []], $this->search->search($actor->id, [$vault->id], 'cha'));
+        $this->assertSame([], $this->search->suggest($actor->id, [$vault->id], 'cha'));
+        $this->search->rebuild([$current]);
         try {
             $this->search->rebuild([$current, $current]);
             $this->fail('Reconstrução duplicada deveria falhar.');

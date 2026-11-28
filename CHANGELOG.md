@@ -15,6 +15,8 @@ Registro de mudanças integradas em português brasileiro. A seção [Não lanç
 
 - Prova de conceito pura de classificação de notas legadas e mapeamento candidato de versão, com validação de escopo, estado, referência e hashes fornecidos; testes unitários e proposta na ADR 0002. Refs [#3](https://github.com/caiotomaza/cianita/issues/3). Não habilita migração, altera esquema ou escreve dados.
 
+- PoC isolada de classificação de journal e caminhos UUID, com testes unitários e ensaio Linux de fsync, publicação sem sobrescrita e erro de escrita via /dev/full. Refs [#3](https://github.com/caiotomaza/cianita/issues/3). Não altera o protocolo ativo, não habilita resolução de pendências e não comprova durabilidade física de produção.
+
 ### Alterado
 
 - Governança de entregas: changelog obrigatório, rastreabilidade, revisão documental e evidências por SHA; sincronização do estado alpha, riscos e implantação com as PRs integradas.
@@ -22,6 +24,8 @@ Registro de mudanças integradas em português brasileiro. A seção [Não lanç
 - CI executa testes unitários do manifesto experimental, sem substituir auditoria ou integração. Refs [#16](https://github.com/caiotomaza/cianita/pull/16).
 
 - CI executa testes unitários da classificação de legado separadamente. Refs [#17](https://github.com/caiotomaza/cianita/pull/17).
+
+- Registra propostas de integridade de escopo, resolução auditada e idempotência de criação na ADR 0002; CI mantém provas separadas. Refs [#18](https://github.com/caiotomaza/cianita/pull/18).
 
 ### Segurança
 

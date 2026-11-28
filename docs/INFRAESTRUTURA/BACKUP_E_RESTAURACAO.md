@@ -76,3 +76,6 @@ Logs devem trazer horários, estado, bytes e hashes, nunca conteúdo de notas ou
 ## Tarefa 12 — inclusão futura do acervo no snapshot
 
 [ADR 0007](../DECISOES/0007-originais-privados.md): inventariar originais imutáveis, quarentena, journal, estados de publicação, reservas e políticas de validação no mesmo ponto lógico de DB/volume; preservar temporários relevantes para recuperação supervisionada. Hash/tamanho e vínculo cofre/documento verificados em restore isolado; nunca tornar objeto PREPARED/blocked/quarantined visível por restauração. Derivados separados, não substituem originais; retenção D05 pendente. Nenhum objeto ou schema novo nesta PoC; manifesto atual e backup/restore operacional continuam pendentes (#4).
+
+## Tarefa 17 — busca derivada
+Índice experimental em pg_temp, sem backup próprio. Índice persistente futuro deve ser reconstruído a partir de fonte pareada restaurada, revisões verificadas e ACL vigente, não restaurado como autoridade ou servido durante reconstrução incompleta. Tratar derivados como dados privados; não registrar termos nem expor dumps. Ver [ADR 0009](../DECISOES/0009-busca-autorizada.md).

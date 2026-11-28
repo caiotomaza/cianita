@@ -65,3 +65,6 @@ Ainda não há endpoints, índice persistido ou UI. Candidato: leitor/editor/pro
 ## Tarefa 12 — acervo (proposta)
 
 Leitura/listagem/download e Range de documento ativo e committed somente com leitura atual do objeto/pasta/cofre (proprietário, editor ou leitor autorizado). Upload/rename/move/archive/restore requerem escrita e versão esperada; destino e audiência revalidados. Sem grant, sem acesso; administrador de instância não herda conteúdo. Quarentena, PREPARED, blocked e revisão com hash/política divergente não são servidos/conversíveis nem listados como originais publicados. Operações administrativas de inspeção/recuperação e auditoria ainda a definir, sem leitura implícita do conteúdo. OriginalPublicationCandidate recebe flags de laboratório, não Policy; sem ACL operacional nem endpoints. Ver [ADR 0007](../DECISOES/0007-originais-privados.md).
+
+## Tarefa 17 — busca candidata
+Laboratório cruza titularidade e papéis diretos viewer/editor atuais com escopo e versão/revisão/hash de nota ativa antes de retornar resultados, total e sugestões. Papel de grupo/gestão no pivot não concede leitura, não há ACL de grupo/pasta real. Busca ainda não é operação disponível; [ADR 0009](../DECISOES/0009-busca-autorizada.md).

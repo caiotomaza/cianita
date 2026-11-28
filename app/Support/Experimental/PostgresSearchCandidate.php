@@ -19,7 +19,7 @@ final class PostgresSearchCandidate
 
     private function guard(): void
     {
-        if (getenv('CIANITA_SEARCH_LAB') !== '1' || $this->db->getAttribute(PDO::ATTR_DRIVER_NAME) !== 'pgsql'
+        if (getenv('CI') !== 'true' || getenv('CIANITA_SEARCH_LAB') !== '1' || $this->db->getAttribute(PDO::ATTR_DRIVER_NAME) !== 'pgsql'
             || ! $this->db->inTransaction()) {
             throw new RuntimeException('Laboratório PostgreSQL descartável obrigatório.');
         }
@@ -28,6 +28,7 @@ final class PostgresSearchCandidate
     public function install(): void
     {
         $this->guard();
+        $this->db->exec("SET LOCAL statement_timeout = '2s'");
         $this->db->exec(<<<'SQL'
             CREATE TEMP TABLE cianita_search_candidate (
                 id uuid PRIMARY KEY, vault_id bigint NOT NULL, version integer NOT NULL,
@@ -45,6 +46,18 @@ final class PostgresSearchCandidate
         $this->guard();
         if (! array_is_list($rows) || count($rows) > 2000) {
             throw new RuntimeException('Limite experimental de reconstrução.');
+        }
+        $bytes = 0;
+        foreach ($rows as $row) {
+            foreach (['title_fold', 'metadata', 'body_fold', 'snippet'] as $field) {
+                if (! is_string($row[$field] ?? null)) {
+                    throw new RuntimeException('Projeção experimental inválida.');
+                }
+                $bytes += strlen($row[$field]);
+            }
+            if ($bytes > 8 * 1024 * 1024) {
+                throw new RuntimeException('Limite experimental de reconstrução.');
+            }
         }
         $this->db->exec('SAVEPOINT cianita_search_rebuild');
         try {

@@ -41,6 +41,8 @@ Registro de mudanças integradas em português brasileiro. A seção [Não lanç
 
 - PoC XLSX de leitura somente leitura: parser ZIP/XML de valores armazenados, projeção de abas visíveis, paginação com escopo/hash e grade de laboratório; novo gate de sandbox e navegador. Sem ativação, cálculo de fórmulas, migração ou dependência de runtime (tarefa 16, refs #3/#4/#6).
 
+- PoC de busca autorizada com FTS PostgreSQL em índice temporário reconstruível, projeção de revisões verificadas, ranking/contagens/autocomplete restritos à ACL direta atual e estado frontend candidato contra respostas obsoletas (tarefa 17, refs #3/#4/#6). Sem ativação, migration ou dependência nova.
+
 ### Alterado
 
 - Governança de entregas: changelog obrigatório, rastreabilidade, revisão documental e evidências por SHA; sincronização do estado alpha, riscos e implantação com as PRs integradas.

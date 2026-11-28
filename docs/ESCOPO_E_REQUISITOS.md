@@ -17,7 +17,7 @@ Este é o registro **normativo do comportamento desejado**. Status reconciliados
 | RF-09 | Pastas, links `[[nota]]`, backlinks, tags e frontmatter preservados | P1 | Planejado; PoC de invariantes de árvore, sem pastas operacionais |
 | RF-10 | Upload/download de anexos privados com validação, cotas e políticas | P1 | Planejado |
 | RF-11 | Importar cofres Markdown/Obsidian e exportar ZIP/Markdown com verificação de roundtrip | P1 | Planejado — [#5](https://github.com/caiotomaza/cianita/issues/5) |
-| RF-12 | Busca textual autorizada e indexação reconstruível | P2 | Planejado |
+| RF-12 | Busca textual autorizada e indexação reconstruível | P2 | Planejado; PoC PostgreSQL em laboratório, sem ativação |
 | RF-13 | Gerar backup consistente, restaurar em host limpo e verificar integridade | P0 | Planejado — [#4](https://github.com/caiotomaza/cianita/issues/4) |
 | RF-14 | API externa com tokens por cofre e rate limiting | P2 | Planejado — [#7](https://github.com/caiotomaza/cianita/issues/7) |
 | RF-15 | Webhooks assinados, retries e idempotência para n8n | P2 | Planejado — [#7](https://github.com/caiotomaza/cianita/issues/7) |
@@ -79,3 +79,6 @@ RF-10 preservado. CX-RF-26/27/28–32, CX-RNF-01/06/07 e T05/T08 provisórios/pa
 
 ### Tarefa 16 — evidência delimitada
 RF-10 preservado; CX-RF-26/27/28–32, CX-RNF-01/05/07, T05/T08 provisórios/parciais: parser XLSX limitado, valores armazenados, abas visíveis, chave/hash e paginação candidata, grade experimental e ensaio CI. Sem leitor operacional, upload, scanner, ACL/PG/Redis ou D03/D04 aprovadas. Ver [ADR 0008](DECISOES/0008-previews-isolados.md).
+
+### Tarefa 17 — evidência delimitada
+RF-12 permanece P2; CX-RF-33 P1, CX-RNF-01/07/08, T01/T02 e D08 provisórios. PoC de FTS em índice temporário PostgreSQL, ACL direta, revisão/hash, rebuild, consulta e estado cliente candidato. Sem busca operacional, caminhos, grupos/pastas, acervo ou texto documental. Ver [ADR 0009](DECISOES/0009-busca-autorizada.md).

@@ -91,3 +91,6 @@ O CLI `cianita:user:create` apenas provisiona contas locais; não promove admini
 
 ## Leitor XLSX — laboratório não operacional
 O ensaio `python3 tests/integration/xlsx_probe.py` é exclusivo de runner descartável com dados sintéticos; consulte [operação](INFRAESTRUTURA/OPERACAO_E_INCIDENTES.md) e [ADR 0008](DECISOES/0008-previews-isolados.md). Não disponibilizar leitor ou converter documentos reais antes dos gates P0 e decisões pendentes.
+
+## Busca textual — laboratório não operacional
+No job PostgreSQL descartável, CI=true e CIANITA_SEARCH_LAB=1, executar `vendor/bin/phpunit tests/Integration/SearchPostgresCandidateTest.php`; somente banco/fixtures de teste. Tabela temporária em transação, sem migration; não executar com dados reais, não registrar termos/trechos/planos reais. Ver [ADR 0009](DECISOES/0009-busca-autorizada.md).

@@ -12,7 +12,7 @@ final class LogicalTree
 {
     public static function segment(string $name, int $maxBytes): ?string
     {
-        if ($maxBytes < 1 || strlen($name) > $maxBytes || ! mb_check_encoding($name, 'UTF-8')) {
+        if ($maxBytes < 1 || strlen($name) > $maxBytes || mb_check_encoding($name, 'UTF-8') === false) {
             return null;
         }
 
@@ -36,18 +36,18 @@ final class LogicalTree
     public static function paths(int $vaultId, array $folders, int $maxNodes, int $maxDepth, int $maxSegmentBytes, int $maxPathBytes): ?array
     {
         if ($vaultId < 1 || $maxNodes < 1 || $maxDepth < 1 || $maxSegmentBytes < 1
-            || $maxPathBytes < 1 || ! array_is_list($folders) || count($folders) > $maxNodes) {
+            || $maxPathBytes < 1 || array_is_list($folders) === false || count($folders) > $maxNodes) {
             return null;
         }
 
         $nodes = [];
         $siblings = [];
         foreach ($folders as $folder) {
-            if (! is_array($folder) || ($folder['vault_id'] ?? null) !== $vaultId
-                || ! is_int($folder['id'] ?? null) || $folder['id'] < 1 || isset($nodes[$folder['id']])
-                || ! array_key_exists('parent_id', $folder)
-                || ($folder['parent_id'] !== null && (! is_int($folder['parent_id']) || $folder['parent_id'] < 1))
-                || ! is_string($folder['name'] ?? null)) {
+            if (is_array($folder) === false || ($folder['vault_id'] ?? null) !== $vaultId
+                || is_int($folder['id'] ?? null) === false || $folder['id'] < 1 || isset($nodes[$folder['id']])
+                || array_key_exists('parent_id', $folder) === false
+                || ($folder['parent_id'] !== null && (is_int($folder['parent_id']) === false || $folder['parent_id'] < 1))
+                || is_string($folder['name'] ?? null) === false) {
                 return null;
             }
 
@@ -73,7 +73,7 @@ final class LogicalTree
             $bytes = 0;
             $cursor = $id;
             while ($cursor !== null) {
-                if (! isset($nodes[$cursor]) || isset($seen[$cursor]) || count($segments) >= $maxDepth) {
+                if (isset($nodes[$cursor]) === false || isset($seen[$cursor]) || count($segments) >= $maxDepth) {
                     return null;
                 }
 
@@ -119,7 +119,7 @@ final class LogicalTree
     public static function sameAudienceCandidate(int $sourceVaultId, int $targetVaultId, ?array $before, ?array $after): bool
     {
         if ($sourceVaultId < 1 || $sourceVaultId !== $targetVaultId
-            || ! self::validAudience($before) || ! self::validAudience($after)) {
+            || self::validAudience($before) === false || self::validAudience($after) === false) {
             return false;
         }
 
@@ -137,7 +137,7 @@ final class LogicalTree
 
         $owners = 0;
         foreach ($audience as $id => $role) {
-            if (! is_int($id) || $id < 1 || ! in_array($role, ['owner', 'editor', 'viewer'], true)) {
+            if (is_int($id) === false || $id < 1 || in_array($role, ['owner', 'editor', 'viewer'], true) === false) {
                 return false;
             }
 

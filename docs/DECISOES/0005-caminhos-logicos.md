@@ -1,6 +1,6 @@
 # ADR 0005 — Caminhos lógicos e árvore de pastas
 
-**Status: PROPOSTA, não aprovada.** Tarefa 06, F2a/F2b. CIANITA-ERS-001 rev. 0.1, pp. 5, 6, 8, 18 e 20; RF-09, CX-RF-03/14/23 (provisórios), RNF-01, T01/T06. Dependências: [ADR 0004](0004-identidade-e-espacos.md) não aprovada, #19/#21 integradas como correção/PoCs, identidade e grupos operacionais ausentes; [#3](https://github.com/caiotomaza/cianita/issues/3) e [#4](https://github.com/caiotomaza/cianita/issues/4) abertas. D02/D04/D05 também pendentes.
+**Status: PROPOSTA, não aprovada.** Tarefa 06, F2a/F2b. CIANITA-ERS-001 rev. 0.1, pp. 5, 7, 10, 18 e 20; RF-09, CX-RF-03/14/23 (provisórios), RNF-01, T01/T06. Dependências: [ADR 0004](0004-identidade-e-espacos.md) não aprovada, #19/#21 integradas como correção/PoCs, identidade e grupos operacionais ausentes; [#3](https://github.com/caiotomaza/cianita/issues/3) e [#4](https://github.com/caiotomaza/cianita/issues/4) abertas. D02/D04/D05 também pendentes.
 
 ## Contexto e alternativas
 

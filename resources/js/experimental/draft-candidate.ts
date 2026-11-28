@@ -76,8 +76,13 @@ export class DraftCandidate {
     complete(ticket: Ticket, snapshot: DraftSnapshot): boolean {
         if (!this.#ticket || ticket !== this.#ticket || !this.#base) return false;
         this.#ticket = null;
-        if (!validSnapshot(snapshot) || !sameScope(ticket.scope, snapshot.scope)) {
+        if (snapshot?.scope && !sameScope(ticket.scope, snapshot.scope)) {
             this.revoke();
+            return false;
+        }
+        if (!validSnapshot(snapshot)) {
+            // Resposta inválida não comprova revogação nem falha do commit.
+            this.#phase = 'uncertain';
             return false;
         }
         if (ticket.kind === 'save') {
@@ -105,6 +110,9 @@ export class DraftCandidate {
         this.#ticket = null;
         if ([401, 403, 404, 419].includes(status)) {
             this.revoke();
+        } else if (ticket.kind === 'save' && status === 422) {
+            // O contrato atual valida campos antes de escrever; permitir correção.
+            this.#phase = 'dirty';
         } else {
             this.#phase = status === 409 ? 'conflict' : 'uncertain';
         }

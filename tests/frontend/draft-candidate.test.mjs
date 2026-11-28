@@ -130,5 +130,17 @@ test('tickets inexistentes e dados malformados são rejeitados sem aplicar estad
     assert.equal(d.edit(null), false);
     assert.equal(d.edit(local), true);
     assert.equal(d.complete(d.beginSave(), null), false);
-    assert.equal(d.local, null);
+    assert.deepEqual(d.local, local);
+    assert.equal(d.phase, 'uncertain');
+    assert.equal(d.complete(d.beginCompare(), { ...base, version: NaN }), false);
+    assert.deepEqual(d.local, local);
+});
+
+test('422 de validação anterior à escrita permite corrigir o rascunho', () => {
+    const d = draft();
+    assert.equal(d.fail(d.beginSave(), 422), true);
+    assert.equal(d.phase, 'dirty');
+    assert.deepEqual(d.local, local);
+    assert.equal(d.edit({ ...local, title: 'Corrigido' }), true);
+    assert.equal(d.beginSave().version, 1);
 });

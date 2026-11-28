@@ -21,7 +21,7 @@ const browser = spawn(executable, [
     '--no-default-browser-check', '--remote-debugging-port=0',
     '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1',
     '--user-data-dir=' + profile, 'about:blank',
-], { stdio: 'ignore' });
+], { stdio: 'ignore', detached: true });
 const exited = new Promise(resolve => browser.once('exit', resolve));
 let ws;
 let seq = 0;
@@ -155,10 +155,24 @@ try {
     await theme('light');
     assert.equal(external.length, 0, 'nenhuma requisição HTTP externa da aplicação');
     console.log('APROVADO: navegador real, login e novo login, três temas, preferência separada por conta, abas, filtro, teclado, contraste de pares selecionados, 390/320px e recursos locais.');
+} catch (error) {
+    // Registrar a falha do ensaio antes da limpeza, sem HTML ou credenciais.
+    console.error('FALHA no ensaio: ' + (error instanceof Error ? error.message : 'erro inesperado'));
+    throw error;
 } finally {
+    if (ws?.readyState === WebSocket.OPEN) {
+        await Promise.race([send('Browser.close').catch(() => {}), delay(1000)]);
+    }
     ws?.close();
-    browser.kill('SIGTERM');
-    await Promise.race([exited, delay(2000)]);
-    if (browser.exitCode === null) browser.kill('SIGKILL');
-    await rm(profile, { recursive: true, force: true });
+    // Chrome possui subprocessos; sinalizar exclusivamente o grupo isolado criado acima.
+    const stopGroup = (signal) => {
+        if (!Number.isInteger(browser.pid) || browser.pid < 1) return;
+        try { process.kill(-browser.pid, signal); }
+        catch (error) { if (error.code !== 'ESRCH') throw error; }
+    };
+    stopGroup('SIGTERM');
+    await Promise.race([exited, delay(3000)]);
+    stopGroup('SIGKILL');
+    await Promise.race([exited, delay(1000)]);
+    await rm(profile, { recursive: true, force: true, maxRetries: 8, retryDelay: 250 });
 }

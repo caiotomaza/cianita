@@ -22,10 +22,13 @@ Estas regras orientam contribuições humanas e agentes de desenvolvimento.
 - Garantir proteção contra path traversal, symlinks indevidos, SSRF, uploads perigosos e XSS ao manipular Markdown e anexos.
 - Encriptação, chaves, tokens, senhas e dados de notas não podem aparecer em logs, commits ou issues.
 - Evitar comandos destrutivos em volumes (`docker compose down -v`, `docker volume prune`, operações sem backup).
-- SQLite é usado nos testes unitários/de feature; validar também PostgreSQL na CI e implantação antes de release.
+- SQLite é usado na suíte rápida de Feature; testes unitários de regras não devem depender do banco sem necessidade. Validar também PostgreSQL real na CI e implantação antes de release.
 
 ## Entrega
 
+- Atualizar [CHANGELOG.md](CHANGELOG.md), seção [Não lançado], em toda entrega real; registrar incompatibilidades, migrações e referências conhecidas. Rever `docs/` no mesmo commit lógico, sem alterações artificiais.
+- Preservar RF/RNF canônicos; novos CX e D01–D08 da [baseline candidata](docs/BASELINE_ERS_001.md) não são aprovação de escopo.
+- Testes unitários reais para regra alterada, mais Feature/integração/E2E conforme risco; documentação/configuração sem regra testável: justificar unitário N/A e validar links, IDs e configuração. Registrar SHA, ambiente, fuso, comando e resultado; não inventar aprovação.
 - Documentar limitações com clareza; não declarar componentes ou funcionalidades prontas se forem apenas planejadas.
 - Executar testes de PHP, build/TypeScript, CI e verificação do contêiner.
 - Mudanças em armazenamento e migrations precisam de avaliação de backup, reversibilidade, impacto de migração e testes de falhas.

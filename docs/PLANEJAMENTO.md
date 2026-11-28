@@ -17,7 +17,7 @@ Preservar o monólito Laravel 13 + Vue 3/TypeScript, PostgreSQL para metadados, 
 | Autenticação/cofres/notas | **Implementado (base)**, com testes iniciais | Ampliar testes negativos e fluxos de erro |
 | Controle otimista de versão | **Implementado** (HTTP 409) | Recuperação do rascunho e falha de persistência ainda precisam de teste |
 | Lockfiles PHP/Node | **Implementado na PR #11**, [#2](https://github.com/caiotomaza/cianita/issues/2) | Instalar por locks; monitorar advisories e atualizar digests deliberadamente |
-| Consistência banco/Markdown | **Bloqueador P0**, [#3](https://github.com/caiotomaza/cianita/issues/3) | A transação de banco não abrange arquivos |
+| Consistência banco/Markdown | **Journal experimental integrado #13; bloqueador P0 remanescente**, [#3](https://github.com/caiotomaza/cianita/issues/3) | A transação de banco não abrange arquivos |
 | Backup e restauração | **Bloqueador P0**, [#4](https://github.com/caiotomaza/cianita/issues/4) | Não usar como cópia única de notas importantes |
 | Proteção/limpeza de branches | **Pendente de configuração administrativa**, [#9](https://github.com/caiotomaza/cianita/issues/9) | Evitar merges incorretos e branches residuais |
 | Anexos/importação/n8n | **Planejados**, [#5](https://github.com/caiotomaza/cianita/issues/5) e [#7](https://github.com/caiotomaza/cianita/issues/7) | Não expandir superfície antes dos controles centrais |
@@ -37,12 +37,12 @@ Preservar o monólito Laravel 13 + Vue 3/TypeScript, PostgreSQL para metadados, 
 
 | Ordem | Trabalho | Evidência de aceite |
 | --- | --- | --- |
-| F1.1 | [#2 — reprodutibilidade](https://github.com/caiotomaza/cianita/issues/2): gerar, revisar e versionar `composer.lock` e `package-lock.json`; usar `npm ci`; revisar imagens e dependências | Instalação do zero e build CI com versões fixadas, lint, testes, typecheck e smoke test em PostgreSQL |
+| F1.1 (concluído no escopo #2) | [#2 — reprodutibilidade](https://github.com/caiotomaza/cianita/issues/2): gerar, revisar e versionar `composer.lock` e `package-lock.json`; usar `npm ci`; revisar imagens e dependências | Instalação do zero e build CI com versões fixadas, lint, testes, typecheck e smoke test em PostgreSQL |
 | F1.2 | [#3 — integridade](https://github.com/caiotomaza/cianita/issues/3): aceitar/rejeitar [ADR 0002](DECISOES/0002-consistencia-de-notas.md) após prova; journal ou objetos imutáveis + reconciliação conservadora | Fault injection em create/update/archive/crash, sem perda ou substituição silenciosa, sem exclusão de órfãos desconhecidos |
 | F1.3 | [#4 — backup/restore](https://github.com/caiotomaza/cianita/issues/4): ponto lógico coerente de PostgreSQL + Markdown, manifesto e SHA-256, retenção/cópia externa, segredos separados | Restore em host **limpo** com hashes, login, isolamento por cofre e leitura/escrita verificáveis; RPO/RTO definidos e medidos |
 | F1.4 | Endurecer testes/segurança do núcleo: autorização em todas as rotas, 409, CSRF, XSS, paths e versões | Testes negativos e de integração **com PostgreSQL real**, além da suíte rápida; resultados anexados ao PR |
 
-**Dependência:** a solução de backup precisa conhecer o protocolo de consistência do storage. Testes com SQLite não substituem o PostgreSQL para invariantes de transação, locking e crash. Uma CI verde não substitui restauração validada.
+**Dependência:** a PR #13 já introduziu o journal experimental. A ordem restante proposta é backup/restore inicial do núcleo atual (#4), migração legada supervisionada, depois concluir durabilidade/reconciliação (#3); ampliar backup integral após evolução do modelo. A solução de backup precisa conhecer o protocolo de consistência do storage, mas não depende de entidades futuras. Testes com SQLite não substituem o PostgreSQL para invariantes de transação, locking e crash. Uma CI verde não substitui restauração validada.
 
 ## Etapa F2 — MVP útil de cofres
 
@@ -97,9 +97,13 @@ docs/
 ## Governança de tarefa, evidências e critérios de parada
 
 - **Issue:** problema, risco, RF/RNF, escopo, aceite, testes positivos/negativos, recuperação e docs afetadas.
-- **PR:** base `develop`, Conventional Commits em pt-BR, diff revisado, CI no SHA do head, análise de segurança e links para evidências. Atualização documental ocorre no mesmo PR quando houver impacto.
+- **PR:** base `develop`, Conventional Commits em pt-BR, diff revisado, CI no SHA do head, análise de segurança e links para evidências. Atualizar changelog em [Não lançado] e documentação afetada no mesmo commit lógico; conferir links e IDs, justificar N/A e registrar evidências reais.
 - **Rastreabilidade local:** identificar execuções relevantes como `YYYY-MM-DD_HH-MM-SS__acao__alvo` e guardar `.log`, `.relatorio.md` e `.evidencias.json` em `.artifacts/` ignorado, sem dados privados. CI guarda artefatos protegidos com retenção.
 - **Parar e investigar:** perda ou divergência de Markdown/DB, acesso cruzado, segredos expostos, migração irreversível sem recuperação, CI obrigatória falha ou restore não confiável.
 - **Entrega concluída:** commit/PR realmente integrados em `develop`, resultado de checks no commit exato, documentação revisada e confirmação da branch final. **Release** e **deploy** são processos separados, sem promoção automática.
 
 Backlog existente: [issues](https://github.com/caiotomaza/cianita/issues); critérios de qualidade: [DoD](DESENVOLVIMENTO/DEFINICAO_DE_PRONTO.md).
+
+## Baseline candidata
+
+A [ERS CIANITA-ERS-001 rev. 0.1](BASELINE_ERS_001.md) propõe decomposição de F2 e novos requisitos. D01–D08 precisam de decisão formal; não executar ampliação irreversível por pressuposição. F0 administrativo permanece pendente na #9.

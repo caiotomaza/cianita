@@ -1,0 +1,140 @@
+# CIANITA-ERS-001 — baseline candidata e rastreabilidade
+
+**Revisão:** 0.1, proposta de 28/11/2026. **Estado:** PROPOSTO; não substitui [requisitos canônicos](ESCOPO_E_REQUISITOS.md), não aprova D01–D08 e não homologa produção. Fonte: PDF `Cianita_Especificacao_de_Requisitos_v0.1.pdf`, 21 páginas, SHA-256 `cfb44f1e436647e4c4cb5924620526ff8c6f2af94e2ddceab8cdaeb4b26bd2f7` (conferido no arquivo de origem). Esta nota é síntese rastreável; preservar o PDF original no acervo de engenharia. Não incluir anexos privados no Git.
+
+## Baseline verificada
+
+Referência consultada: [develop 2f639da9611b92c0ec5e5d303b64cc27963a0c90](https://github.com/caiotomaza/cianita/commit/2f639da9611b92c0ec5e5d303b64cc27963a0c90). [CI 43769686204](https://github.com/caiotomaza/cianita/actions/runs/43769686204): php, frontend, docker e postgres-integrity concluídos com sucesso. [PR #11](https://github.com/caiotomaza/cianita/pull/11) e [CI](https://github.com/caiotomaza/cianita/actions/runs/43766846427) comprovam locks/auditorias/build; [PR #12](https://github.com/caiotomaza/cianita/pull/12) smoke autenticado; [PR #13](https://github.com/caiotomaza/cianita/pull/13) e [CI](https://github.com/caiotomaza/cianita/actions/runs/43769401899) comprovam ensaio PostgreSQL e SIGKILL em runner descartável. Não comprovam fsync, falha elétrica, disco cheio, migração legada ou restore em host limpo.
+
+Manifestos: PHP ^8.3, Laravel ^13.17, runtime/CI PHP 8.4, Vue ^3.5, TypeScript ^5.9, Vite ^7, CI Node 22; Compose PostgreSQL 17/Redis 7 por digest, FrankenPHP. Lockfiles presentes. Ressalva: serviço PostgreSQL do job postgres-integrity usa tag 17-alpine sem digest; alinhar em mudança CI controlada, sem atualização indiscriminada. Reprodutibilidade das entradas não equivale a identidade bit a bit. Sem alteração de AGPL-3.0-only.
+
+## Decisões pendentes (p. 20)
+
+| ID | Proposta / conflito | Condição de aceite |
+| --- | --- | --- |
+| D01 | Acervo como finalidade do cofre; espaços pessoais/coletivos agrupam cofres | Aprovar modelo e titularidade/migração antes de criar entidades |
+| D02 | ACL aditiva por cofre/pasta; sem deny por pasta no MVP; administrador da instância sem leitura implícita | ADR de herança, delegação, revogação, cálculo de audiência; testes negativos |
+| D03 | PDF.js, LibreOffice local e parser OOXML como candidatos | PoC de fidelidade, licenças, corpus benigno/hostil e sandbox |
+| D04 | Cotas, limites de upload/descompressão, páginas/células, tempo e concorrência | Medir e aprovar limites no host alvo |
+| D05 | Retenção, lixeira, histórico, logs, derivados e descarte supervisionado | Aprovar política; preservar originais e órfãos até então |
+| D06 | RPO/RTO, NAS/CPU, capacidade, HTTPS/VPN, backup independente | Operador define objetivos e mede restauração |
+| D07 | Preservar AGPL-3.0-only, vigente; eventual mudança somente em decisão separada | Nenhuma relicença nesta tarefa; observar seção 13 |
+| D08 | Temas, grupos, leitores e busca básica P1; grafo e texto documental P2 | Aprovar alteração de escopo/prioridades; RF-12 P2 e RF-18 P3 continuam vigentes |
+
+A matriz de acesso da p. 8 é **alvo proposto**: P proprietário, A administrador delegado, E editor, L leitor, I administrador da instância sem concessão. P/A/E/L leem e baixam; P/A/E editam, criam e arquivam/restauram; P e A com delegação explícita importam/exportam em lote e concedem/revogam; só P transfere/exclui cofre. I administra instância, sem acesso automático ao conteúdo. Não é DRM nem E2EE; root/operador tem acesso técnico. A topologia da p. 14 propõe conversor isolado sem credenciais, rede ou acesso global ao storage; não é serviço existente. Preservar monólito modular.
+
+## Matriz de conciliação (pp. 5–17)
+
+Mapeamento **proposto** muitos-para-muitos; “—” indica requisito novo sem equivalente direto. Todos os CX permanecem PROPOSTOS, inclusive quando existe comportamento parcial. Coluna de evidência descreve o código/CI da baseline, não aceite integral. T01–T09 são cenários futuros descritos abaixo. Número de issue/PR é referência relacionada, não comprovação de todo o CX. “Nova” significa backlog a conciliar, não issue criada. Prioridades são da ERS, sem alterar RF/RNF canônicos.
+
+| CX | P | RF/RNF relacionados | Comportamento / aceite resumido | Evidência e estado atual | Teste de aceite | Issue/PR |
+| --- | --- | --- | --- | --- | --- | --- |
+| CX-RF-01 | P1 | RF-02, RF-03 | Espaço pessoal único; reexecução sem duplicação | CLI/cofres sem espaços; novo | Provisionar duas vezes | Nova |
+| CX-RF-02 | P1 | RF-03, RF-07 | Grupo e espaço criados atomicamente | Sem grupos; novo | Rollback da criação | Nova |
+| CX-RF-03 | P1 | RF-09 | Árvore aninhada; impedir ciclos/colisões | Sem árvore | T01/T06; ciclos | Nova |
+| CX-RF-04 | P1 | RF-02, RF-17 | Administrar/desativar contas; CLI de recuperação; sessão revogada | CreateUserCommand; CLI parcial | T02; desativação | Nova |
+| CX-RF-05 | P0 | RF-01; RNF-08 | Sessão, CSRF, throttle, regeneração e logout | routes/web.php; smoke #12; parcial | T01; fixação/CSRF/brute force | PR #12 |
+| CX-RF-06 | P1 | RF-17 | Senha e 2FA; recuperação de uso único sem segredo em log | Sem 2FA/recuperação | T09; expiração/reuso | Nova |
+| CX-RF-07 | P1 | RF-07 | Grupos/convites; acesso somente após aceite | Sem gestão de membros | T01/T02; convite | Issue #6 |
+| CX-RF-08 | P0 | RF-04, RF-07 | Papéis de grupo; último proprietário e sucessão auditada | VaultPolicy; papéis cofre, parcial | T01/T02; último dono | Issue #6 |
+| CX-RF-09 | P0 | RF-02, RF-07; RNF-01 | Desativação revoga acesso preservando autoria/dados | Sem ciclo de conta | T02; preservação | Nova |
+| CX-RF-10 | P0 | RF-04, RF-07; RNF-01 | Compartilhar cofre/pasta; negar irmãos/ancestrais privados | VaultPolicy; cofre parcial | T01 | Issue #6 |
+| CX-RF-11 | P0 | RF-04, RF-07 | Papéis/delegação; editor não concede acesso | VaultPolicy; owner/editor/viewer, parcial | T01; escalada | Issue #6 |
+| CX-RF-12 | P0 | RF-04; RNF-01 | Herança de concessão; negar por padrão; grupo reavaliado | Sem ACL de pasta/grupo | T01/T02 | Issue #6 |
+| CX-RF-13 | P0 | RF-07; RNF-01 | Revogação efetiva após commit, inclusive cache/jobs | Sem fluxo revogação | T02 | Issue #6 |
+| CX-RF-14 | P0 | RF-09; RNF-01 | Movimentação autorizada origem/destino e audiência explícita | Sem árvore/movimento | T01/T06 | Nova |
+| CX-RF-15 | P1 | RF-07, RF-16 | Tela de compartilhamento auditada sem link anônimo | Sem tela | T01/T02 | Issue #6 |
+| CX-RF-16 | P1 | RF-08; RNF-09 | Interface PT-BR integral, sem traduzir conteúdo | App.vue parcial | T08 | Nova |
+| CX-RF-17 | P1 | RF-18; RNF-09 | Claro/escuro/sistema, preferência persistida e contraste | App.vue escuro; sem seletor | T08 | Nova |
+| CX-RF-18 | P1 | RF-08, RF-09, RF-12; RNF-09 | Explorador, abas, breadcrumb, teclado e mobile | App.vue básico | T08 | Nova |
+| CX-RF-19 | P1 | RF-05, RF-06, RF-08 | Markdown, preview seguro, restauração, Unicode intacto | NoteController/NoteWriteService; restore backend | T03/T06/T08 | PR #13 |
+| CX-RF-20 | P0 | RF-05; RNF-03 | Versão, 409 e rascunho comparável/recuperável | NoteConsistencyTest; 409, parcial | T03/T04 | Issue #3 / PR #13 |
+| CX-RF-21 | P1 | RF-08, RF-09; RNF-08 | Markdown e frontmatter; parser limitado, corpus preservado | Sem preview/parser | T05/T06/T08 | Nova |
+| CX-RF-22 | P1 | RF-09; RNF-01 | Links, aliases, backlinks autorizados e ambiguidade | Sem links resolvidos | T01/T06 | Nova |
+| CX-RF-23 | P1 | RF-09 | Tags/propriedades; índice reconstruível; prévia de mudanças | Sem índice | T06; versão/ACL | Nova |
+| CX-RF-24 | P2 | RF-18; RNF-01 | Grafo/outline/favoritos sem revelar nós privados | Sem grafo | T01/T08 | Nova |
+| CX-RF-25 | P1 | RF-10; RNF-03 | Originais privados; download mantém SHA-256 | Sem documentos | T05/T08; hash | Nova |
+| CX-RF-26 | P1 | RF-10 | Leitura PDF/DOCX/XLSX local sem editar | Sem leitores | T08; corpus | Nova |
+| CX-RF-27 | P1 | RF-10, RF-16 | Estados de preview; erro preserva original e retry idempotente | Sem preview | T05/T08 | Nova |
+| CX-RF-28 | P0 | RF-10; RNF-08 | Extensão/MIME/assinatura/estrutura/cota; rejeitar ZIP bomb e traversal | Sem upload | T05 | Nova |
+| CX-RF-29 | P0 | RF-10; RNF-08 | Quarentena; scanner indisponível não libera | Sem quarentena | T05; scanner offline | Nova |
+| CX-RF-30 | P0 | RF-10; RNF-01, RNF-08 | Conversor sem rede/segredos, limitado e isolado | Sem conversor | T05; timeout/egress | Nova |
+| CX-RF-31 | P0 | RF-04, RF-10; RNF-01, RNF-12 | Preview por versão/hash; ACL na leitura/publicação | Sem preview | T02/T05 | Nova |
+| CX-RF-32 | P1 | RF-10; RNF-02 | Erro PT-BR; rejeitar criptografados/incompatíveis sem stack trace | Sem leitor | T05/T08 | Nova |
+| CX-RF-33 | P1 | RF-12; RNF-01 | Busca autorizada em nome/caminho/tags/texto; sem vazamentos | Sem busca | T01; trechos/contagens | Nova |
+| CX-RF-34 | P2 | RF-12; RNF-01 | Texto documental em índice PG reconstruível e revogável | Sem índice | T02; reconstrução | Nova |
+| CX-RF-35 | P1 | RF-11; RNF-08 | Importação com prévia/manifesto; sem sobrescrita/traversal | Sem importação | T05/T06 | Issue #5 |
+| CX-RF-36 | P1 | RF-11; RNF-06 | ZIP com originais/estrutura/hash; roundtrip limpo | Sem exportação | T06 | Issue #5 |
+| CX-RF-37 | P0 | RF-11; RNF-01, RNF-12 | Exportação autorizada, expiração e revogação do download | Sem exportação | T01/T02/T06 | Issue #5 |
+| CX-RNF-01 | P0 | RF-04; RNF-01 | Isolamento por objeto/escopo em todas as operações | VaultAndNoteTest/NoteConsistencyTest; parcial | T01/T02 | PR #13 / issue #6 |
+| CX-RNF-02 | P0 | RNF-05, RNF-08, RNF-12 | HTTPS, cookies, CSRF, CSP, no-store; sem DB/Redis público | Middleware no-store e Compose loopback; parcial | T01/T09; proxy/XSS | PR #12 |
+| CX-RNF-03 | P0 | RNF-02 | Sem segredo/conteúdo/nome privado desnecessário nos logs | Política e smoke sintético; redaction abrangente pendente | Revisão e testes de redação | Nova |
+| CX-RNF-04 | P0 | RNF-04, RNF-11 | Lockfiles/digests, auditoria, licenças, menor privilégio | PR #11; locks e digests de runtime; lacuna CI PG e inventário | T09; auditoria/SBOM | Issue #2 fechada / PR #11 |
+| CX-RNF-05 | P1 | RNF-09 | Teclado, foco, contraste e WCAG 2.2 AA como objetivo | Sem auditoria comprovada | T08 | Nova |
+| CX-RNF-06 | P1 | RNF-05 | Runtime sem internet inclusive assets/leitores | Build local; offline não ensaiado | T09; rede bloqueada | Nova |
+| CX-RNF-07 | P1 | RF-10; RNF-03 | Cotas, saturação controlada, sem perda silenciosa | Journal experimental; disco cheio pendente | T04/T05 | Issue #3 |
+| CX-RNF-08 | P1 | RF-16 | Medir latência/recursos/filas/erros em hardware identificado | Sem baseline de desempenho | Carga sintética | Nova |
+| CX-RNF-09 | P0 | RF-13; RNF-07 | Backup lógico pareado com manifesto/hash e destino independente | Sem backup | T07 | Issue #4 |
+| CX-RNF-10 | P0 | RF-13; RNF-07 | Restore limpo, hashes, ACL e smoke | Sem restore | T07 | Issue #4 |
+| CX-RNF-11 | P0 | RNF-10; RF-13 | Upgrade com backup prévio e recuperação de app/dados | Migration aditiva #13; recuperação pendente | T04/T07 | Issues #3/#4 |
+| CX-RNF-12 | P1 | RF-16 | Readiness, espaço, idade backup, fila e reconciliação | /up; saúde db/redis; parcial | T09; dependência/job falho | Nova |
+| CX-RNF-13 | P1 | RF-16; RNF-02 | Auditoria restrita com ator, alvo opaco, instante e resultado | Sem trilha completa | T02; acesso/retenção | Nova |
+
+### Inventário dos requisitos canônicos (todos preservados)
+
+Estado no SHA inicial; evidências parciais não equivalem a aceite. Os CX relacionados estão na tabela anterior; RF-14/15 continuam no backlog próprio, sem novo CX direto.
+
+| ID | Estado/evidência | Verificação / lacuna | Referência |
+| --- | --- | --- | --- |
+| RF-01 | Base sessão/throttle em routes/web.php | Smoke autenticado; fixação/logout completo a ampliar | #12 |
+| RF-02 | CLI CreateUserCommand | Smoke; gestão web pendente | #12 |
+| RF-03 | VaultController | Smoke e VaultAndNoteTest | #12 |
+| RF-04 | VaultPolicy / papéis | VaultAndNoteTest; revogação e gestão pendentes | #6, #13 |
+| RF-05 | NoteWriteService experimental | NoteConsistencyTest, 409/SIGKILL; legado/durabilidade pendentes | #3, #13 |
+| RF-06 | Archive/restore backend | NoteConsistencyTest; UI pendente | #13 |
+| RF-07 | Planejado | T01/T02 | #6 |
+| RF-08 | App.vue básico | T08, preview seguro e acessibilidade pendentes | Backlog |
+| RF-09 | Planejado | T06 | Backlog |
+| RF-10 | Planejado | T01/T05 | Backlog |
+| RF-11 | Planejado | T06 | #5 |
+| RF-12 | Planejado P2 | T01; promoção a P1 proposta D08 | Backlog |
+| RF-13 | Bloqueador, sem backup/restore | T07 | #4 |
+| RF-14 | Planejado, ADR 0003 | Tokens/escopos/rate limit | #7 |
+| RF-15 | Planejado, ADR 0003 | HMAC/replay/idempotência | #7 |
+| RF-16 | /up e healthchecks parciais | T09; auditoria/backup/filas | Backlog |
+| RF-17 | Planejado | 2FA/recuperação/revogação | Backlog |
+| RF-18 | Exploração P3 | T08; temas P1 propostos D08 | Backlog |
+| RNF-01 | Isolamento do núcleo parcial | VaultAndNoteTest; T01/T02 nas novas operações | #13 |
+| RNF-02 | Política de logs | Testes de redação abrangentes pendentes | Backlog |
+| RNF-03 | Journal experimental | NoteConsistencyTest + SIGKILL; durabilidade e legado pendentes | #3/#13 |
+| RNF-04 | Locks e entradas de build verificados | T09; tag PG CI não pinada; auditoria contínua | #2/#11 |
+| RNF-05 | Compose e smoke reais no runner | T09; NAS/host limpo pendente | #12 |
+| RNF-06 | Planejado | T06 | #5 |
+| RNF-07 | Bloqueador | T07 e RPO/RTO | #4 |
+| RNF-08 | CSRF e loopback parciais | T01/T05/T09; HTTPS e XSS/SSRF | Backlog |
+| RNF-09 | Interface básica | T08 | Backlog |
+| RNF-10 | Migration aditiva, sem restore verificado | T07; upgrade e recuperação | #3/#4 |
+| RNF-11 | AGPL e atribuições registradas | Revisão de licenças/SBOM futura | Backlog |
+| RNF-12 | Middleware no-store | VaultAndNoteTest; novos endpoints pendentes | #13 |
+
+## Aceite transversal (p. 18)
+
+| ID | Critério futuro |
+| --- | --- |
+| T01 | Negar acesso cruzado por UUID, pasta, URL, busca e demais operações; não expor metadados |
+| T02 | Revogar acesso durante preview/exportação; negar novas operações e downloads |
+| T03 | Dois clientes com mesma versão: 409 e rascunho recuperável, sem sobrescrita |
+| T04 | SIGKILL, disco cheio, commit incerto e hash divergente; revisão anterior válida |
+| T05 | Upload hostil: MIME falso, ZIP bomb, XML externo, macro, PDF ativo e timeout contidos |
+| T06 | Roundtrip externo com Unicode, caminhos, links e hashes |
+| T07 | Restore em host limpo com hashes, ACL, login e smoke |
+| T08 | PT-BR, temas, teclado, navegação, zoom e leitores sem edição |
+| T09 | Build por locks/digests, PG/Redis, portas privadas e runtime offline |
+
+## Ordem de execução e gates
+
+A sequência proposta não muda o [roadmap vigente](ROADMAP.md): F0 baseline/governança; F1 backup inicial do núcleo atual → migração legada supervisionada → conclusão da durabilidade/reconciliação; F2 identidade/grupos/ACL → Markdown/estrutura → acervo/leitores/busca/portabilidade conforme decisões aceitas; F3 hardening/backup integral/upgrade/homologação; F4 opcionais por ADR. Evitar dependência circular: o backup inicial precisa cobrir o journal já existente, não entidades futuras; migração requer restore inicial comprovado. RPO/RTO, retenção e destino independente continuam pendentes. Não usar dados importantes, publicar release ou implantar produção enquanto gates críticos faltarem.
+
+## Registro de governança
+
+Consulta 28/11/2026: main default, develop integração, ambas sem proteção, rulesets vazios, exclusão automática desabilitada. PRs #11–13 mescladas em develop, heads ainda presentes; nenhuma PR aberta no início. A [issue #9](https://github.com/caiotomaza/cianita/issues/9) permanece aberta até configuração e limpeza verificadas; o acesso de integração ao endpoint de proteção retornou 403. A alteração documental não ativa regras. Ver [fluxo Git](DESENVOLVIMENTO/FLUXO_GIT_CI_CD.md), [DoD](DESENVOLVIMENTO/DEFINICAO_DE_PRONTO.md), [changelog](../CHANGELOG.md).

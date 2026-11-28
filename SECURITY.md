@@ -21,3 +21,6 @@ Não há SLA de atendimento publicado nesta fase.
 - É necessário revisar logs, backup, retenção e restore antes de implantar dados importantes.
 
 Consulte [Arquitetura](docs/ARCHITECTURE.md) e [Roadmap](docs/ROADMAP.md).
+
+## Restrição da alpha local
+O middleware admite somente hosts loopback, não autentica origem de rede. Mantenha binding local e firewall; proxy/TLS remoto ainda não aprovado. 2FA e auditoria são PoCs não ativadas. Ver [ADR 0011](docs/DECISOES/0011-hardening-operacional.md).

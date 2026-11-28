@@ -17,13 +17,13 @@ flowchart LR
  R --> RD[(cianita_redisdata)]
 ```
 
-A aplicação `app` atende em `:8080` dentro do contêiner. A porta do host é publicada em `127.0.0.1`, por padrão 8080 (configurável por `CIANITA_PORT`). Outros dispositivos não acessam diretamente sem proxy/rede apropriados. PostgreSQL e Redis não publicam portas no host. O worker compartilha imagem e volume do app, mas inicia somente com `--profile workers`.
+A rede backend é interna; app tem também frontend. A aplicação `app` atende em `:8080` dentro do contêiner. A porta do host é publicada em `127.0.0.1`, por padrão 8080 (configurável por `CIANITA_PORT`). Outros dispositivos não acessam diretamente sem proxy/rede apropriados. PostgreSQL e Redis não publicam portas no host. O worker compartilha imagem e volume do app, mas inicia somente com `--profile workers`.
 
 ## Serviços e dependências
 
 | Serviço | Imagem / build | Persistência | Comportamento |
 | --- | --- | --- | --- |
-| `app` | Build multi-stage: Node 22 + `dunglas/frankenphp:1-php8.4-bookworm` | `cianita_storage:/app/storage` | Inicia após db/redis saudáveis, healthcheck HTTP `/up` |
+| `app` | Build multi-stage: Node 22 + `dunglas/frankenphp:1-php8.4-bookworm` | `cianita_storage:/app/storage` | Inicia após db/redis saudáveis, healthcheck HTTP `/up` e CLI `cianita:ready` |
 | `db` | `postgres:17-alpine` | `cianita_pgdata` | `pg_isready`, credenciais do ambiente |
 | `redis` | `redis:7-alpine` | `cianita_redisdata` | `redis-cli ping`, AOF e snapshot Redis |
 | `worker` | `cianita:local` | Mesmo storage do app | `php artisan queue:work redis`, perfil opcional |
@@ -58,3 +58,10 @@ Imagem separada tests/integration/docx-sandbox/Dockerfile, build apt somente na 
 
 ## Tarefa 16 — sandbox XLSX de laboratório
 Imagem separada e contexto de build mínimo com apenas parser/auxiliares e harness, base FrankenPHP pinada; extensões ZIP/DOM/intl/mbstring. Runtime sem rede, mounts globais ou credenciais; UID 1000, rootfs RO, tmpfs exclusivo. Sem alteração de Compose, app ou worker. Ver [ADR 0008](../DECISOES/0008-previews-isolados.md).
+
+## Tarefa 19 — isolamento e readiness
+App/worker com cap-drop ALL, no-new-privileges e APP_DEBUG=false; backend interno para app/worker/DB/Redis, frontend para app com binding loopback. Worker sem egress externo; app ainda tem rede frontend. Healthcheck app combina /up com cianita:ready, que testa dependências sem escrita; não é verificação de integridade. Ensaio CI de rede interna exclusiva é limitado a readiness/login/assets. Sem alterar volumes/digests ou scheduler. Ver [ADR 0011](../DECISOES/0011-hardening-operacional.md).
+
+Ensaio local adicional: cookies/headers HTTP reais, negação de Host não-loopback e spoof de protocolo, perda de acesso ao diretório privado efêmero e TLS direto em segundo contêiner Caddy com CA local verificada pelo cliente; sem proxy confiável, abertura de porta ou instalação de CA no host. Não homologa TLS remoto.
+
+A CI inicial (run 46183251144) encontrou EPERM/exit 126 na execução do FrankenPHP com cap-drop ALL. O Dockerfile runtime remove e verifica a capacidade de arquivo herdada, desnecessária em portas 8080/8443, em vez de aumentar os privilégios. Orientação oficial: https://frankenphp.dev/docs/docker/#running-with-no-capabilities. O ensaio confere CapEff/NoNewPrivs e ausência de file capabilities.

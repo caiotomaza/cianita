@@ -63,6 +63,8 @@ Registro de mudanças integradas em português brasileiro. A seção [Não lanç
 
 ### Segurança
 
+- Hardening da alpha local (tarefa 19): bloqueio de hosts não-loopback, CSP/no-store e demais headers, CORS externo desabilitado, cookies de sessão host-only/HttpOnly/SameSite=Lax e Secure em HTTPS reconhecido; readiness CLI, rede backend interna, cap-drop e no-new-privileges no app/worker; remove a capacidade de arquivo herdada do FrankenPHP para executar sem privilégios em porta alta. PoCs isoladas de TOTP/recuperação, revogação, sinais e auditoria; sem 2FA ativa, acesso remoto, schema ou migração. Refs RF-16/17, RNF-02/08/12; ADR 0011.
+
 - Autoriza a ação no cofre antes de resolver UUID de nota e consulta exclusivamente pela relação do cofre, inclusive restauração; UUID inválido e nota ausente/fora do cofre retornam 404 para ator autorizado, sem consulta global. Ator sem capacidade recebe 403 independentemente do UUID. Testes negativos e preservação de hash. Refs [#6](https://github.com/caiotomaza/cianita/issues/6).
 
 - PoC de capacidades aditivas por cofre/subárvore (D02), sem ACL operacional: matriz candidata P/A/E/L/I, grupo, herança, audiência e delegação explícita. ADR 0006 ainda proposta; sem migrations, concessões, movimentos ou alteração do journal.
@@ -72,6 +74,8 @@ Registro de mudanças integradas em português brasileiro. A seção [Não lanç
 - Exclusão de artefatos, backups, logs locais e conteúdo privado do contexto de build Docker. Revisar imagens construídas anteriormente caso tenham recebido dados locais; a exclusão não remove imagens anteriores.
 
 ### Compatibilidade e migrações
+
+- Tarefa 19: hosts não-loopback e HMR externo não são admitidos; SESSION_DOMAIN/SESSION_HTTP_ONLY/SESSION_SAME_SITE não alteram mais a política fixa de sessão. Criptografia de sessão padrão quando SESSION_ENCRYPT não definido; sessões anteriores podem exigir novo login. Backend Docker interno impede egress de worker/DB/Redis; não mudar volumes ou APP_KEY.
 
 - A migration aditiva da PR #13 mantém notas legadas legíveis, mas bloqueia sua edição até migração supervisionada. Não apagar originais nem reverter schema com revisões existentes. Backup e restauração comprovados são pré-requisitos; [#3](https://github.com/caiotomaza/cianita/issues/3) e [#4](https://github.com/caiotomaza/cianita/issues/4) permanecem abertas.
 - A baseline documental não muda comportamento funcional, schema, prioridades canônicas ou licença.

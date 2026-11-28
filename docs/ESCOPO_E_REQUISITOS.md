@@ -21,8 +21,8 @@ Este é o registro **normativo do comportamento desejado**. Status reconciliados
 | RF-13 | Gerar backup consistente, restaurar em host limpo e verificar integridade | P0 | Planejado — [#4](https://github.com/caiotomaza/cianita/issues/4) |
 | RF-14 | API externa com tokens por cofre e rate limiting | P2 | Planejado — [#7](https://github.com/caiotomaza/cianita/issues/7) |
 | RF-15 | Webhooks assinados, retries e idempotência para n8n | P2 | Planejado — [#7](https://github.com/caiotomaza/cianita/issues/7) |
-| RF-16 | Auditoria, monitoramento de aplicação, filas e backup | P1 | Healthcheck simples implementado; restante planejado |
-| RF-17 | 2FA e gerenciamento de sessões/tokens | P1 | Planejado |
+| RF-16 | Auditoria, monitoramento de aplicação, filas e backup | P1 | Healthcheck e readiness local implementados; auditoria/monitoramento completo planejados |
+| RF-17 | 2FA e gerenciamento de sessões/tokens | P1 | Planejado; PoC isolada de segundo fator, sem ativação |
 | RF-18 | Grafo de relações, temas e funcionalidades offline | P3 | Temas básicos em laboratório; grafo/offline pendentes, promoção P1 proposta D08 |
 
 ## Não funcionais
@@ -85,3 +85,6 @@ RF-12 permanece P2; CX-RF-33 P1, CX-RNF-01/07/08, T01/T02 e D08 provisórios. Po
 
 ### Tarefa 18 — portabilidade
 RF-11 e RNF-06 permanecem planejados/parciais. CX-RF-35–37, CX-RNF-01/07, T02/T05/T06 provisórios: manifesto, ZIP real, colisões, escopo e ticket candidatos; sem importação/exportação operacional, roundtrip em instância limpa ou ACL granular. [ADR 0010](DECISOES/0010-portabilidade-cofres.md); #5 aberta.
+
+### Tarefa 19 — hardening local
+RF-16 parcial (readiness local), RF-17 planejado (PoC isolada), RNF-02/08/12 e CX-RF-05/06, CX-RNF-02/03/04/06/12/13, T09 parciais/provisórios. Sem 2FA, recuperação, auditoria ou monitoramento completo e TLS remoto. IDs e prioridades vigentes preservados; ver [ADR 0011](DECISOES/0011-hardening-operacional.md).

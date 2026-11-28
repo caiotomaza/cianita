@@ -101,3 +101,6 @@ Negar partes e relações desconhecidas, DTD/XXE, macros, DDE, links, fórmulas 
 
 ## Tarefa 18 — ZIP de portabilidade
 Recusar traversal, nomes conflitantes, dotfiles, symlinks, tipos especiais, expansão/contagem excessivas, manifesto divergente e formatos fora da triagem. ZIP de laboratório lido sem extrair; conteúdo não executado. Riscos residuais: headers adversariais, TOCTOU, scanner, cotas/timeout reais, publicação parcial, ACL/expiração concorrentes, referência literal a conteúdo privado. Não ativar antes de controles operacionais. Ver [ADR 0010](../DECISOES/0010-portabilidade-cofres.md).
+
+## Tarefa 19 — defesa local
+Reduz superfície de host/origem, cache, framing, recursos externos e privilégios app/worker; Host não é isolamento de rede. Não confiar em X-Forwarded-* arbitrário; acesso remoto permanece desabilitado. MFA candidata não mitiga phishing em tempo real, replay concorrente ou perda de chave; exige recuperação e revogação reais. Readiness sem detalhes e sem prova de consistência; logging de todas as camadas e retenção pendentes. Ver [ADR 0011](../DECISOES/0011-hardening-operacional.md).

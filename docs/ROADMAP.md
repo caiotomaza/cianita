@@ -93,3 +93,6 @@ PoC PostgreSQL temporária e estado cliente candidato; RF-12 P2 preservado e pro
 
 ### Tarefa 18 — portabilidade
 PoC reversível de ZIP/manifesto, colisões, escopo e ticket; ensaio externo sintético. F2b/F2c parciais: importação/exportação reais bloqueadas por integridade, ACL, árvore e acervo não operacionais, D02/D04/D05 e #3/#4/#6. #5 aberta; ver [ADR 0010](DECISOES/0010-portabilidade-cofres.md).
+
+### Tarefa 19 — hardening
+F3 parcial: headers/origem local, readiness, rede e menor privilégio; PoC TOTP/recuperação e sinais/auditoria. TLS/proxy real, retenção, MFA operacional, backup/restore e host limpo pendentes. Sem abertura remota ou promoção de main; [ADR 0011](DECISOES/0011-hardening-operacional.md).

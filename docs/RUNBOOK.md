@@ -97,3 +97,6 @@ No job PostgreSQL descartável, CI=true e CIANITA_SEARCH_LAB=1, executar `vendor
 
 ## Portabilidade — laboratório não operacional
 Somente em runner CI descartável: CI=true CIANITA_PORTABILITY_LAB=1 python3 tests/integration/portability_probe.py. Usa fixtures sintéticas e diretório temporário exclusivo; não aponta para cofres reais, não restaura instâncias. Ver [ADR 0010](DECISOES/0010-portabilidade-cofres.md).
+
+## Tarefa 19 — readiness local
+Executar `docker compose exec -T app php artisan cianita:ready`; exit 0 significa dependências verificadas, 1 indisponibilidade; não comprova integridade ou backup. Investigar PG, Redis e storage sem apagar volumes. operation_probe.sh somente CI descartável (CI=true CIANITA_OPERATION_LAB=1), interrompe serviços e cria contêiner efêmero; nunca rodar em dados reais. Acesso remoto permanece bloqueado. Ver [ADR 0011](DECISOES/0011-hardening-operacional.md).

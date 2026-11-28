@@ -1,6 +1,8 @@
 <?php
 
 use App\Console\Commands\CreateUserCommand;
+use App\Console\Commands\ReadinessCommand;
+use App\Http\Middleware\LocalSecurityHeaders;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -12,8 +14,9 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
     )
-    ->withCommands([CreateUserCommand::class])
+    ->withCommands([CreateUserCommand::class, ReadinessCommand::class])
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->prepend(LocalSecurityHeaders::class);
         // O corpo Markdown é conteúdo, não um campo de texto a normalizar.
         $middleware->trimStrings(except: ['body']);
     })

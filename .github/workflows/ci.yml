@@ -119,6 +119,12 @@ jobs:
         env:
           CIANITA_SMOKE_LAB: '1'
         run: python3 scripts/smoke_interface.py
+      - name: Ensaio de operação, falhas reais e rede interna sem egress
+        env:
+          CIANITA_OPERATION_LAB: '1'
+        run: |
+          bash -n tests/integration/operation_probe.sh
+          bash tests/integration/operation_probe.sh
       - name: Logs saneados em caso de falha
         if: failure()
         run: |

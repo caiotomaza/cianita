@@ -82,6 +82,7 @@ O índice abaixo continua sendo a navegação canônica. Não criar uma segunda 
 - [ADR 0008 — conversão e previews isolados](DECISOES/0008-previews-isolados.md) — proposta.
 - [ADR 0009 — busca textual autorizada](DECISOES/0009-busca-autorizada.md) — proposta.
 - [ADR 0010 — portabilidade de cofres](DECISOES/0010-portabilidade-cofres.md) — proposta, sem ativação.
+- [ADR 0011 — hardening local e operação](DECISOES/0011-hardening-operacional.md) — controles locais e propostas pendentes.
 
 ## Fonte da verdade e manutenção
 

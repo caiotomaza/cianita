@@ -71,3 +71,6 @@ Laboratório cruza titularidade e papéis diretos viewer/editor atuais com escop
 
 ## Tarefa 18 — portabilidade em lote (proposta)
 Proprietário ativo ou admin delegado com capacidade específica e escopo verificado; editor/leitor/admin de instância sem concessão negados, embora a proposta permita download individual autorizado. Subárvore ainda não aceita na ADR 0006. PoC de projeção e ticket não altera VaultPolicy; revogação e expiração modeladas, sem operação ativa. Ver [ADR 0010](../DECISOES/0010-portabilidade-cofres.md).
+
+## Tarefa 19 — auditoria candidata
+Leitura da trilha exige operador de instância ativo, capacidade explícita, reautenticação e geração atual. Propriedade de cofre, editor/leitor e admin de instância sem capacidade não concedem acesso; papel candidato não existe em produção e não concede acesso a conteúdo. Ver [ADR 0011](../DECISOES/0011-hardening-operacional.md).

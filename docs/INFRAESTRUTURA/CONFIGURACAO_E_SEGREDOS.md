@@ -52,3 +52,6 @@ O comando exibe uma chave sensível no terminal: inseri-la **manualmente** em `A
 Não copiar `APP_ENV=production` e presumir segurança. Definir URL, TLS, cookies, trusted proxies, armazenamento, limites, logs, RPO/RTO, backup e monitoramento no checklist de deploy. Validar `docker compose config` sem divulgar valores.
 
 Ver [deploy](IMPLANTACAO_E_AMBIENTES.md), [segurança](../SEGURANCA/DADOS_E_PRIVACIDADE.md), [incidentes](OPERACAO_E_INCIDENTES.md).
+
+## Tarefa 19 — configuração local
+APP_DEBUG=false imposto pelo Compose app/worker; sessão criptografada por default, host-only, HttpOnly e SameSite=Lax fixos (SESSION_DOMAIN/SESSION_HTTP_ONLY/SESSION_SAME_SITE deixam de alterar a política). Secure em HTTPS real; HTTP apenas no laboratório loopback. Sessões antigas podem exigir novo login; não mudar APP_KEY. Proxy, origem não-loopback, HSTS e recuperação MFA permanecem bloqueados por D06/D05. Ver [ADR 0011](../DECISOES/0011-hardening-operacional.md).

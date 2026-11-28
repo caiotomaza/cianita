@@ -39,3 +39,6 @@ A interface de cofres atuais não grava rascunhos em localStorage nem cria cache
 ## Preferência de apresentação
 
 A chave local cianita.theme.v1.<id-da-conta> guarda exclusivamente claro/escuro/sistema, sem nome, e-mail, token ou conteúdo. É preferência por conta na mesma origem/navegador, não sincronizada; outras pessoas com acesso local ao perfil podem inspecionar metadados de preferência. Limpar storage remove a escolha. Abas e rascunhos permanecem efêmeros; sem cache persistente de conteúdo. A página autenticada recebe no-store, sem prometer apagamento retroativo de dados entregues.
+
+## Tarefa 19 — redação e auditoria candidata
+Allowlist de evento/ator/alvo opaco/instante/resultado, ignora payload e cabeçalhos, restringe leitura candidata a operador explicitamente autorizado, reautenticado e ativo; sem tabela, rota ou papel real. D05 ainda não define retenção e acesso. Não presumir que logs gerais de framework, DB e proxy foram integralmente saneados. Ver [ADR 0011](../DECISOES/0011-hardening-operacional.md).

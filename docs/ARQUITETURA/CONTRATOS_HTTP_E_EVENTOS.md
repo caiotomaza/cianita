@@ -117,3 +117,6 @@ Nenhuma rota publicada. Proposta de POST por sessão/CSRF/no-store para evitar t
 
 ## Tarefa 18 — contrato candidato de portabilidade
 Nenhuma rota publicada. Futuras prévias/importações exigem sessão/CSRF, capacidade import e confirmação ligada ao hash/versão/escopo; exportação exige export explícito, snapshot e reautorização em criação/publicação/retirada, expiração e no-store. Erros neutros, sem caminhos privados. Ver [ADR 0010](../DECISOES/0010-portabilidade-cofres.md).
+
+## Tarefa 19 — hardening HTTP local
+Host não-loopback recebe 403 neutro antes de rotas; sem novo endpoint. No-store e CSP de mesma origem em respostas Laravel; sem CORS. A readiness é CLI, não expõe dependências em HTTP. MFA e trilha de auditoria não publicadas. Ver [ADR 0011](../DECISOES/0011-hardening-operacional.md).

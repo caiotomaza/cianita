@@ -190,3 +190,6 @@ RF-12 P2 preservado; CX-RF-33, CX-RNF-01/07/08, T01/T02 parciais: PoC de busca P
 
 ### Tarefa 18 — evidência parcial de portabilidade
 RF-11, RNF-06, CX-RF-35–37, CX-RNF-01/07, T02/T05/T06: [ADR 0010](DECISOES/0010-portabilidade-cofres.md), PoC de manifesto, ZIP real, prévia, escopo e ticket, ensaio externo. Não substitui matriz nem aprova D02/D04/D05; sem operações ativas ou homologação, #5 aberta.
+
+### Tarefa 19 — evidência parcial
+RF-16/17, RNF-02/08/12, CX-RF-05/06, CX-RNF-02/03/04/06/12/13 e T09: [ADR 0011](DECISOES/0011-hardening-operacional.md), proteção HTTP local, readiness, isolamento de rede/privilégios e PoC MFA/auditoria/sinais. Não aprova D01/D02/D05/D06, não homologa TLS remoto, recuperação, logs integrais ou NAS.

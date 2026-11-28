@@ -162,3 +162,5 @@ RF-08/18, RNF-09, CX-RF-16–18, CX-RNF-05/06 e T08: interface modular e temas l
 ## Atualização de rastreabilidade — tarefa 10
 
 RF-05/06/08, CX-RF-19/20/21, CX-RNF-02/05 e T03/T08: tarefa 10 limitada a PoC isolada de parser GFM/projeção sem atributos e estado de rascunho versionado em memória, com Unit PHP/Node. Não altera a interface/API nem comprova conflito em dois navegadores, CSP, restore UI ou anexos autorizados. D02/D05 e dependências #3/#4/#6 continuam abertas; IDs e prioridades existentes preservados. Ver [editor](ARQUITETURA/EDITOR_E_INTEROPERABILIDADE.md).
+
+Tarefa 10: correção delimitada de normalização do corpo Markdown no HTTP existente, com regressão de fonte/hash; não comprova roundtrip da interface nem promove CX provisórios. PoCs continuam inativas.

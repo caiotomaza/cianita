@@ -41,6 +41,8 @@ Registro de mudanças integradas em português brasileiro. A seção [Não lanç
 
 ### Corrigido
 
+- Preserva espaços, tabulações, CRLF/LF, Unicode e quebras finais do corpo Markdown nas rotas HTTP existentes, excluindo `body` de TrimStrings. Mantém normalização de títulos e revisões anteriores; regressão Feature de criação, edição, corpo vazio e hashes. Sem migração ou reconstrução de bytes já perdidos. Ref [#26](https://github.com/caiotomaza/cianita/pull/26).
+
 - Nega leitura, listagem e edição por vínculos com papel desconhecido, mantendo titularidade por owner_id e papéis viewer/editor. Refs [#6](https://github.com/caiotomaza/cianita/issues/6). Registros inválidos existentes deixam de conceder leitura; não são removidos nem promovidos.
 
 ### Segurança

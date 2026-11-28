@@ -14,7 +14,8 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withCommands([CreateUserCommand::class])
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        // O corpo Markdown é conteúdo, não um campo de texto a normalizar.
+        $middleware->trimStrings(except: ['body']);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

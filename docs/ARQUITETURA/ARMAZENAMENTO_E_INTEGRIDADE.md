@@ -34,3 +34,5 @@ A [ADR 0005](../DECISOES/0005-caminhos-logicos.md) separa nome e caminho lógico
 ## Tarefa 10 — rascunho experimental em memória
 
 A PoC de estado do editor não lê nem grava Markdown no filesystem, não altera journal/reconciliação e não resolve commit incerto. Versão igual após 409/503 não libera reenvio automático; comparação manual exige leitura autorizada de versão posterior. Encerramento/revogação observada descarta referências da PoC; sem recuperação após crash do navegador ou persistência independente. A política D05 e os gates #3/#4 continuam pendentes. Ver [editor](EDITOR_E_INTEROPERABILIDADE.md).
+
+A correção HTTP da tarefa 10 exclui `body` de TrimStrings para preservar a fonte antes do cálculo SHA-256. Não modifica o protocolo do journal, arquivos ou revisões antigas. A regressão Feature verifica conteúdo/hash de revisões e leitura. Ver [editor](EDITOR_E_INTEROPERABILIDADE.md).

@@ -347,4 +347,36 @@ class VaultAndNoteTest extends TestCase
         Storage::disk('local')->assertExists(Note::withTrashed()->findOrFail($noteId)->revision->storagePath());
         $this->getJson('/api/vaults/'.$vault->id.'/notes/'.$noteId)->assertNotFound();
     }
+    public function test_markdown_http_preserves_exact_source_and_prior_revision(): void
+    {
+        $owner = User::factory()->create();
+        $vault = Vault::query()->create(['name' => 'Privado', 'owner_id' => $owner->id]);
+        $this->actingAs($owner);
+        $source = "  \r\n---\r\nnome: Café\r\n---\r\n\r\n    código 😀\r\nCafe\u{0301}  \r\n\r\n";
+        $base = '/api/vaults/'.$vault->id.'/notes';
+        $id = $this->postJson($base, ['title' => '  Sintetico  ', 'body' => $source])
+            ->assertCreated()->assertJsonPath('data.title', 'Sintetico')->json('data.id');
+        $url = $base.'/'.$id;
+        $first = Note::findOrFail($id)->revision;
+        $this->assertSame($source, Storage::disk('local')->get($first->storagePath()));
+        $this->assertSame(hash('sha256', $source), $first->sha256);
+        $this->getJson($url)->assertOk()->assertJsonPath('data.body', $source);
+
+        $next = " \t\r\n";
+        $this->putJson($url, ['title' => '  Sintetico  ', 'body' => $next, 'version' => 1])
+            ->assertOk()->assertJsonPath('data.version', 2)->assertJsonPath('data.title', 'Sintetico');
+        $current = Note::findOrFail($id)->revision;
+        $this->assertSame($next, Storage::disk('local')->get($current->storagePath()));
+        $this->assertSame(hash('sha256', $next), $current->sha256);
+        $this->assertSame($source, Storage::disk('local')->get($first->storagePath()));
+        $this->getJson($url)->assertOk()->assertJsonPath('data.body', $next);
+
+        $this->putJson($url, ['title' => 'Sintetico', 'body' => '', 'version' => 2])
+            ->assertOk()->assertJsonPath('data.version', 3);
+        $this->getJson($url)->assertOk()->assertJsonPath('data.body', '');
+        $this->putJson($url, ['title' => '   ', 'body' => 'Nao gravar', 'version' => 3])
+            ->assertUnprocessable();
+        $this->getJson($url)->assertOk()->assertJsonPath('data.body', '');
+    }
+
 }

@@ -105,3 +105,6 @@ Upload/listagem/download/rename/move/archive/restore futuros exigem sessão e Ga
 
 ## Tarefa 13 — estado candidato de preview
 pending/processing/available/failed/unsupported; chave de derivado vinculada ao cofre, documento, versão/hash, renderer/política. Revalidar acesso em cada entrada, início, publicação e leitura; chave não é credencial, mensagens PT-BR neutras. Nenhum endpoint, job ou evento publicado. Ver [ADR 0008](../DECISOES/0008-previews-isolados.md).
+
+## Tarefa 14 — leitor PDF (contrato candidato)
+Sem endpoint novo. Representação aprovada (original ou derivada) vinculada a escopo, versão, hash e geração de ACL; revalidar Range/download no servidor, sem URL pública/cache compartilhado. Estado frontend não autoriza. PDF criptografado/inválido/limites/indisponibilidade com mensagens fixas PT-BR, nunca stack trace. Revogação invalida contexto; bytes entregues não são recuperáveis. Ver [ADR 0008](../DECISOES/0008-previews-isolados.md).

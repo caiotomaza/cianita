@@ -71,3 +71,7 @@ PoC isolada de parser GFM/projeção inerte e máquina de rascunho versionado em
 ### Tarefa 11 — links e metadados
 
 PoCs isoladas de análise, resolução/backlinks, invalidação e prévia de caminho; não ativadas. F2b permanece parcial: política de caminhos, ACL, editor, índice PostgreSQL reconstruível, movimentação e testes T01/T06 operacionais pendentes. Ver [editor](ARQUITETURA/EDITOR_E_INTEROPERABILIDADE.md).
+
+### Tarefa 12 — acervo privado
+
+PoCs de triagem de bytes, inventário OOXML, capacidade, quarentena/publicação e Range; [ADR 0007](DECISOES/0007-originais-privados.md) proposta. F2c parcial: D04, caminhos/ACL, journal de documentos, backup/restore, validação estrutural completa, scanner, upload/download e T05 pendentes. Não liberar leitores de documentos antes dos controles operacionais.

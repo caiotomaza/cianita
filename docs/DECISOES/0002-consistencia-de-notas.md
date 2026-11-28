@@ -67,3 +67,7 @@ Sem backup e migração anteriores, sem mudança de constraints, locks, schema o
 ## Gates pendentes
 
 Os testes instrumentados injetam exceções; um harness adicional executado somente em CI isolada envia SIGKILL real a processo PHP durante criação/edição, antes/depois do commit, e verifica reconciliação. O resultado desse ensaio depende da CI do commit exato. **SIGKILL não prova durabilidade em falha de fsync, disco cheio, corrupção física ou restauração em host limpo.** Exigir PostgreSQL 17 em CI, SIGKILL independente com resultado comprovado, migração legada ensaiada e evidência de hash para concluir a issue. [#2](https://github.com/caiotomaza/cianita/issues/2) foi fechada pela PR #11; a [CI pós-merge da PR #13](https://github.com/caiotomaza/cianita/actions/runs/43769686204) confirmou o ensaio SIGKILL no runner. Permanecem #3 (migração legada/durabilidade) e [#4](https://github.com/caiotomaza/cianita/issues/4) (backup/restore inicial antes da migração legada). Sem esses gates, apenas laboratório com dados sintéticos.
+
+## Extensão candidata a documentos (tarefa 12)
+
+Ver [ADR 0007](0007-originais-privados.md), proposta sem alteração da decisão experimental de notas. Originais privados, quarentena e publicação por journal exigem revalidação de ACL/reserva e política de segurança, além de hash/tamanho e commit; não reutilizar automaticamente finalize/reconcile de notas. #3/#4/#6 permanecem bloqueadores.

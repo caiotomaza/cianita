@@ -77,6 +77,8 @@ O índice abaixo continua sendo a navegação canônica. Não criar uma segunda 
 - [ADR 0006 — ACL de cofre e pasta](DECISOES/0006-acl-cofres-pastas.md) — proposta D02, não aprovada.
 - [Atribuições e licenças de terceiros](THIRD_PARTY.md).
 
+- [ADR 0007 — acervo e originais privados](DECISOES/0007-originais-privados.md) — proposta, sem ativação.
+
 ## Fonte da verdade e manutenção
 
 - **Comportamento em execução:** código, testes e configuração na revisão correspondente.

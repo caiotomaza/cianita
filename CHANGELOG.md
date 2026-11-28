@@ -31,6 +31,8 @@ Registro de mudanças integradas em português brasileiro. A seção [Não lanç
 
 - PoCs isoladas de análise Markdown, frontmatter limitado, tags hierárquicas, aliases, resolução por caminho sem fragmentos e backlinks filtrados por snapshot visível, invalidação por versão/hash e prévia de renomeação sem reescrita. Nenhuma tabela, endpoint, alteração de permissões ou movimento operacional. Tarefa 11 parcial; refs [#5](https://github.com/caiotomaza/cianita/issues/5) e [#6](https://github.com/caiotomaza/cianita/issues/6).
 
+- PoCs isoladas de triagem de originais privados (extensão, MIME observado, assinatura, dimensões, SHA-256), capacidade, inventário OOXML, quarentena/publicação por evidências e Range único. ADR 0007 proposta; sem upload, scanner, índice de documentos, rotas, migrações ou visualizadores. Tarefa 12 parcial; refs [#3](https://github.com/caiotomaza/cianita/issues/3), [#4](https://github.com/caiotomaza/cianita/issues/4) e [#6](https://github.com/caiotomaza/cianita/issues/6).
+
 ### Alterado
 
 - Governança de entregas: changelog obrigatório, rastreabilidade, revisão documental e evidências por SHA; sincronização do estado alpha, riscos e implantação com as PRs integradas.

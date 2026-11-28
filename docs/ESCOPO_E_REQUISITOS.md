@@ -63,3 +63,7 @@ RF-05, RF-06 e RF-08 mantêm prioridades e status operacionais: PoC isolada de e
 ### Tarefa 11 — evidência delimitada
 
 RF-09 P1 e RF-12 P2 preservados. Análise Markdown/frontmatter restrito, tags, aliases, grafo visível/invalidação e prévia de caminho sem escrita existem somente como PoCs. CX-RF-21/22/23 e CX-RNF-01 provisórios; T01/T06 não homologados, sem busca/índice PostgreSQL, ACL por pasta, movimento ou roundtrip externo. Ver [editor](ARQUITETURA/EDITOR_E_INTEROPERABILIDADE.md).
+
+### Tarefa 12 — evidência delimitada
+
+RF-10 P1 preservado. Triagem de originais, cálculo de capacidade, regras de inventário OOXML, máquina de estados de quarentena/publicação e cálculo Range existem como PoCs isoladas. CX-RF-25/28/29/32, CX-RNF-01/07 e T05 provisórios/parciais; sem originais persistidos, scanner, ACL operacional, publicação, download, cotas concorrentes ou visualizador. Ver [ADR 0007](DECISOES/0007-originais-privados.md).

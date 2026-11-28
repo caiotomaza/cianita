@@ -47,7 +47,7 @@ Workflow: `.github/workflows/ci.yml`. Gatilhos: push em `main` e `develop`, e PR
 | `docker` | Config Compose, inspeção de imagens, build com lockfiles, PostgreSQL/Redis, migrations, HTTP `/up` + `/login` e smoke autenticado com CLI/CRUD/CSRF/negações/409/restart (script `scripts/smoke_laboratorio.py`; confirmar status no SHA) |
 | `postgres-integrity` | PostgreSQL 17, Feature de notas/cofres, SIGKILL real e concorrência em ambiente descartável; aprovado na [CI pós-merge #13](https://github.com/caiotomaza/cianita/actions/runs/43769686204) |
 
-Limitações: o serviço PG do job postgres-integrity ainda usa tag sem digest; alinhar em mudança controlada. lockfiles fixam pacotes e imagens de base referenciam digests verificados, mas isso não prova build bit a bit idêntico (ferramentas externas, extensões e repositorios podem variar). Sem pipeline de publish/deploy, testes de backup, restore, segurança aprofundada, E2E ou host de homologação. Não declarar CD existente. A CI executou smoke tests com dados efêmeros; isso não cobre operação real.
+Limitações: o serviço PG do job postgres-integrity ainda usa tag sem digest; alinhar em mudança controlada. Lockfiles fixam pacotes e imagens de base referenciam digests verificados, mas isso não prova build bit a bit idêntico (ferramentas externas, extensões e repositorios podem variar). Sem pipeline de publish/deploy, testes de backup, restore, segurança aprofundada, E2E ou host de homologação. Não declarar CD existente. A CI executou smoke tests com dados efêmeros; isso não cobre operação real.
 
 ## Governança no GitHub — pendente ativar
 

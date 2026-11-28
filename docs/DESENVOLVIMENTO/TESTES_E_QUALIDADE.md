@@ -5,7 +5,7 @@
 - PHPUnit em `tests/Feature` e `tests/Unit`; a suíte Unit contém apenas exemplo trivial no SHA de referência, não evidência de regra de domínio. Não há suíte unitária frontend configurada.
 - `VaultAndNoteTest` testa sessão obrigatória, criação de cofre/nota, isolamento entre usuários, leitor sem escrita, editor compartilhado, versão `409`, soft delete e resposta privada `no-store`.
 - CI roda lint PHP, testes SQLite, `vue-tsc`/build Vite e smoke test Docker com PostgreSQL. O job Docker também executa `scripts/smoke_laboratorio.py` com contas artificiais, login real/CSRF, CRUD, isolamento, HTTP 409, checagem de bindings e persistência após restart; confirmar o resultado no SHA exato.
-- A correção experimental acrescenta NoteConsistencyTest com falhas injetadas, hashes e reconciliador, mais um job PostgreSQL 17 na CI, sujeito a verificação no SHA. O job executa harness SIGKILL real e isolado em PostgreSQL; [CI pós-merge #13](https://github.com/caiotomaza/cianita/actions/runs/43769686204) aprovada.  **Ainda não há** simulação de falha elétrica/fsync/disco cheio, restauração em host limpo, suíte E2E de navegador ou análise estática abrangente.
+- A correção experimental acrescenta NoteConsistencyTest com falhas injetadas, hashes e reconciliador, mais um job PostgreSQL 17 na CI, sujeito a verificação no SHA. O job executa harness SIGKILL real e isolado em PostgreSQL; [CI pós-merge #13](https://github.com/caiotomaza/cianita/actions/runs/43769686204) aprovada. **Ainda não há** simulação de falha elétrica/fsync/disco cheio, restauração em host limpo, suíte E2E de navegador ou análise estática abrangente.
 
 ## Estratégia futura por camadas
 

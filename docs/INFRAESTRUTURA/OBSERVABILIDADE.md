@@ -38,3 +38,6 @@ Uma falha simulada de DB, fila parada, disco cheio ou backup vencido deve gerar 
 ## Auditoria de compartilhamentos — pendente
 
 Tarefa 08 não cria nem modifica concessões; não há evento de gestão operacional. Na futura implementação registrar emissão, revogação, alteração e transferência no commit da mutação, com ator/alvo opacos, escopo, instante, resultado e correlation ID, sem e-mails, nomes de notas, tokens ou conteúdo. D02/D05 e revogação do journal ainda bloqueiam a trilha completa. Ver [proteção de dados](../SEGURANCA/DADOS_E_PRIVACIDADE.md).
+
+## Tarefa 13 — previews (proposta)
+Contabilizar fila/idade, tentativas, duração, bytes temporários, saturação, timeout, revogação e falhas por enum; sem conteúdo, paths, stderr, hash ou nomes privados em logs. Correlacionar execução por ID opaco. PoC não instrumenta filas reais. Ver [ADR 0008](../DECISOES/0008-previews-isolados.md).

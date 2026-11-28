@@ -67,3 +67,6 @@ RF-09 P1 e RF-12 P2 preservados. Análise Markdown/frontmatter restrito, tags, a
 ### Tarefa 12 — evidência delimitada
 
 RF-10 P1 preservado. Triagem de originais, cálculo de capacidade, regras de inventário OOXML, máquina de estados de quarentena/publicação e cálculo Range existem como PoCs isoladas. CX-RF-25/28/29/32, CX-RNF-01/07 e T05 provisórios/parciais; sem originais persistidos, scanner, ACL operacional, publicação, download, cotas concorrentes ou visualizador. Ver [ADR 0007](DECISOES/0007-originais-privados.md).
+
+### Tarefa 13 — evidência delimitada
+RF-10 mantém status planejado/parcial. CX-RF-27/29–32, CX-RNF-01/03/06/07 e T02/T05 provisórios; estados, chave, retry, staging e ensaio Docker sintético, sem job/conversão operacional. Ver [ADR 0008](DECISOES/0008-previews-isolados.md).

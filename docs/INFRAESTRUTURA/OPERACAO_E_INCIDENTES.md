@@ -43,3 +43,6 @@ Na alpha, atualizações apenas com dados de teste. Para produção: imagem imut
 Para upgrades de pacotes e imagens, seguir [atualização de dependências](ATUALIZACAO_DE_DEPENDENCIAS.md) em branch curta, com auditoria e rollback de código controlado.
 
 Ver [backup](BACKUP_E_RESTAURACAO.md) e [topologia](TOPOLOGIA_DOCKER.md).
+
+## Tarefa 13 — falhas de preview (proposta)
+Desabilitar conversão se isolamento, quota, autorização ou scanner não comprovados; não executar conversor no worker atual. Confirmar parada do contêiner inteiro antes de retry/limpeza; preservar originais e investigar tentativa opaca. Ensaio somente em runner descartável: python3 tests/integration/preview_sandbox_probe.py. Ver [ADR 0008](../DECISOES/0008-previews-isolados.md).

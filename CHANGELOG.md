@@ -33,6 +33,8 @@ Registro de mudanças integradas em português brasileiro. A seção [Não lanç
 
 - PoCs isoladas de triagem de originais privados (extensão, MIME observado, assinatura, dimensões, SHA-256), capacidade, inventário OOXML, quarentena/publicação por evidências e Range único. ADR 0007 proposta; sem upload, scanner, índice de documentos, rotas, migrações ou visualizadores. Tarefa 12 parcial; refs [#3](https://github.com/caiotomaza/cianita/issues/3), [#4](https://github.com/caiotomaza/cianita/issues/4) e [#6](https://github.com/caiotomaza/cianita/issues/6).
 
+- PoC de estados, idempotência, autorização candidata, retry e staging de previews; ensaio Docker descartável sem conversor e ADR 0008 proposta. Sem jobs/rotas/serviço ativo, sem alterar originais. Tarefa 13 parcial (refs #3/#4/#6).
+
 ### Alterado
 
 - Governança de entregas: changelog obrigatório, rastreabilidade, revisão documental e evidências por SHA; sincronização do estado alpha, riscos e implantação com as PRs integradas.

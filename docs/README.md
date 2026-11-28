@@ -79,6 +79,8 @@ O índice abaixo continua sendo a navegação canônica. Não criar uma segunda 
 
 - [ADR 0007 — acervo e originais privados](DECISOES/0007-originais-privados.md) — proposta, sem ativação.
 
+- [ADR 0008 — conversão e previews isolados](DECISOES/0008-previews-isolados.md) — proposta.
+
 ## Fonte da verdade e manutenção
 
 - **Comportamento em execução:** código, testes e configuração na revisão correspondente.

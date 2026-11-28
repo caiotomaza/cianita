@@ -75,3 +75,6 @@ PoCs isoladas de análise, resolução/backlinks, invalidação e prévia de cam
 ### Tarefa 12 — acervo privado
 
 PoCs de triagem de bytes, inventário OOXML, capacidade, quarentena/publicação e Range; [ADR 0007](DECISOES/0007-originais-privados.md) proposta. F2c parcial: D04, caminhos/ACL, journal de documentos, backup/restore, validação estrutural completa, scanner, upload/download e T05 pendentes. Não liberar leitores de documentos antes dos controles operacionais.
+
+### Tarefa 13 — previews isolados
+PoC de estados, idempotência e staging, ensaio Docker sintético; [ADR 0008](DECISOES/0008-previews-isolados.md) proposta. Conversão desabilitada, D03/D04 e T02/T05 pendentes; #3/#4/#6 abertas.

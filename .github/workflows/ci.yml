@@ -183,3 +183,11 @@ jobs:
         run: |
           php artisan migrate --force
           php tests/integration/crash_notes_process.php
+
+  preview-sandbox-probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ensaio descartável de fronteiras do sandbox (sem conversor)
+        run: python3 tests/integration/preview_sandbox_probe.py

@@ -52,6 +52,10 @@ O `phpunit.xml` usa SQLite em memória; não substituir por ele a validação de
 
 Guardar logs **saneados**, resultados de CI e testes de recovery por commit/tag. Nunca anexar notas, cookies, senhas ou tokens a bugs públicos. Falhas críticas de autorização, integridade e restore bloqueiam promoção à `main` mesmo se build e testes comuns passarem.
 
+## Prova de conceito de inventário da issue #4
+
+`tests/Unit/BackupManifestTest.php` testa a classe pura sem Laravel, DB ou disco: determinismo, objetos desconhecidos e vazios, caminhos hostis, duplicação/colisões, campos inválidos, dump ausente/vazio, versão/estado, divergências de tamanho/hash, entrada extra/ausente e erros sem nomes privados. A CI acrescenta execução unitária explícita no job postgres-integrity (separada da integração existente); não substitui o gate php nem sua auditoria de dependências. Ver [contrato candidato e limitações](../INFRAESTRUTURA/BACKUP_E_RESTAURACAO.md). Lock concorrente, falha de cópia/destino, dump inválido real, restore em volumes novos e falhas de armazenamento ainda não implementados/testados. Não declarar backup funcional.
+
 ## Verificação adicional da issue #3
 
 A suíte de integração cobre versões imutáveis, 409, cofre incorreto, 503 quando arquivo/hash falham, interrupção antes/depois de escrita e commit, repetição da reconciliação e arquivamento/restore. Exigir resultado do job PostgreSQL 17 no **commit exato**, além da suíte SQLite e lint/Pint. A segunda camada inicia processos PHP independentes: envia SIGKILL em checkpoints e disputa a edição entre dois escritores com conexões PostgreSQL separadas, exigindo uma vitória e um 409. As guardas restringem execução à CI e ao banco descartável. Mesmo SIGKILL não prova falha física, persistência pós-energia ou restauração independente. Esses riscos permanecem bloqueadores de homologação.

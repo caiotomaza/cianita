@@ -20,6 +20,24 @@
 
 PostgreSQL e filesystem são distintos. Executar `pg_dump` e `tar` em instantes diferentes, **sem protocolo**, pode gerar cópia inconsistente. A solução deverá estabelecer janela de manutenção com gravações bloqueadas, snapshot coordenado ou objetos de versão imutável + watermark recuperável; decisão vinculada à [ADR 0002](../DECISOES/0002-consistencia-de-notas.md).
 
+## PoC de manifesto (tarefa 01)
+
+**Experimental, sem comando de backup ou restore.** A baseline documental da tarefa 00 foi integrada (#14); a atualização de segurança #15 é validada separadamente. O bloqueador operacional de backup/restore permanece. A classe pura `app/Services/BackupManifest.php` é uma prova reversível em memória, sem acesso ao PostgreSQL, filesystem, Redis, CLI ou dados reais. Não altera RF-13, RNF-07/RNF-10 nem aprova CX-RNF-09–11 ou D05/D06 (CIANITA-ERS-001 rev. 0.1, pp. 17–18 e 20).
+
+Contrato de inventário **candidato**, não formato de backup publicado: `format_version=1`, `state=complete` (declaração de completude da lista, não prova de snapshot), `source_commit` SHA Git de 40 dígitos hexadecimais minúsculos, `postgres_major=17`, `entries` com `path`, `size` (bytes inteiros não negativos), `sha256` (64 hex minúsculos). Exige `database.dump` não vazio; permite inventário privado vazio. Arquivos sob `private/` podem incluir legados, revisões, temporários e objetos desconhecidos; não filtrar por extensão. Ordenação determinística; rejeita duplicatas, colisões arquivo/diretório, campos extras, caminho absoluto/relativo inseguro, barra invertida, controles e UTF-8 inválido. Comparar inventário declarado com observado de forma exata (caminhos, tamanho, hash). Erros não reproduzem nomes privados. O manifesto é sensível e não deve ir para logs. Um nome rejeitado deve bloquear a futura captura, nunca ser descartado silenciosamente.
+
+Limites: somente metadados fornecidos pelo chamador; não calcula hash lendo bytes nem valida formato do dump, JSON bruto (inclusive chaves duplicadas), symlinks/hardlinks, imutabilidade, procedência, autenticidade, tamanho global ou estrutura do DB. Não aceitar manifesto como autorização de restore. O chamador futuro deve construir o inventário independentemente a partir de bytes capturados, usando staging privado, validação de caminhos/links sem TOCTOU, limites acordados, autenticação do manifesto por canal confiável e comparação antes de publicar. A PoC pressupõe Linux case-sensitive; regras de portabilidade e normalização ainda não aprovadas. Não existe promessa de compatibilidade de versões entre commits.
+
+### Protocolo restante a projetar e testar (não implementado)
+
+- Preferir captura offline supervisionada para o núcleo: impedir novos escritores HTTP, CLI (incluindo criação de usuário e reconciliador), worker, scheduler e acesso direto DB/FS durante janela exclusiva; drenar operações e verificar que não existem processos externos escrevendo. Só modo maintenance HTTP não serve. Escolha de lock/lease e fencing precisa de ADR e prova; não usar expiração silenciosa que permita escritores concorrentes.
+- Inspecionar journal em modo somente leitura. O reconciliador atual verifica revisões preparadas e referências atuais, não todo legado/histórico. Não promover pendências ou limpar órfãos automaticamente; inventariar e preservar toda a árvore privada e metadados; verificar referências históricas e legadas. Captura consistente é condição distinta de hash correto.
+- Capturar dump PostgreSQL e storage em staging exclusivo, validar inventário e dump, publicar atomicamente apenas após comprovar completude e durabilidade; manter configuração/APP_KEY/segredos em canal separado protegido. Falhas não apagam arquivos ou volumes originais. Captura incompleta permanece inelegível para restore.
+- Restore somente em projeto Compose/volumes novos e vazios, sem tráfego e sem escritores, origem autenticada, limites e compatibilidade verificados; testar dump inválido, falha de espaço, interrupção, ACL/login e hashes antes de abrir serviço. Sem execução sobre instância ativa.
+- RPO/RTO, retenção, destino externo, criptografia e limites ainda dependem do operador. O teste futuro deve medir ponto recuperado e tempo observado; nenhum objetivo é inferido nesta PoC.
+
+Ver `tests/Unit/BackupManifestTest.php` e [estratégia de testes](../DESENVOLVIMENTO/TESTES_E_QUALIDADE.md). A issue #4 permanece aberta; a PoC não satisfaz o gate de backup anterior à migração legada da [ADR 0002](../DECISOES/0002-consistencia-de-notas.md).
+
 ## Fluxo futuro de backup
 
 ```mermaid

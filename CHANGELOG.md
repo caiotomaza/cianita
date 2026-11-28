@@ -11,9 +11,13 @@ Registro de mudanças integradas em português brasileiro. A seção [Não lanç
 - Smoke autenticado de laboratório com dados sintéticos ([#12](https://github.com/caiotomaza/cianita/pull/12), merge `08f79b9794b71284470f50725c5664927524add5`).
 - Journal experimental, revisões Markdown imutáveis, reconciliação conservadora, restauração pelo backend e ensaio SIGKILL ([#13](https://github.com/caiotomaza/cianita/pull/13), merge `2f639da9611b92c0ec5e5d303b64cc27963a0c90`).
 
+- Prova de conceito isolada do manifesto de inventário de backup: validação de campos, caminhos, tamanho, SHA-256 e completude declarada, com testes unitários. Refs [#4](https://github.com/caiotomaza/cianita/issues/4). Não captura dados nem restaura instâncias; formato candidato, sem compatibilidade de restore publicada.
+
 ### Alterado
 
 - Governança de entregas: changelog obrigatório, rastreabilidade, revisão documental e evidências por SHA; sincronização do estado alpha, riscos e implantação com as PRs integradas.
+
+- CI executa testes unitários do manifesto experimental, sem substituir auditoria ou integração. Refs [#16](https://github.com/caiotomaza/cianita/pull/16).
 
 ### Segurança
 

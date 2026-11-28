@@ -104,3 +104,6 @@ Recusar traversal, nomes conflitantes, dotfiles, symlinks, tipos especiais, expa
 
 ## Tarefa 19 — defesa local
 Reduz superfície de host/origem, cache, framing, recursos externos e privilégios app/worker; Host não é isolamento de rede. Não confiar em X-Forwarded-* arbitrário; acesso remoto permanece desabilitado. MFA candidata não mitiga phishing em tempo real, replay concorrente ou perda de chave; exige recuperação e revogação reais. Readiness sem detalhes e sem prova de consistência; logging de todas as camadas e retenção pendentes. Ver [ADR 0011](../DECISOES/0011-hardening-operacional.md).
+
+## Tarefa 22 — extração e índice de documentos
+Texto extraído é conteúdo privado; não registrar texto, termos, trechos ou nomes. Fonte rejeitada/quarentenada, saída inválida ou versão divergente não publica; ACL direta consultada na publicação e consulta PostgreSQL de laboratório. Revogação após commit não depende de remoção assíncrona da linha. Abas ocultas e caches de fórmula excluídos no corpus; PDF ativo não aprovado na fixture, sem detector geral. Riscos: resultado forjado, scanner indisponível, corrida em voo, vazamento por timing/SQL/APM, saturação e ACL granular ainda não operacionais. [ADR 0009](../DECISOES/0009-busca-autorizada.md).

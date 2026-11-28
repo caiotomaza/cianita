@@ -67,7 +67,7 @@
 | CX-RF-31 | P0 | POC | #28–32; checagens de escopo/versão/hash | ACL/Range/revogação real |
 | CX-RF-32 | P1 | POC | #30–32; rejeições e estados candidatos | Erros HTTP/UI PT-BR e política |
 | CX-RF-33 | P1 | POC | #33; FTS temporária e revogação em PG | Busca real e modelo integral; D08 |
-| CX-RF-34 | P2 | DIFERIDO | #33; estratégia de índice reconstruível | P2; extração documental operacional |
+| CX-RF-34 | P2 | DIFERIDO | #33 e tarefa 22; projeção de texto e FTS temporária em ensaios separados | P2; acervo, fila, ACL granular e extração documental operacional |
 | CX-RF-35 | P1 | POC | #34; ZIP real, limites e colisões | Importação/pasta e preview real #5 |
 | CX-RF-36 | P1 | POC | #34; roundtrip ZIP externo | Roundtrip em instância e originais #5 |
 | CX-RF-37 | P0 | POC | #34; ticket e revogação candidatos | Download HTTP e concorrência #5 |

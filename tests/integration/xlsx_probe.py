@@ -76,6 +76,13 @@ def main():
                     assert [sheet["name"] for sheet in result["sheets"]] == ["Vendas", "Resumo"]
                     for secret in (b"OCULTO_SENTINELA", b"VERY_HIDDEN_SENTINELA", b"UNUSED_SENTINELA", b"SUM(B1:B2)", b"B1+1"):
                         assert secret not in output
+                    envelope = {"format": "xlsx", "original_hash": digest, "source_hash": digest,
+                                "payload": result, "approved": True, "expected": "ready",
+                                "contains": ["cafe", "resumo visivel", "12345678901234567890"],
+                                "excludes": ["oculto_sentinela", "very_hidden_sentinela", "unused_sentinela",
+                                             "sum(b1:b2)", "b1+1", "#div/0!"]}
+                    run(["php", "tests/integration/document_text_probe.php"], data=json.dumps(envelope).encode())
+                    print("APROVADO: texto extraído da projeção XLSX real, sem abas ocultas ou fórmulas.", flush=True)
                     (root / "projection.json").write_bytes(output)
                 else:
                     assert output == b""

@@ -125,3 +125,6 @@ Sem schema novo. Futuro segundo fator: segredo protegido, contador consumido, ge
 
 ## Tarefa 20 — inventário de recuperação
 Sem alteração de schema. O candidato v2 exige as cinco migrations atuais, usuários/cofres/vínculos diretos/notas/revisões; histórico committed, escopo, ponteiro e hash conferidos. Arquivos opacos preservados sem atribuir ACL ou estado de original. Grupos, grants, originais, índices, auditoria e MFA ainda não persistidos; evolução de inventário depende dos modelos aceitos. Ver [ADR 0012](../DECISOES/0012-backup-pareado-laboratorio.md).
+
+## Tarefa 22 — índice documental candidato
+A extensão da [ADR 0009](../DECISOES/0009-busca-autorizada.md) usa fontes e índice PostgreSQL **temporários de teste**, chave por original/derivado/versão/política/renderer/extrator, estado ready/no_text e hash textual, snippet e tsvector. Não persistir ACL no derivado; cruzar fonte atual e vínculo no início, publicação e consulta. Sem tabela de documentos, migrations ou alteração do modelo ativo; rebuild não é backup de originais.

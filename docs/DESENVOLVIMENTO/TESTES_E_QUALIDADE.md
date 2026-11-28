@@ -140,3 +140,6 @@ BackupRecoveryCandidateTest cobre manifesto v2, legado/histórico/opaco, ACL inv
 
 ## Tarefa 21 — gate documental e integrado
 `HomologationMatrixTest` verifica a cobertura e prioridade dos RF/RNF/CX/T/D e rejeita promoção indevida da matriz bloqueada; não mede cobertura funcional. O backup_probe amplia o smoke HTTP com UUID cruzado, editor, downgrade a viewer e revogação após restore mantendo sessão, em fixture exclusiva. `homologation_probe.py` coleta amostra de /up, CPU/RAM, espaço e contagens reais; não é teste de carga. PostgreSQL do job de integridade alinhado ao digest do Compose. T01–T09 permanecem parciais. [Relatório](HOMOLOGACAO_ALPHA.md).
+
+## Tarefa 22 — busca documental P2
+DocumentTextCandidateTest verifica texto/no_text, autorização, hash/versão, controles e limites, snippet e XLSX visível. DocumentIndexLabTest usa PostgreSQL real e duas conexões para revogação após commit, filtro/total/snippet, rejeição de stale e rebuild com rollback e escopo. Probes de leitores alimentam bridge de texto sintético; Redis descartável comprova saturação de reservas concorrentes. Não confundir com worker/fila e fluxo integrado de acervo. [ADR 0009](../DECISOES/0009-busca-autorizada.md).

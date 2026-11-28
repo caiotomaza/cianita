@@ -94,3 +94,6 @@ RF-13, RNF-07/10, CX-RNF-09–13 e T07 parcialmente cobertos por ensaio do núcl
 
 ### Tarefa 21 — avaliação integrada
 [Matriz de homologação](MATRIZ_HOMOLOGACAO_ERS.md): todos os 30 RF/RNF canônicos e 50 CX candidatos preservados, sem aceite implícito. T01–T09 parciais; candidata alpha BLOQUEADA. [Relatório](DESENVOLVIMENTO/HOMOLOGACAO_ALPHA.md).
+
+### Tarefa 22 — texto documental opcional
+RF-12 P2 preservado; CX-RF-34 P2 e CX-RNF-01/03/07, T02/T05 provisórios/parciais. PoC de extração, índice temporário e reservas isoladas; busca documental operacional diferida e D08 não aprovada. Sem efeito sobre gate alpha. [ADR 0009](DECISOES/0009-busca-autorizada.md).

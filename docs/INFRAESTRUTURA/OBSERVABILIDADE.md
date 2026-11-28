@@ -50,3 +50,6 @@ O ensaio registra somente fases, estado e tempos observados de captura/restore, 
 
 ## Tarefa 21 — amostra observacional
 A CI mede 20 requisições sequenciais GET /up (mediana e máximo), CPU/RAM por contêiner, espaço livre no storage, contagem de notas/revisões, fila Redis padrão configurada e jobs falhos, com arquitetura/kernel/CPU/RAM do runner. Somente dados sintéticos e agregados; sem nomes privados. Não representa carga, SLO, RPO/RTO ou meta acordada. [Relatório](../DESENVOLVIMENTO/HOMOLOGACAO_ALPHA.md).
+
+## Tarefa 22 — texto documental
+Probes registram somente estado genérico e contagens de reservas sintéticas; nenhuma saída de texto/trecho/termo ao log. Métricas de fila, timeout, retenção e capacidade de operação dependem de política e medições no host, sem metas inventadas. [ADR 0009](../DECISOES/0009-busca-autorizada.md).

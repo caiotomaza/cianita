@@ -146,3 +146,7 @@ CX-RF-02/07/08/09, CX-RNF-01/13 e T01/T02: proposta de invariantes de grupo/conv
 ## Atualização de rastreabilidade — tarefa 06 (PoC)
 
 RF-09, CX-RF-03/14/23, RNF-01 e T01/T06: [ADR 0005](DECISOES/0005-caminhos-logicos.md) e regras puras de árvore/audiência. CX-RF-23 envolve tags/propriedades e estratégia de links; não declarar implementado por validar caminhos. Sem entidade/rota, ACL, movimento, migração ou roundtrip; IDs e prioridades históricos preservados.
+
+## Atualização de rastreabilidade — tarefa 07
+
+RF-04/07, RNF-01/12, CX-RF-10–14, CX-RNF-01/13 e T01/T02: correção da ordem de autorização e busca por cofre no núcleo; [ADR 0006](DECISOES/0006-acl-cofres-pastas.md) e resolver puro candidato. Sem aprovação D02, ACL persistida, migração, auditoria ou revogação concorrente; #6 permanece aberta. IDs e prioridades históricos preservados.

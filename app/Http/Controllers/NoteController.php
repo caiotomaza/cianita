@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Note;
 use App\Models\Vault;
 use App\Services\NoteWriteService;
+use App\Support\NoteReference;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -23,10 +24,10 @@ class NoteController extends Controller
         ]);
     }
 
-    public function show(Vault $vault, Note $note): JsonResponse
+    public function show(Vault $vault, string $note): JsonResponse
     {
-        $this->ensureNoteBelongsToVault($vault, $note);
         Gate::authorize('view', $vault);
+        $note = $this->findNote($vault, $note);
 
         return response()->json(['data' => array_merge(
             $note->toArray(),
@@ -47,10 +48,10 @@ class NoteController extends Controller
         )], 201);
     }
 
-    public function update(Request $request, Vault $vault, Note $note): JsonResponse
+    public function update(Request $request, Vault $vault, string $note): JsonResponse
     {
-        $this->ensureNoteBelongsToVault($vault, $note);
         Gate::authorize('update', $vault);
+        $note = $this->findNote($vault, $note);
         $data = $request->validate([
             'title' => ['required', 'string', 'max:180'],
             'body' => ['nullable', 'string', 'max:1000000'],
@@ -62,10 +63,10 @@ class NoteController extends Controller
         )]);
     }
 
-    public function destroy(Request $request, Vault $vault, Note $note): JsonResponse
+    public function destroy(Request $request, Vault $vault, string $note): JsonResponse
     {
-        $this->ensureNoteBelongsToVault($vault, $note);
         Gate::authorize('update', $vault);
+        $note = $this->findNote($vault, $note);
         $data = $request->validate(['version' => ['required', 'integer', 'min:1']]);
         $this->storage->archive($note, (int) $data['version']);
 
@@ -75,16 +76,26 @@ class NoteController extends Controller
     public function restore(Request $request, Vault $vault, string $note): JsonResponse
     {
         Gate::authorize('update', $vault);
+        $record = $this->findNote($vault, $note, true);
         $data = $request->validate(['version' => ['required', 'integer', 'min:1']]);
-        $record = Note::withTrashed()->whereKey($note)->firstOrFail();
-        $this->ensureNoteBelongsToVault($vault, $record);
         abort_unless($record->trashed(), 409, 'Nota nao esta arquivada.');
 
         return response()->json(['data' => $this->storage->archive($record, (int) $data['version'], true)]);
     }
 
-    private function ensureNoteBelongsToVault(Vault $vault, Note $note): void
+    // Somente após autorização da ação no cofre. Não resolver nota globalmente.
+    private function findNote(Vault $vault, string $reference, bool $includeArchived = false): Note
     {
-        abort_unless($note->vault_id === $vault->getKey(), 404);
+        $id = NoteReference::canonicalUuid($reference);
+        abort_if($id === null, 404);
+
+        $query = $vault->notes();
+        if ($includeArchived) {
+            $query->withTrashed();
+        }
+        $note = $query->whereKey($id)->first();
+        abort_if($note === null, 404);
+
+        return $note;
     }
 }

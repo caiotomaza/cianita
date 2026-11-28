@@ -39,6 +39,10 @@ Registro de mudanças integradas em português brasileiro. A seção [Não lanç
 
 ### Segurança
 
+- Autoriza a ação no cofre antes de resolver UUID de nota e consulta exclusivamente pela relação do cofre, inclusive restauração; UUID inválido e nota ausente/fora do cofre retornam 404 para ator autorizado, sem consulta global. Ator sem capacidade recebe 403 independentemente do UUID. Testes negativos e preservação de hash. Refs [#6](https://github.com/caiotomaza/cianita/issues/6).
+
+- PoC de capacidades aditivas por cofre/subárvore (D02), sem ACL operacional: matriz candidata P/A/E/L/I, grupo, herança, audiência e delegação explícita. ADR 0006 ainda proposta; sem migrations, concessões, movimentos ou alteração do journal.
+
 - Atualização direcionada de Symfony HTTP Foundation, HTTP Kernel, Mailer e Routing para 8.1.12; corrige os cinco avisos da [#15](https://github.com/caiotomaza/cianita/issues/15), sem alterar composer.json, licença ou schema. Lock gerado pelo Composer e sujeito à CI integral.
 
 - Exclusão de artefatos, backups, logs locais e conteúdo privado do contexto de build Docker. Revisar imagens construídas anteriormente caso tenham recebido dados locais; a exclusão não remove imagens anteriores.

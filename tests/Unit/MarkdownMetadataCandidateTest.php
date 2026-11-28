@@ -73,8 +73,8 @@ MARKDOWN;
             'invalid UTF8' => ["\xff"],
             'NUL' => ["x\0y"],
             'BOM' => ["\xEF\xBB\xBF---\na: x\n---"],
-            'raw html' => ["<div>[[x]]</div>"],
-            'inline html' => ["Texto <span>[[x]]</span>"],
+            'raw html' => ['<div>[[x]]</div>'],
+            'inline html' => ['Texto <span>[[x]]</span>'],
         ];
     }
 

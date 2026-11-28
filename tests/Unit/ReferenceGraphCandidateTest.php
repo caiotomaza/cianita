@@ -28,7 +28,7 @@ class ReferenceGraphCandidateTest extends TestCase
 
     private static function fixture(): array
     {
-        [$a, $ai] = self::row(self::A, 'Pasta/Origem.md', "[[Café]] [[Nome antigo]] [local](Cafe.md) [[Pasta/Café]] [[Ausente]] [fora](../Café.md) [url](https://example.test/a.md)");
+        [$a, $ai] = self::row(self::A, 'Pasta/Origem.md', '[[Café]] [[Nome antigo]] [local](Cafe.md) [[Pasta/Café]] [[Ausente]] [fora](../Café.md) [url](https://example.test/a.md)');
         // O link relativo é ASCII; testa-se outra identidade sem eliminar Unicode.
         [$b, $bi] = self::row(self::B, "Pasta/Cafe\u{0301}.md", "---\naliases:\n  - Nome antigo\n---\n");
         [$c, $ci] = self::row(self::C, 'Pasta/Cafe.md', '[[Café]]');

@@ -6,7 +6,7 @@ export function useTheme(accountId: string) {
     try { storage = window.localStorage; } catch { /* preferência efêmera */ }
     const media = window.matchMedia('(prefers-color-scheme: dark)');
     const preference = ref(loadTheme(storage, accountId));
-    const persistenceAvailable = ref(storage !== null && themeKey(accountId) !== null);
+    const persistenceAvailable = ref(storage !== null && themeKey(accountId) !== null && saveTheme(storage, accountId, preference.value));
     function apply() {
         document.documentElement.dataset.theme = resolveTheme(preference.value, media.matches);
     }

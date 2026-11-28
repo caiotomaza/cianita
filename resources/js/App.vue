@@ -112,7 +112,7 @@ function canDiscard(): boolean {
 }
 
 async function loadVaults(): Promise<void> {
-    if (busy.value || !canDiscard()) return;
+    if (busy.value || requestLifetime.signal.aborted || !canDiscard()) return;
     busy.value = true;
     error.value = '';
     try {
@@ -138,7 +138,7 @@ async function openVault(id: number): Promise<void> {
     clearContext();
     currentVaultId.value = id;
     const result = await api<Envelope<NoteSummary[]>>('/api/vaults/' + id + '/notes');
-    notes.value = result.data;
+    notes.value = result.data.filter((note) => note.vault_id === id);
 }
 
 async function selectVault(id: number): Promise<void> {
@@ -181,7 +181,7 @@ async function selectNote(id: string): Promise<void> {
 }
 
 async function createVault(): Promise<void> {
-    if (busy.value || !canDiscard()) return;
+    if (busy.value || requestLifetime.signal.aborted || !canDiscard()) return;
     const name = window.prompt('Nome do novo cofre:')?.trim();
     if (!name) return;
     busy.value = true;
@@ -282,6 +282,7 @@ function pageRestored(event: PageTransitionEvent): void {
     if (!event.persisted) return;
     if (dirty.value || suspendedDraft.value) {
         reportFailure(new ApiFailure(401, uiError(401)));
+        requestLifetime.abort();
     } else {
         clearContext();
         vaults.value = [];

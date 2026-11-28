@@ -25,6 +25,8 @@ Registro de mudanças integradas em português brasileiro. A seção [Não lanç
 
 - Listagem de cofres próprios e compartilhados comigo, com papel direto efetivo e atualização manual de acessos. Interface serializa operações e fecha contexto após 401/403/404; rascunho sujo oculto até descarte confirmado, sem recuperação automática. Sem convites, gestão de ACL ou links públicos. Testes Node nativos, sem novas dependências. Refs [#6](https://github.com/caiotomaza/cianita/issues/6).
 
+- Interface de laboratório modular em Vue, temas claro/escuro/sistema com preferência local por conta, abas de notas do cofre atual, filtro de títulos já autorizados, mensagens e datas PT-BR, foco visível e layout móvel. Revalidação da conta nas respostas privadas e proteção de página autenticada contra cache; sem novas permissões, schema ou dependências. D08 continua proposta, RF-18 permanece P3.
+
 ### Alterado
 
 - Governança de entregas: changelog obrigatório, rastreabilidade, revisão documental e evidências por SHA; sincronização do estado alpha, riscos e implantação com as PRs integradas.

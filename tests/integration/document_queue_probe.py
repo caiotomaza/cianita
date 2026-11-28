@@ -1,5 +1,4 @@
 """Reservas sintéticas, não fila Laravel; sem persistência ou acesso à rede."""
-import concurrent.futures
 import json
 import os
 import subprocess
@@ -56,8 +55,23 @@ def main():
         def reserve(token, amount):
             return redis("EVAL", ADMIT, "1", "reservations", token, str(amount))
         tokens = [uuid.uuid4().hex for _ in range(6)]
-        with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
-            results = list(pool.map(lambda token: reserve(token, 50), tokens))
+        # Uma sessão OCI, seis clientes Redis concorrentes no mesmo contêiner.
+        # Capturar somente códigos de admissão, sem imprimir tokens ou argumentos.
+        script = """
+set -eu
+admit="$1"
+shift
+i=0
+pids=""
+for token in "$@"; do
+    i=$((i + 1))
+    redis-cli --raw EVAL "$admit" 1 reservations "$token" 50 > "/data/result-$i" &
+    pids="$pids $!"
+done
+for pid in $pids; do wait "$pid"; done
+for i in 1 2 3 4 5 6; do cat "/data/result-$i"; done
+"""
+        results = run("docker", "exec", name, "sh", "-c", script, "probe", ADMIT, *tokens).splitlines()
         assert results.count("1") == 2 and results.count("0") == 4
         assert redis("HLEN", "reservations") == "2"
         assert sum(map(int, redis("HVALS", "reservations").splitlines())) == 100

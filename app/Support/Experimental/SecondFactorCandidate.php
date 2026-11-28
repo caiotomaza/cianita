@@ -17,7 +17,7 @@ final class SecondFactorCandidate
         for ($candidate = max(0, $step - 1); $candidate <= $step + 1; $candidate++) {
             $digest = hash_hmac('sha1', pack('N2', intdiv($candidate, 4294967296), $candidate % 4294967296), $secret, true);
             $offset = ord($digest[19]) & 15;
-            $number = unpack('N', substr($digest, $offset, 4))[1] & 0x7fffffff;
+            $number = unpack('N', substr($digest, $offset, 4))[1] & 0x7FFFFFFF;
             $expected = str_pad((string) ($number % 1000000), 6, '0', STR_PAD_LEFT);
             if (hash_equals($expected, $code)) {
                 $matches[] = $candidate;

@@ -61,3 +61,5 @@ Imagem separada e contexto de build mínimo com apenas parser/auxiliares e harne
 
 ## Tarefa 19 — isolamento e readiness
 App/worker com cap-drop ALL, no-new-privileges e APP_DEBUG=false; backend interno para app/worker/DB/Redis, frontend para app com binding loopback. Worker sem egress externo; app ainda tem rede frontend. Healthcheck app combina /up com cianita:ready, que testa dependências sem escrita; não é verificação de integridade. Ensaio CI de rede interna exclusiva é limitado a readiness/login/assets. Sem alterar volumes/digests ou scheduler. Ver [ADR 0011](../DECISOES/0011-hardening-operacional.md).
+
+Ensaio local adicional: cookies/headers HTTP reais, negação de Host não-loopback e spoof de protocolo, perda de acesso ao diretório privado efêmero e TLS direto em segundo contêiner Caddy com CA local verificada pelo cliente; sem proxy confiável, abertura de porta ou instalação de CA no host. Não homologa TLS remoto.

@@ -9,7 +9,7 @@
 | **Exportação de cofre** | ZIP/Markdown/anexos para portabilidade de cofre autorizado | Recuperação de usuários, papéis, tokens, configurações |
 | **Backup da instância** | Snapshot consistente de banco, storage e configuração/segredos protegidos | Compatibilidade automática com Obsidian |
 | **Restauração** | Recriar serviço e reconciliar banco/arquivos a partir de ponto válido | Alterações feitas depois do backup |
-| **Versionamento de nota** | Histórico de conteúdo por nota (futuro) | Substituir backup externo |
+| **Versionamento de nota** | Revisões imutáveis experimentais (#13); UI/histórico completo futuros | Substituir backup externo |
 
 ## Escopo e consistência
 
@@ -52,3 +52,5 @@ Segredos não pertencem a um ZIP exportável de cofre. Proteger chave de backup 
 Definir objetivos pelo operador **antes da release** e medir em ensaio de desastre. RPO é diferença entre falha e último ponto íntegro; RTO é tempo até recuperação do serviço. Não anunciar valores sem teste. Retenção, criptografia, limpeza segura, cópia externa e alertas serão configuráveis no desenho final.
 
 Logs devem trazer horários, estado, bytes e hashes, nunca conteúdo de notas ou segredos. Ver [observabilidade](OBSERVABILIDADE.md), [operação](OPERACAO_E_INCIDENTES.md) e [requisitos](../ESCOPO_E_REQUISITOS.md).
+
+**Ordem proposta de engenharia:** backup/restauração inicial do núcleo existente (inclusive Markdown legado, revisões e journal) antes de qualquer migração supervisionada; depois concluir durabilidade e estender inventário ao acervo futuro conforme [ERS candidata](../BASELINE_ERS_001.md). Nenhum restore foi comprovado nesta baseline.

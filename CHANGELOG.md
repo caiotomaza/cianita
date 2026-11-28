@@ -1,0 +1,25 @@
+# Changelog — Cianita
+
+Registro de mudanças integradas em português brasileiro. A seção [Não lançado] não representa release nem homologação. Novas entregas devem atualizar esta seção no mesmo conjunto lógico de código, testes e documentação. Quando houver incompatibilidade ou migração, descrever seu impacto e recuperação; não atribuir versão ou data de release sem promoção autorizada.
+
+## [Não lançado]
+
+### Adicionado
+
+- Baseline candidata CIANITA-ERS-001 rev. 0.1 com rastreabilidade dos requisitos existentes e novos, critérios e decisões pendentes (refs. [#9](https://github.com/caiotomaza/cianita/issues/9)).
+- Histórico verificável de fundação: lockfiles Composer/npm, instalações por lock, auditorias e imagens base pinadas ([#11](https://github.com/caiotomaza/cianita/pull/11), merge `a9736e3c7e7c8ca7b20aaa275d07be096c1150e9)).
+- Smoke autenticado de laboratório com dados sintéticos ([#12](https://github.com/caiotomaza/cianita/pull/12), merge `08f79b9794b71284470f50725c5664927524add5`).
+- Journal experimental, revisões Markdown imutáveis, reconciliação conservadora, restauração pelo backend e ensaio SIGKILL ([#13](https://github.com/caiotomaza/cianita/pull/13), merge `2f639da9611b92c0ec5e5d303b64cc27963a0c90`).
+
+### Alterado
+
+- Governança de entregas: changelog obrigatório, rastreabilidade, revisão documental e evidências por SHA; sincronização do estado alpha, riscos e implantação com as PRs integradas.
+
+### Segurança
+
+- Exclusão de artefatos, backups, logs locais e conteúdo privado do contexto de build Docker. Revisar imagens construídas anteriormente caso tenham recebido dados locais; a exclusão não remove imagens anteriores.
+
+### Compatibilidade e migrações
+
+- A migration aditiva da PR #13 mantém notas legadas legíveis, mas bloqueia sua edição até migração supervisionada. Não apagar originais nem reverter schema com revisões existentes. Backup e restauração comprovados são pré-requisitos; [#3](https://github.com/caiotomaza/cianita/issues/3) e [#4](https://github.com/caiotomaza/cianita/issues/4) permanecem abertas.
+- A baseline documental não muda comportamento funcional, schema, prioridades canônicas ou licença.

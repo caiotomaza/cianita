@@ -47,3 +47,5 @@ Rede privada (ex.: Tailscale) e proxy HTTPS antes do serviço web. Preservar DB/
 - Manter futuramente cópia **externa ao host**; Docker volumes não são backup.
 
 Ver [configuração](CONFIGURACAO_E_SEGREDOS.md), [implantação](IMPLANTACAO_E_AMBIENTES.md), [backup](BACKUP_E_RESTAURACAO.md).
+
+O `.dockerignore` exclui `.artifacts/`, `backups/`, `logs/` e `storage/app/private/` do contexto de build; preservar os volumes persistentes, nunca copiar dados locais para imagem. A regra não saneia imagens já construídas; investigar exposição anterior se houver indícios.

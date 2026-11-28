@@ -82,3 +82,7 @@ A [ADR 0005](../DECISOES/0005-caminhos-logicos.md) propõe rotas internas por co
 ## Metadados de acesso na listagem atual (tarefa 08)
 
 GET /api/vaults preserva id, name, owner_id e can_edit e acrescenta access_origin (owned/direct) e access_role (owner/editor/viewer). POST /api/vaults retorna os mesmos metadados de acesso do novo proprietário, além dos campos existentes. A lista é filtrada por visibilidade e reavalia o vínculo direto ao descrever acesso; papel inválido/ausente não produz item. Não retorna membros, destinatários ou ancestrais. Não é snapshot transacional de ACL nem autorização de operação futura. Nenhuma rota de gestão/consulta de grants foi criada.
+
+## Contexto da conta na interface (tarefa 09)
+
+Página autenticada contém meta cianita-account com ID da própria conta e Cache-Control private/no-store. Respostas privadas bem-sucedidas incluem X-Cianita-Account; Vue descarta resposta de conta ausente/divergente e fecha contexto como sessão indisponível. Não é credencial, não substitui CSRF, Gate, sessão ou revalidação de autorização; não é notificação de logout/revogação em outra aba. Não armazenar conteúdo/identificadores de notas em localStorage.

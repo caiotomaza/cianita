@@ -1,0 +1,27 @@
+<script setup lang="ts">
+import type { Vault } from '../vault-access';
+defineProps<{ groups: { owned: Vault[]; shared: Vault[] }; selected: number | null; busy: boolean }>();
+defineEmits<{ select: [id: number]; create: []; refresh: [] }>();
+</script>
+
+<template>
+    <aside class="vault-sidebar" aria-label="Cofres">
+        <header class="brand"><span class="brand-symbol" aria-hidden="true">◆</span><span>Cianita</span></header>
+        <div class="section-heading"><span>Meus cofres</span><button aria-label="Criar cofre" :disabled="busy" @click="$emit('create')">+</button></div>
+        <nav aria-label="Meus cofres" class="items">
+            <button v-for="vault in groups.owned" :key="vault.id" :disabled="busy" :aria-current="selected === vault.id ? 'page' : undefined"
+                :class="['item', { active: selected === vault.id }]" @click="$emit('select', vault.id)">{{ vault.name }}</button>
+            <p v-if="!groups.owned.length && !busy" class="helper">Nenhum cofre próprio.</p>
+        </nav>
+        <div class="section-heading"><span>Compartilhados comigo</span></div>
+        <nav aria-label="Compartilhados comigo" class="items">
+            <button v-for="vault in groups.shared" :key="vault.id" :disabled="busy" :aria-current="selected === vault.id ? 'page' : undefined"
+                :class="['item', { active: selected === vault.id }]" @click="$emit('select', vault.id)">
+                {{ vault.name }} · {{ vault.access_role === 'editor' ? 'Editor' : 'Leitor' }} · Direto
+            </button>
+            <p v-if="!groups.shared.length && !busy" class="helper">Nenhum cofre compartilhado.</p>
+        </nav>
+        <button class="button-subtle" :disabled="busy" @click="$emit('refresh')">Atualizar acessos</button>
+        <slot />
+    </aside>
+</template>

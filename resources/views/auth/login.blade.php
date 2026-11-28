@@ -20,9 +20,12 @@
             @error('email')
                 <p class="error" role="alert">{{ $message }}</p>
             @enderror
+            @error('password')
+                <p class="error" role="alert">{{ $message }}</p>
+            @enderror
             <button type="submit">Entrar</button>
         </form>
-        <p class="muted small">Contas sao criadas pelo administrador da instancia.</p>
+        <p class="muted small">Contas são criadas pelo administrador da instância.</p>
     </main>
 </body>
 </html>

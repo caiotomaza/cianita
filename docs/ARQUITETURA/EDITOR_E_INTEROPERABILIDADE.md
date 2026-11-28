@@ -40,3 +40,7 @@ Antes de importar arquivos compactados: controlar tamanho descompactado e contag
 ## Política candidata de nomes e links
 
 Ver [ADR 0005](../DECISOES/0005-caminhos-logicos.md). NFC e case fold são proposta de chaves de colisão entre pastas, não transformação de título, conteúdo ou nome original importado. Colisões, nomes não representáveis e links ambíguos devem gerar relatório/prévia sem descarte ou renomeação automática. A PoC não resolve links, tags/frontmatter nem executa roundtrip; T06 permanece pendente.
+
+## Interface de laboratório (tarefa 09)
+
+Componentes Vue de navegação de cofres, notas e tema; abas de notas do cofre ativo, sem manter corpos de outras notas em cache. Filtro local de títulos já recebidos e autorizados, não é busca global nem consulta de conteúdo. Breadcrumb contém apenas cofre e nota selecionados. Claro/escuro/sistema por tokens CSS e preferência local por ID de conta no navegador; não sincroniza dispositivos. Sem armazenamento persistente de conteúdo. Datas no fuso local do navegador. Mensagens PT-BR nas jornadas atuais e validação dos campos conhecidos; não traduzir títulos ou Markdown. A interface não cria espaços, grupos, árvore persistente ou ACL. Ver [guia](../GUIA_DO_USUARIO.md).

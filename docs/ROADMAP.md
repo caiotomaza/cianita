@@ -40,7 +40,7 @@ Identidade e espaço pessoal (Tarefa 04) dependem dos gates de F0–F1 e aprova�
 - [ ] Anexos com upload seguro, autorização e cotas.
 - [ ] [#5](https://github.com/caiotomaza/cianita/issues/5): importação/exportação interoperável e testes roundtrip.
 - [ ] Restauração de notas arquivadas na interface.
-- [ ] Validação de usabilidade responsiva, teclado e leitura.
+- [ ] Validação de usabilidade responsiva, teclado e leitura. Tarefa 09: interface modular, temas locais por conta e abas no cofre ativo em laboratório; D08 (temas P1) permanece proposta, RF-18 P3 preservado. Sem navegação de grupo/pasta nem auditoria WCAG integral.
 
 **Gate:** jornadas de criação/edição/compartilhamento e portabilidade passam E2E, com isolamento por cofre.
 

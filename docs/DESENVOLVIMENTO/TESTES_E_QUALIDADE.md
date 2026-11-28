@@ -2,7 +2,7 @@
 
 ## Implementado
 
-- PHPUnit em `tests/Feature` e `tests/Unit`; a suíte Unit contém apenas exemplo trivial no SHA de referência, não evidência de regra de domínio. Não há suíte unitária frontend configurada.
+- PHPUnit em `tests/Feature` e `tests/Unit`, com regras de domínio e experimentais; npm test executa testes unitários TypeScript pelo Node 22.
 - `VaultAndNoteTest` testa sessão obrigatória, criação de cofre/nota, isolamento entre usuários, leitor sem escrita, editor compartilhado, versão `409`, soft delete e resposta privada `no-store`.
 - CI roda lint PHP, testes SQLite, `vue-tsc`/build Vite e smoke test Docker com PostgreSQL. O job Docker também executa `scripts/smoke_laboratorio.py` com contas artificiais, login real/CSRF, CRUD, isolamento, HTTP 409, checagem de bindings e persistência após restart; confirmar o resultado no SHA exato.
 - A correção experimental acrescenta NoteConsistencyTest com falhas injetadas, hashes e reconciliador, mais um job PostgreSQL 17 na CI, sujeito a verificação no SHA. O job executa harness SIGKILL real e isolado em PostgreSQL; [CI pós-merge #13](https://github.com/caiotomaza/cianita/actions/runs/43769686204) aprovada. **Ainda não há** simulação de falha elétrica/fsync/disco cheio, restauração em host limpo, suíte E2E de navegador ou análise estática abrangente.
@@ -91,3 +91,9 @@ A suíte de integração cobre versões imutáveis, 409, cofre incorreto, 503 qu
 ### Validação documental
 
 Conferir links Markdown relativos (inclusive caminhos com maiúsculas/minúsculas) contra a árvore Git candidata, IDs canônicos sem duplicatas/renumeração e CX provisórios, entradas de changelog e ausência de segredos/dados privados. Registrar escopo e limites (por exemplo, âncoras/URLs externas não verificadas), comandos e resultados. Docs/config sem regra de código testável têm unitário N/A justificado; não criar teste trivial. Ver [matriz ERS](../BASELINE_ERS_001.md).
+
+## Interface (tarefa 09)
+
+workspace-ui.test.mjs verifica temas e storage por conta, seleção de metadados, abas, filtro, breadcrumb, data PT-BR e erros neutros. VaultAndNoteTest cobre identificação da conta em resposta e página privada sem cache, e validação PT-BR. O ensaio scripts/smoke_interface.py usa Chrome/Chromium real no runner descartável, Node CDP e fixtures sintéticas, com requisições HTTP externas da página bloqueadas. Verifica temas e sistema, novo login, separação de contas, abas/filtro, foco por teclado, pares de contraste 4,5:1 e viewport 390/320. Não é auditoria WCAG completa, teste de todos os componentes/zoom, teste de ACL concorrente, revogação entre sessões ou bloqueio de rede de todo o host. Verificar execução no SHA exato; sem dependência npm nova. A opção --no-sandbox é restrita a navegador de CI descartável com dados fictícios.
+
+O smoke HTTP termina comprovando 429 no login (throttle:5,1). O job aguarda a expiração natural dessa janela antes do navegador, que compartilha o IP do runner. Não limpar cache, alterar o limite ou permitir falha do ensaio; diagnóstico de falha registra apenas estado da página e status HTTP, sem credenciais/conteúdo.

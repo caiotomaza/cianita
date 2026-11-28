@@ -1,5 +1,10 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref } from 'vue';
+import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue';
+import VaultNavigation from './components/VaultNavigation.vue';
+import NoteNavigation from './components/NoteNavigation.vue';
+import ThemeSelector from './components/ThemeSelector.vue';
+import { useTheme } from './use-theme';
+import { accountMatches, formatUpdatedAt, noteBreadcrumb, openTabId, visibleTabs, uiError } from './workspace-ui';
 
 import { deniedEditor, groupVisibleVaults, isAccessLoss, isVisibleVault, mayEdit, refreshedSelection, type Vault } from './vault-access';
 
@@ -13,8 +18,14 @@ type Note = NoteSummary & { body: string };
 type Envelope<T> = { data: T };
 
 const csrfToken = document.querySelector<HTMLMetaElement>('meta[name="csrf-token"]')?.content ?? '';
+const accountId = document.querySelector<HTMLMetaElement>('meta[name="cianita-account"]')?.content ?? '';
+const { preference, persistenceAvailable, setPreference } = useTheme(accountId);
+const requestLifetime = new AbortController();
 const vaults = ref<Vault[]>([]);
 const notes = ref<NoteSummary[]>([]);
+const tabIds = ref<string[]>([]);
+const noteFilter = ref('');
+const editorTitle = ref<HTMLInputElement | null>(null);
 const currentVaultId = ref<number | null>(null);
 const currentNote = ref<Note | null>(null);
 const draftTitle = ref('');
@@ -28,6 +39,8 @@ const error = ref('');
 const groups = computed(() => groupVisibleVaults(vaults.value));
 const currentVault = computed(() => vaults.value.find((v) => v.id === currentVaultId.value && isVisibleVault(v)) ?? null);
 const canEdit = computed(() => mayEdit(currentVault.value));
+const tabs = computed(() => visibleTabs(currentVault.value?.id ?? null, notes.value, tabIds.value));
+const breadcrumb = computed(() => noteBreadcrumb(currentVault.value, currentNote.value));
 const dirty = computed(() => currentNote.value !== null &&
     (draftTitle.value !== currentNote.value.title || draftBody.value !== currentNote.value.body));
 
@@ -35,6 +48,8 @@ async function api<T>(url: string, method = 'GET', payload?: unknown): Promise<T
     const response = await fetch(url, {
         method,
         credentials: 'same-origin',
+        cache: 'no-store',
+        signal: requestLifetime.signal,
         headers: {
             Accept: 'application/json',
             'X-CSRF-TOKEN': csrfToken,
@@ -42,16 +57,12 @@ async function api<T>(url: string, method = 'GET', payload?: unknown): Promise<T
         },
         body: payload === undefined ? undefined : JSON.stringify(payload),
     });
-    if (isAccessLoss(response.status)) {
-        throw new ApiFailure(response.status, 'Acesso indisponível.');
+    if (response.status === 419 || (response.ok && !accountMatches(accountId, response.headers.get('X-Cianita-Account')))) {
+        throw new ApiFailure(401, uiError(401));
     }
-    const data = await response.json().catch(() => ({ message: 'Resposta invalida do servidor.' })) as {
-        message?: string; errors?: Record<string, string[]>;
-    };
-    if (!response.ok) {
-        const firstFieldError = Object.values(data.errors ?? {})[0]?.[0];
-        throw new Error(firstFieldError ?? data.message ?? 'Falha na requisicao.');
-    }
+    if (!response.ok) throw new ApiFailure(response.status, uiError(response.status));
+    const data = await response.json();
+    if (requestLifetime.signal.aborted) throw new Error('Requisição encerrada.');
     return data as T;
 }
 
@@ -65,16 +76,21 @@ function clearNote(): void {
 function clearContext(): void {
     currentVaultId.value = null;
     notes.value = [];
+    tabIds.value = [];
+    noteFilter.value = '';
     clearNote();
 }
 
 function reportFailure(reason: unknown): void {
+    if (requestLifetime.signal.aborted) return;
     if (reason instanceof ApiFailure && isAccessLoss(reason.status)) {
         const state = deniedEditor(dirty.value || suspendedDraft.value, draftTitle.value, draftBody.value);
         // Nunca mostrar ou enviar conteúdo após uma negação observada.
         currentVaultId.value = null;
         currentNote.value = state.note;
         notes.value = [];
+        tabIds.value = [];
+        noteFilter.value = '';
         vaults.value = [];
         suspendedDraft.value = state.suspended;
         draftTitle.value = state.title;
@@ -86,7 +102,7 @@ function reportFailure(reason: unknown): void {
             ? 'Acesso indisponível. Rascunho oculto em memória, sem recuperação disponível. Atualizar exige confirmar o descarte.'
             : 'Acesso indisponível. Atualize os cofres ou entre novamente.';
     } else {
-        error.value = reason instanceof Error ? reason.message : 'Erro inesperado.';
+        error.value = reason instanceof ApiFailure ? reason.message : 'Não foi possível concluir a operação. Verifique a conexão e tente novamente.';
     }
     message.value = 'Operação não concluída';
 }
@@ -96,7 +112,7 @@ function canDiscard(): boolean {
 }
 
 async function loadVaults(): Promise<void> {
-    if (busy.value || !canDiscard()) return;
+    if (busy.value || requestLifetime.signal.aborted || !canDiscard()) return;
     busy.value = true;
     error.value = '';
     try {
@@ -122,7 +138,7 @@ async function openVault(id: number): Promise<void> {
     clearContext();
     currentVaultId.value = id;
     const result = await api<Envelope<NoteSummary[]>>('/api/vaults/' + id + '/notes');
-    notes.value = result.data;
+    notes.value = result.data.filter((note) => note.vault_id === id);
 }
 
 async function selectVault(id: number): Promise<void> {
@@ -141,6 +157,8 @@ async function selectVault(id: number): Promise<void> {
 async function openNote(id: string): Promise<void> {
     if (currentVaultId.value === null) return;
     const result = await api<Envelope<Note>>('/api/vaults/' + currentVaultId.value + '/notes/' + id);
+    if (result.data.vault_id !== currentVaultId.value || result.data.id !== id) throw new ApiFailure(403, uiError(403));
+    tabIds.value = openTabId(tabIds.value, id);
     currentNote.value = result.data;
     draftTitle.value = result.data.title;
     draftBody.value = result.data.body;
@@ -148,11 +166,13 @@ async function openNote(id: string): Promise<void> {
 }
 
 async function selectNote(id: string): Promise<void> {
-    if (busy.value || currentVault.value === null || !canDiscard()) return;
+    if (currentNote.value?.id === id || busy.value || currentVault.value === null || !notes.value.some((note) => note.id === id && note.vault_id === currentVaultId.value) || !canDiscard()) return;
     busy.value = true;
     error.value = '';
     try {
         await openNote(id);
+        await nextTick();
+        editorTitle.value?.focus();
     } catch (reason) {
         reportFailure(reason);
     } finally {
@@ -161,7 +181,7 @@ async function selectNote(id: string): Promise<void> {
 }
 
 async function createVault(): Promise<void> {
-    if (busy.value || !canDiscard()) return;
+    if (busy.value || requestLifetime.signal.aborted || !canDiscard()) return;
     const name = window.prompt('Nome do novo cofre:')?.trim();
     if (!name) return;
     busy.value = true;
@@ -182,7 +202,7 @@ async function createVault(): Promise<void> {
 
 async function createNote(): Promise<void> {
     if (busy.value || currentVaultId.value === null || !canEdit.value || !canDiscard()) return;
-    const title = window.prompt('Titulo da nova nota:')?.trim();
+    const title = window.prompt('Título da nova nota:')?.trim();
     if (!title) return;
     busy.value = true;
     error.value = '';
@@ -204,7 +224,7 @@ async function createNote(): Promise<void> {
 async function saveNote(): Promise<void> {
     if (busy.value || !currentNote.value || currentVaultId.value === null || !canEdit.value) return;
     const title = draftTitle.value.trim();
-    if (!title) { error.value = 'O titulo nao pode ficar vazio.'; return; }
+    if (!title) { error.value = 'O título não pode ficar vazio.'; return; }
     busy.value = true;
     error.value = '';
     try {
@@ -217,7 +237,7 @@ async function saveNote(): Promise<void> {
         draftTitle.value = result.data.title;
         notes.value = notes.value.map((note) => note.id === result.data.id ? result.data : note);
         notes.value.sort((a, b) => a.title.localeCompare(b.title));
-        message.value = 'Alteracoes salvas';
+        message.value = 'Alterações salvas';
     } catch (reason) {
         reportFailure(reason);
     } finally {
@@ -228,7 +248,7 @@ async function saveNote(): Promise<void> {
 async function archiveNote(): Promise<void> {
     if (busy.value || !currentNote.value || currentVaultId.value === null || !canEdit.value) return;
     if (!canDiscard()) return;
-    if (!window.confirm('Arquivar esta nota? O arquivo Markdown sera preservado.')) return;
+    if (!window.confirm('Arquivar esta nota? O arquivo Markdown será preservado.')) return;
     busy.value = true;
     error.value = '';
     try {
@@ -236,6 +256,7 @@ async function archiveNote(): Promise<void> {
             version: currentNote.value.version,
         });
         notes.value = notes.value.filter((note) => note.id !== currentNote.value?.id);
+        tabIds.value = tabIds.value.filter((id) => id !== currentNote.value?.id);
         currentNote.value = null;
         draftTitle.value = '';
         draftBody.value = '';
@@ -244,6 +265,28 @@ async function archiveNote(): Promise<void> {
         reportFailure(reason);
     } finally {
         busy.value = false;
+    }
+}
+
+function closeTab(id: string): void {
+    if (busy.value || !tabs.value.some((tab) => tab.id === id)) return;
+    if (currentNote.value?.id === id) {
+        if (!canDiscard()) return;
+        clearNote();
+    }
+    tabIds.value = tabIds.value.filter((tab) => tab !== id);
+}
+
+function pageRestored(event: PageTransitionEvent): void {
+    // BFCache pode restaurar uma página de uma sessão anterior.
+    if (!event.persisted) return;
+    if (dirty.value || suspendedDraft.value) {
+        reportFailure(new ApiFailure(401, uiError(401)));
+        requestLifetime.abort();
+    } else {
+        clearContext();
+        vaults.value = [];
+        window.location.reload();
     }
 }
 
@@ -260,44 +303,36 @@ function submitLogout(event: Event): void {
         return;
     }
     clearContext();
+    vaults.value = [];
+    requestLifetime.abort();
 }
 
 function loginAgain(): void {
     if (busy.value || !canDiscard()) return;
     clearContext();
+    vaults.value = [];
+    requestLifetime.abort();
     window.location.assign('/login');
 }
 
 onMounted(() => {
     window.addEventListener('beforeunload', leavePage);
+    window.addEventListener('pageshow', pageRestored);
     void loadVaults();
 });
-onUnmounted(() => window.removeEventListener('beforeunload', leavePage));
+onUnmounted(() => {
+    requestLifetime.abort();
+    window.removeEventListener('beforeunload', leavePage);
+    window.removeEventListener('pageshow', pageRestored);
+});
 </script>
 
 <template>
     <div class="workspace">
-        <aside class="vault-sidebar">
-            <header class="brand">
-                <span class="brand-symbol" aria-hidden="true">◆</span>
-                <span>Cianita</span>
-            </header>
-            <div class="section-heading"><span>MEUS COFRES</span><button title="Criar cofre" :disabled="busy" @click="createVault">+</button></div>
-            <nav aria-label="Meus cofres" class="items">
-                <button v-for="vault in groups.owned" :key="vault.id" :disabled="busy"
-                    :class="['item', { active: currentVaultId === vault.id }]" @click="selectVault(vault.id)">
-                    <span aria-hidden="true">◇</span> {{ vault.name }}
-                </button>
-            </nav>
-            <div class="section-heading"><span>COMPARTILHADOS COMIGO</span></div>
-            <nav aria-label="Compartilhados comigo" class="items">
-                <button v-for="vault in groups.shared" :key="vault.id" :disabled="busy"
-                    :class="['item', { active: currentVaultId === vault.id }]" @click="selectVault(vault.id)">
-                    {{ vault.name }} · {{ vault.access_role === 'editor' ? 'Editor' : 'Leitor' }} · Direto
-                </button>
-                <p v-if="groups.shared.length === 0" class="helper">Nenhum cofre compartilhado.</p>
-            </nav>
-            <button class="button-subtle" :disabled="busy" @click="loadVaults">Atualizar acessos</button>
+        <a class="skip-link" href="#editor-pane">Ir para o conteúdo</a>
+        <VaultNavigation :groups="groups" :selected="currentVaultId" :busy="busy"
+            @select="selectVault" @create="createVault" @refresh="loadVaults">
+            <ThemeSelector :preference="preference" :persistent="persistenceAvailable" @change="setPreference" />
             <button v-if="loginRequired" class="button-subtle" :disabled="busy" @click="loginAgain">Entrar novamente</button>
             <p v-if="suspendedDraft" class="helper">Rascunho oculto em memória, sem recuperação disponível. Sair ou recarregar a página pode perdê-lo.</p>
             <div class="sidebar-bottom">
@@ -307,26 +342,21 @@ onUnmounted(() => window.removeEventListener('beforeunload', leavePage));
                     <button type="submit" class="logout" :disabled="busy">Sair da conta</button>
                 </form>
             </div>
-        </aside>
+        </VaultNavigation>
+        <NoteNavigation :notes="notes" :vault-id="currentVault?.id ?? null" :selected="currentNote?.id ?? null"
+            :busy="busy" :can-edit="canEdit" v-model:filter="noteFilter" @select="selectNote" @create="createNote" />
 
-        <aside class="notes-sidebar">
-            <div class="section-heading"><span>NOTAS</span>
-                <button title="Nova nota" :disabled="busy || !canEdit" @click="createNote">+</button>
-            </div>
-            <p v-if="!currentVault" class="helper">Crie um cofre para comecar.</p>
-            <p v-else-if="notes.length === 0" class="helper">Este cofre ainda nao tem notas.</p>
-            <nav v-else aria-label="Notas" class="items">
-                <button v-for="note in notes" :key="note.id"
-                    :disabled="busy" :class="['item', { active: currentNote?.id === note.id }]" @click="selectNote(note.id)">
-                    <span aria-hidden="true">▤</span> {{ note.title }}
-                </button>
+        <main id="editor-pane" class="editor-pane" tabindex="-1" :aria-busy="busy">
+            <nav v-if="tabs.length" class="note-tabs" aria-label="Notas abertas">
+                <div v-for="tab in tabs" :key="tab.id" class="note-tab">
+                    <button type="button" :aria-current="currentNote?.id === tab.id ? 'page' : undefined"
+                        :disabled="busy" @click="selectNote(tab.id)">{{ tab.title }}</button>
+                    <button type="button" :aria-label="'Fechar nota ' + tab.title" :disabled="busy" @click="closeTab(tab.id)">×</button>
+                </div>
             </nav>
-        </aside>
-
-        <main class="editor-pane">
             <div v-if="currentNote" class="editor">
                 <div class="editor-top">
-                    <div class="breadcrumb">{{ currentVault?.name }} / Notas</div>
+                    <div class="breadcrumb" aria-label="Localização">{{ breadcrumb.join(" / ") }}</div>
                     <div class="actions">
                         <button class="button-subtle" :disabled="busy || !canEdit" @click="archiveNote">Arquivar</button>
                         <button class="button-primary" :disabled="busy || !dirty || !canEdit" @click="saveNote">
@@ -334,21 +364,21 @@ onUnmounted(() => window.removeEventListener('beforeunload', leavePage));
                         </button>
                     </div>
                 </div>
-                <input v-model="draftTitle" class="note-title" aria-label="Titulo da nota" placeholder="Sem titulo"
+                <input ref="editorTitle" v-model="draftTitle" class="note-title" aria-label="Título da nota" placeholder="Sem título"
                     :readonly="busy || !canEdit" maxlength="180">
-                <div class="editor-subtitle">Markdown · {{ dirty ? 'Alterações não salvas' : 'Todas as alterações salvas' }}</div>
+                <div class="editor-subtitle">Markdown · {{ dirty ? 'Alterações não salvas' : 'Todas as alterações salvas' }} · {{ formatUpdatedAt(currentNote.updated_at) }}</div>
                 <p v-if="currentVault?.access_origin === 'direct' && canEdit" class="helper">Salve com frequência: se o acesso for perdido, o rascunho será ocultado e não haverá recuperação automática.</p>
-                <textarea v-model="draftBody" class="markdown-editor" aria-label="Conteudo Markdown"
+                <textarea v-model="draftBody" class="markdown-editor" aria-label="Conteúdo Markdown"
                     :readonly="busy || !canEdit" spellcheck="true" placeholder="Comece a escrever em Markdown..."></textarea>
             </div>
             <div v-else class="empty-state">
                 <div class="empty-gem" aria-hidden="true">◆</div>
-                <h1>Seu espaco de conhecimento.</h1>
-                <p>Selecione uma nota ou crie um cofre para comecar a organizar suas ideias.</p>
-                <p class="small">Edicao em Markdown, com dados armazenados na sua infraestrutura.</p>
+                <h1>Seu espaço de conhecimento.</h1>
+                <p>Selecione uma nota ou crie um cofre para começar a organizar suas ideias.</p>
+                <p class="small">Edição em Markdown, com dados armazenados na sua infraestrutura.</p>
             </div>
             <footer class="status-bar">
-                <span :class="{ 'status-error': !!error }">{{ error || message }}</span>
+                <span role="status" aria-live="polite" :class="{ 'status-error': !!error }">{{ busy ? 'Carregando…' : error || message }}</span>
                 <span>{{ currentVault?.name ?? 'Nenhum cofre selecionado' }}</span>
             </footer>
         </main>

@@ -34,8 +34,12 @@ Regra de persistência/compensação complexa não deve permanecer indefinidamen
 
 ## Dependências
 
-Antes de adicionar pacote, registrar necessidade, alternativas nativas, licenças, suporte, manutenção e impacto de segurança. Não instalar monitoramento/serviços só para “preparar o futuro”. Os ranges atuais estão sem lockfiles versionados ([#2](https://github.com/caiotomaza/cianita/issues/2)).
+Antes de adicionar pacote, registrar necessidade, alternativas nativas, licenças, suporte, manutenção e impacto de segurança. Não instalar monitoramento/serviços só para “preparar o futuro”. Os lockfiles Composer/npm estão versionados ([#2](https://github.com/caiotomaza/cianita/issues/2)); preservar instalação travada e auditorias.
 
 ## Critérios em cada PR
 
 Relacionar RF/RNF, atualizar testes e `docs/`, revisar dados e migrações, documentar rollback e risco de conteúdo privado. Decisões transversais exigem ADR aceita antes de mudança irreversível. Referências: [CONTRIBUTING](../../CONTRIBUTING.md), [AGENTS](../../AGENTS.md), [arquitetura](../ARCHITECTURE.md).
+
+## Frontend
+
+Componentes de apresentação Vue recebem somente metadados autorizados; App.vue orquestra requisições e mantém rascunho ativo. Regras puras em workspace-ui.ts e theme-preference.ts com npm test; use-theme.ts aplica tokens CSS e preferência local. Serializar ações de conteúdo, rejeitar resposta de conta diferente, abortar requisições ao desmontar e limpar abas em troca de cofre/revogação. Abas não são cache de corpos. Não usar v-html para títulos/Markdown nem persistir dados privados em storage do navegador. Usar rótulos, foco visível, controles nativos e textos PT-BR sem alterar conteúdo. Navegador Chrome do runner via CDP, sem pacote novo nem CDN de runtime.

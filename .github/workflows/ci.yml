@@ -27,7 +27,7 @@ jobs:
       - name: Auditar dependências PHP
         run: composer audit --locked
       - name: Verificar sintaxe PHP
-        run: find app bootstrap config database routes tests -name '*.php' -print0 | xargs -0 -n1 php -l
+        run: find app bootstrap config database routes tests lang -name '*.php' -print0 | xargs -0 -n1 php -l
       - name: Verificar padrão PHP
         run: vendor/bin/pint --test
       - name: Executar PHPUnit
@@ -102,6 +102,16 @@ jobs:
         env:
           CIANITA_SMOKE_LAB: '1'
         run: python3 scripts/smoke_laboratorio.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Aguardar expiração natural do limitador de login
+        # O smoke anterior comprova HTTP 429 no mesmo IP; não limpar cache nem alterar throttle.
+        run: sleep 65
+      - name: Ensaio de interface no navegador local
+        env:
+          CIANITA_SMOKE_LAB: '1'
+        run: python3 scripts/smoke_interface.py
       - name: Logs saneados em caso de falha
         if: failure()
         run: |

@@ -16,7 +16,7 @@ Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])
     ->middleware('auth')->name('logout');
 
 Route::middleware('auth')->group(function (): void {
-    Route::view('/', 'app')->name('app');
+    Route::view('/', 'app')->middleware(PreventPrivateResponseCaching::class)->name('app');
 
     Route::prefix('api')->middleware(PreventPrivateResponseCaching::class)->group(function (): void {
         Route::get('/vaults', [VaultController::class, 'index']);

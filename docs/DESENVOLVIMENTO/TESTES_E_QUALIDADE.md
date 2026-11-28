@@ -52,6 +52,10 @@ O `phpunit.xml` usa SQLite em memória; não substituir por ele a validação de
 
 Guardar logs **saneados**, resultados de CI e testes de recovery por commit/tag. Nunca anexar notas, cookies, senhas ou tokens a bugs públicos. Falhas críticas de autorização, integridade e restore bloqueiam promoção à `main` mesmo se build e testes comuns passarem.
 
+## PoC de durabilidade e classificação do journal
+
+`tests/Unit/JournalInspectionTest.php` valida escopo, sequência de versões, estados, hash declarado/observado, referência anterior, reexecução e caminhos UUID sem I/O. `tests/Integration/JournalPublicationProbeTest.php` executa em Linux com diretório temporário sintético: sincroniza arquivo e diretório, publica por hardlink sem sobrescrever e simula ENOSPC via /dev/full (não enche volume real). A CI executa a suíte unitária e a prova de filesystem separadamente dos testes PostgreSQL; não substitui gates existentes. Não comprova perda de energia, fsync de diretórios recém-criados, comportamento de NAS, commit físico ou resolução de PREPARED sem objeto. Ver [ADR 0002](../DECISOES/0002-consistencia-de-notas.md).
+
 ## Verificação adicional da issue #3
 
 A suíte de integração cobre versões imutáveis, 409, cofre incorreto, 503 quando arquivo/hash falham, interrupção antes/depois de escrita e commit, repetição da reconciliação e arquivamento/restore. Exigir resultado do job PostgreSQL 17 no **commit exato**, além da suíte SQLite e lint/Pint. A segunda camada inicia processos PHP independentes: envia SIGKILL em checkpoints e disputa a edição entre dois escritores com conexões PostgreSQL separadas, exigindo uma vitória e um 409. As guardas restringem execução à CI e ao banco descartável. Mesmo SIGKILL não prova falha física, persistência pós-energia ou restauração independente. Esses riscos permanecem bloqueadores de homologação.

@@ -21,3 +21,5 @@ Classificação qualitativa inicial: **crítico** (perda/vazamento de dados), **
 ## Rotina
 
 Cada risco deve ter issue/controle verificável, status e evidência de encerramento. Revisar antes de cada release; reabrir se a evidência deixar de valer. Novas funcionalidades de importação, exportação ou n8n exigem reavaliação de R-03, R-06 e R-07. Ver [ameaças](SEGURANCA/MODELO_DE_AMEACAS.md) e [checklist de release](DESENVOLVIMENTO/DEFINICAO_DE_PRONTO.md).
+
+**R-01 — atualização experimental (tarefa 03):** FKs separadas, ausência de unicidade de PREPARED, reconciliação parcial e falta de idempotência de criação continuam abertas. A [ADR 0002](DECISOES/0002-consistencia-de-notas.md) registra PoC pura e ensaio de filesystem, não mitigação operacional comprovada. R-02 (restore) permanece bloqueador.

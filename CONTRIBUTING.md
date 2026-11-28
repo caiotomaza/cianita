@@ -20,12 +20,12 @@ Formato de commits: `tipo(escopo opcional): descrição no imperativo em portugu
 
 ## Qualidade mínima
 
-1. Abrir uma issue ou documentar a motivação no PR, incluindo riscos e critérios de aceite.
+1. Abrir uma issue ou documentar a motivação no PR, incluindo RF/RNF, riscos e critérios de aceite; CX da [baseline candidata](docs/BASELINE_ERS_001.md) não substituem IDs vigentes.
 2. Escrever testes de autorização negativa: usuário não membro, membro leitor e nota de outro cofre.
 3. Não capturar ou exibir dados privados em logs e mensagens de erro.
 4. Executar `php artisan test` e `npm run build`; quando modificar containers, validar `docker compose config` e smoke test HTTP.
 5. Garantir revisão de migrações, uso de volumes e controle de acesso. Não usar rollback destrutivo.
-6. Documentar recursos não implementados como pendentes.
+6. Documentar recursos não implementados como pendentes. Atualizar [CHANGELOG.md](CHANGELOG.md) em [Não lançado] e notas afetadas de `docs/` no mesmo commit lógico; validar links/IDs e justificar N/A para testes unitários quando não houver código/regra alterada. Registrar evidências reais e revisão do diff.
 
 ## Organização
 
@@ -39,4 +39,4 @@ Administradores do repositório devem configurar proteção de `main` e `develop
 
 ## Estado da entrega
 
-A infraestrutura ainda não inclui backup/restauração consistente, lockfiles versionados ou integração n8n. Até essas condições serem verificadas, não classifique a aplicação como pronta para produção.
+Lockfiles versionados e auditados desde a PR #11; journal experimental e ensaio de crash desde #13. Backup/restauração, migração legada, durabilidade física e n8n permanecem pendentes. Não classificar como produção; n8n é evolução posterior, não gate obrigatório do núcleo.

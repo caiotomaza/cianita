@@ -9,7 +9,7 @@
 | **Exportação de cofre** | ZIP/Markdown/anexos para portabilidade de cofre autorizado | Recuperação de usuários, papéis, tokens, configurações |
 | **Backup da instância** | Snapshot consistente de banco, storage e configuração/segredos protegidos | Compatibilidade automática com Obsidian |
 | **Restauração** | Recriar serviço e reconciliar banco/arquivos a partir de ponto válido | Alterações feitas depois do backup |
-| **Versionamento de nota** | Histórico de conteúdo por nota (futuro) | Substituir backup externo |
+| **Versionamento de nota** | Revisões imutáveis experimentais (#13); UI/histórico completo futuros | Substituir backup externo |
 
 ## Escopo e consistência
 
@@ -20,9 +20,9 @@
 
 PostgreSQL e filesystem são distintos. Executar `pg_dump` e `tar` em instantes diferentes, **sem protocolo**, pode gerar cópia inconsistente. A solução deverá estabelecer janela de manutenção com gravações bloqueadas, snapshot coordenado ou objetos de versão imutável + watermark recuperável; decisão vinculada à [ADR 0002](../DECISOES/0002-consistencia-de-notas.md).
 
-## PoC de manifesto (tarefa 01, bloqueada por F0)
+## PoC de manifesto (tarefa 01)
 
-**Experimental, sem comando de backup ou restore.** A PR da tarefa 00 ainda não foi integrada (#14) e a auditoria Composer falhou (#15). A classe pura `app/Services/BackupManifest.php` é uma prova reversível em memória, sem acesso ao PostgreSQL, filesystem, Redis, CLI ou dados reais. Não altera RF-13, RNF-07/RNF-10 nem aprova CX-RNF-09–11 ou D05/D06 (CIANITA-ERS-001 rev. 0.1, pp. 17–18 e 20).
+**Experimental, sem comando de backup ou restore.** A baseline documental da tarefa 00 foi integrada (#14); a atualização de segurança #15 é validada separadamente. O bloqueador operacional de backup/restore permanece. A classe pura `app/Services/BackupManifest.php` é uma prova reversível em memória, sem acesso ao PostgreSQL, filesystem, Redis, CLI ou dados reais. Não altera RF-13, RNF-07/RNF-10 nem aprova CX-RNF-09–11 ou D05/D06 (CIANITA-ERS-001 rev. 0.1, pp. 17–18 e 20).
 
 Contrato de inventário **candidato**, não formato de backup publicado: `format_version=1`, `state=complete` (declaração de completude da lista, não prova de snapshot), `source_commit` SHA Git de 40 dígitos hexadecimais minúsculos, `postgres_major=17`, `entries` com `path`, `size` (bytes inteiros não negativos), `sha256` (64 hex minúsculos). Exige `database.dump` não vazio; permite inventário privado vazio. Arquivos sob `private/` podem incluir legados, revisões, temporários e objetos desconhecidos; não filtrar por extensão. Ordenação determinística; rejeita duplicatas, colisões arquivo/diretório, campos extras, caminho absoluto/relativo inseguro, barra invertida, controles e UTF-8 inválido. Comparar inventário declarado com observado de forma exata (caminhos, tamanho, hash). Erros não reproduzem nomes privados. O manifesto é sensível e não deve ir para logs. Um nome rejeitado deve bloquear a futura captura, nunca ser descartado silenciosamente.
 
@@ -70,3 +70,5 @@ Segredos não pertencem a um ZIP exportável de cofre. Proteger chave de backup 
 Definir objetivos pelo operador **antes da release** e medir em ensaio de desastre. RPO é diferença entre falha e último ponto íntegro; RTO é tempo até recuperação do serviço. Não anunciar valores sem teste. Retenção, criptografia, limpeza segura, cópia externa e alertas serão configuráveis no desenho final.
 
 Logs devem trazer horários, estado, bytes e hashes, nunca conteúdo de notas ou segredos. Ver [observabilidade](OBSERVABILIDADE.md), [operação](OPERACAO_E_INCIDENTES.md) e [requisitos](../ESCOPO_E_REQUISITOS.md).
+
+**Ordem proposta de engenharia:** backup/restauração inicial do núcleo existente (inclusive Markdown legado, revisões e journal) antes de qualquer migração supervisionada; depois concluir durabilidade e estender inventário ao acervo futuro conforme [ERS candidata](../BASELINE_ERS_001.md). Nenhum restore foi comprovado nesta baseline.

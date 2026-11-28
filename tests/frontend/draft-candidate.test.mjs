@@ -119,3 +119,16 @@ test('descarte explícito e escolha remota limpam estado sujo', () => {
     assert.equal(other.phase, 'clean');
     assert.equal(other.beginSave(), null);
 });
+
+test('tickets inexistentes e dados malformados são rejeitados sem aplicar estado', () => {
+    const d = new DraftCandidate();
+    assert.equal(d.open(null, true), false);
+    assert.equal(d.open({ ...base, scope: null }, true), false);
+    assert.equal(d.open(base, true), true);
+    assert.equal(d.fail(null, 403), false);
+    assert.equal(d.complete(null, base), false);
+    assert.equal(d.edit(null), false);
+    assert.equal(d.edit(local), true);
+    assert.equal(d.complete(d.beginSave(), null), false);
+    assert.equal(d.local, null);
+});

@@ -9,7 +9,8 @@ function sameScope(a: DraftScope, b: DraftScope): boolean {
     return a.account === b.account && a.vault === b.vault && a.note === b.note;
 }
 function validSnapshot(s: DraftSnapshot): boolean {
-    return /^[1-9][0-9]*$/.test(s.scope.account) && Number.isSafeInteger(s.scope.vault) &&
+    return !!s && !!s.scope && typeof s.scope.account === 'string' && typeof s.scope.note === 'string' &&
+        /^[1-9][0-9]*$/.test(s.scope.account) && Number.isSafeInteger(s.scope.vault) &&
         s.scope.vault > 0 && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(s.scope.note) &&
         Number.isSafeInteger(s.version) && s.version > 0 &&
         typeof s.title === 'string' && typeof s.body === 'string';
@@ -46,7 +47,8 @@ export class DraftCandidate {
     }
 
     edit(text: DraftText): boolean {
-        if (!this.#editable || !this.#base || this.#ticket ||
+        if (!text || typeof text.title !== 'string' || typeof text.body !== 'string' ||
+            !this.#editable || !this.#base || this.#ticket ||
             (this.#phase !== 'clean' && this.#phase !== 'dirty')) return false;
         this.#draft = textOf(text);
         this.#phase = sameText(text, this.#base) ? 'clean' : 'dirty';
@@ -72,7 +74,7 @@ export class DraftCandidate {
 
     // Exige leitura autorizada do corpo, não apenas metadados PUT.
     complete(ticket: Ticket, snapshot: DraftSnapshot): boolean {
-        if (ticket !== this.#ticket || !this.#base) return false;
+        if (!this.#ticket || ticket !== this.#ticket || !this.#base) return false;
         this.#ticket = null;
         if (!validSnapshot(snapshot) || !sameScope(ticket.scope, snapshot.scope)) {
             this.revoke();
@@ -99,7 +101,7 @@ export class DraftCandidate {
     }
 
     fail(ticket: Ticket, status: number): boolean {
-        if (ticket !== this.#ticket) return false;
+        if (!this.#ticket || ticket !== this.#ticket) return false;
         this.#ticket = null;
         if ([401, 403, 404, 419].includes(status)) {
             this.revoke();
@@ -111,7 +113,8 @@ export class DraftCandidate {
 
     // Decisão manual explícita, nenhuma combinação ou repetição automática.
     rebase(chosen: DraftText): boolean {
-        if (!this.#editable || this.#phase !== 'compared' || !this.#remote) return false;
+        if (!chosen || typeof chosen.title !== 'string' || typeof chosen.body !== 'string' ||
+            !this.#editable || this.#phase !== 'compared' || !this.#remote) return false;
         this.#base = this.#remote;
         this.#remote = null;
         this.#draft = textOf(chosen);

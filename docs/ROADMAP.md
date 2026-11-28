@@ -63,3 +63,7 @@ Pesquisa avançada e grafo, PWA/offline, colaboração multiusuário em tempo re
 `F0 → F1 → F2 → F3` é o fluxo principal. Algumas frentes de UX podem ser prototipadas em paralelo, mas **nenhuma release estável** deve contornar os gates de F1. Tokens e webhooks não devem ser abertos antes de autorização e auditoria. Compatibilidade Obsidian depende de modelo de caminhos/anexos e testes de roundtrip.
 
 Veja [planejamento](PLANEJAMENTO.md), [requisitos](ESCOPO_E_REQUISITOS.md), [DoD](DESENVOLVIMENTO/DEFINICAO_DE_PRONTO.md) e [riscos](REGISTRO_DE_RISCOS.md).
+
+### Tarefa 10 — editor e conflitos
+
+PoC isolada de parser GFM/projeção inerte e máquina de rascunho versionado em memória, sem ativação na UI/API. F2b continua parcial: CodeMirror, preview em navegador, lixeira visual, ACL operacional, CSP e E2E de concorrência ainda pendentes; #3/#4/#6 permanecem abertas. Ver [editor](ARQUITETURA/EDITOR_E_INTEROPERABILIDADE.md).

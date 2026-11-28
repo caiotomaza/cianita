@@ -1,0 +1,128 @@
+<?php
+
+namespace Tests\Unit;
+
+use App\Services\BackupRecoveryCandidate as Recovery;
+use InvalidArgumentException;
+use PHPUnit\Framework\TestCase;
+
+class BackupRecoveryCandidateTest extends TestCase
+{
+    private const COMMIT = '0123456789abcdef0123456789abcdef01234567';
+
+    private const NOTE = '00000000-0000-0000-0000-000000000001';
+
+    private const REV = '00000000-0000-0000-0000-000000000002';
+
+    private static function entry(string $path, string $body): array
+    {
+        return ['path' => $path, 'size' => strlen($body), 'sha256' => hash('sha256', $body)];
+    }
+
+    private static function fixture(): array
+    {
+        return [
+            [self::entry('database.dump', 'dump'), self::entry('private/vaults/1/notes/'.self::NOTE.'/revisions/'.self::REV.'.md', 'md'), self::entry('private/opaque/original.bin', 'bytes')],
+            [
+                'migrations' => Recovery::MIGRATIONS,
+                'users' => [['id' => 1], ['id' => 2]],
+                'vaults' => [['id' => 1, 'owner_id' => 1]],
+                'members' => [['vault_id' => 1, 'user_id' => 2, 'role' => 'viewer']],
+                'notes' => [['id' => self::NOTE, 'vault_id' => 1, 'version' => 2, 'archived' => true, 'revision_id' => self::REV]],
+                'revisions' => [['id' => self::REV, 'note_id' => self::NOTE, 'vault_id' => 1, 'version' => 1, 'base_version' => 0, 'operation' => 'create', 'status' => 'committed', 'sha256' => hash('sha256', 'md')]],
+            ],
+        ];
+    }
+
+    public function test_preserves_opaque_bytes_and_all_revisions_with_acl(): void
+    {
+        [$files, $core] = self::fixture();
+        $hash = hash('sha256', 'logical');
+        $manifest = Recovery::create(self::COMMIT, 17, $files, $core, $hash);
+        $this->assertSame(['dump' => 1, 'legacy' => 0, 'revision' => 1, 'opaque' => 1], $manifest['types']);
+        Recovery::verify($manifest, self::COMMIT, 17, array_reverse($files), $core, $hash);
+    }
+
+    public function test_accepts_legacy_without_inventing_revision_history(): void
+    {
+        [$files, $core] = self::fixture();
+        $core['notes'][0]['revision_id'] = null;
+        $core['revisions'] = [];
+        $files[] = self::entry('private/vaults/1/notes/'.self::NOTE.'.md', '');
+        $manifest = Recovery::create(self::COMMIT, 17, $files, $core, hash('sha256', 'logical'));
+        $this->assertSame(['dump' => 1, 'legacy' => 1, 'revision' => 0, 'opaque' => 2], $manifest['types']);
+    }
+
+    public function test_rejects_missing_corrupt_or_cross_scope_objects_and_invalid_acl(): void
+    {
+        [$files, $core] = self::fixture();
+        $hash = hash('sha256', 'logical');
+        $cases = [];
+        $cases[] = [[$files[0], $files[2]], $core];
+        $wrong = $files;
+        $wrong[1]['sha256'] = $hash;
+        $cases[] = [$wrong, $core];
+        foreach (['prepared', 'unknown'] as $status) {
+            $wrongCore = $core;
+            $wrongCore['revisions'][0]['status'] = $status;
+            $cases[] = [$files, $wrongCore];
+        }
+        $wrongCore = $core;
+        $wrongCore['notes'][0]['vault_id'] = 9;
+        $cases[] = [$files, $wrongCore];
+        $wrongCore = $core;
+        $wrongCore['members'][0]['role'] = 'admin';
+        $cases[] = [$files, $wrongCore];
+        $wrongCore = $core;
+        $wrongCore['members'][0]['user_id'] = 99;
+        $cases[] = [$files, $wrongCore];
+        $wrongCore = $core;
+        $wrongCore['migrations'][] = 'unknown';
+        $cases[] = [$files, $wrongCore];
+        foreach ($cases as [$observed, $metadata]) {
+            try {
+                Recovery::create(self::COMMIT, 17, $observed, $metadata, $hash);
+                $this->fail('Snapshot divergente aceito.');
+            } catch (InvalidArgumentException) {
+                $this->addToAssertionCount(1);
+            }
+        }
+    }
+
+    public function test_incomplete_manifest_and_different_logical_state_are_rejected(): void
+    {
+        [$files, $core] = self::fixture();
+        $hash = hash('sha256', 'logical');
+        $manifest = Recovery::create(self::COMMIT, 17, $files, $core, $hash);
+        foreach ([array_replace($manifest, ['state' => 'partial']), array_replace($manifest, ['format_version' => 1]), array_replace($manifest, ['logical_sha256' => str_repeat('0', 64)])] as $wrong) {
+            try {
+                Recovery::verify($wrong, self::COMMIT, 17, $files, $core, $hash);
+                $this->fail('Manifesto divergente aceito.');
+            } catch (InvalidArgumentException) {
+                $this->addToAssertionCount(1);
+            }
+        }
+    }
+
+    public function test_retention_never_selects_unverified_or_last_valid_copy_or_tied_cutoff(): void
+    {
+        $a = str_repeat('a', 32);
+        $b = str_repeat('b', 32);
+        $c = str_repeat('c', 32);
+        $d = str_repeat('d', 32);
+        $copies = [['id' => $a, 'at' => 1, 'verified' => true], ['id' => $b, 'at' => 2, 'verified' => true], ['id' => $c, 'at' => 2, 'verified' => true], ['id' => $d, 'at' => 3, 'verified' => false]];
+        $this->assertSame([], Recovery::retentionEligible(false, 1, $copies));
+        $this->assertSame([$a], Recovery::retentionEligible(true, 1, $copies));
+        $this->assertSame([], Recovery::retentionEligible(true, 1, [$copies[0], $copies[3]]));
+        $this->expectException(InvalidArgumentException::class);
+        Recovery::retentionEligible(true, 0, $copies);
+    }
+
+    public function test_rebuild_never_uses_unverified_source_or_implicit_policy(): void
+    {
+        $this->assertSame('rebuild', Recovery::derivedAction(true, true, true));
+        $this->assertSame('blocked', Recovery::derivedAction(false, true, true));
+        $this->assertSame('blocked', Recovery::derivedAction(true, false, true));
+        $this->assertSame('blocked', Recovery::derivedAction(true, true, false));
+    }
+}

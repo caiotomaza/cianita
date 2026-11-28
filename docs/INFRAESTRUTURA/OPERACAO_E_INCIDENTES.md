@@ -52,3 +52,6 @@ Executar python3 tests/integration/docx_probe.py somente em runner descartável 
 
 ## Tarefa 16 — laboratório XLSX
 Executar python3 tests/integration/xlsx_probe.py somente em CI descartável com PHP ZIP, Docker, Node 22 e dependências npm travadas. Não enviar dados reais. Sandbox recebe stdin, sem rede/mounts, com limites e timeout; preservar hash do original e não registrar conteúdo. Sem serviço de produção ou leitor ativo. Ver [ADR 0008](../DECISOES/0008-previews-isolados.md).
+
+## Tarefa 20 — recuperação experimental
+Somente CI descartável, `CI=true GITHUB_ACTIONS=true CIANITA_BACKUP_LAB=1 python3 tests/integration/backup_probe.py` (requer imagem local construída e .env sintético protegido pelo workflow). Cria três projetos Compose separados e preserva volumes no down; não executar no NAS. Em incidente, parar escritores, preservar DB/FS e segredos, não reparar por exclusão nem usar git revert como restore; investigar divergências e recuperar em ambiente novo. A [ADR 0012](../DECISOES/0012-backup-pareado-laboratorio.md) delimita captura e falha de migration; política D05/D06 pendente.

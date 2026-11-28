@@ -100,3 +100,6 @@ Somente em runner CI descartável: CI=true CIANITA_PORTABILITY_LAB=1 python3 tes
 
 ## Tarefa 19 — readiness local
 Executar `docker compose exec -T app php artisan cianita:ready`; exit 0 significa dependências verificadas, 1 indisponibilidade; não comprova integridade ou backup. Investigar PG, Redis e storage sem apagar volumes. operation_probe.sh somente CI descartável (CI=true CIANITA_OPERATION_LAB=1), interrompe serviços e cria contêiner efêmero; nunca rodar em dados reais. Acesso remoto permanece bloqueado. Ver [ADR 0011](DECISOES/0011-hardening-operacional.md).
+
+## Tarefa 20 — recuperação em laboratório
+O ensaio de backup/restore do núcleo roda exclusivamente em CI descartável, com projetos/volumes novos, sem tocar instância real. Seguir [backup/restauração](INFRAESTRUTURA/BACKUP_E_RESTAURACAO.md) e [ADR 0012](DECISOES/0012-backup-pareado-laboratorio.md). Restore valida dump/árvore/ACL antes de tráfego e invalida sessões no destino sintético; não publicar cópia parcial, não restaurar sobre volume original. Em falha de migração preservar DB/FS, identificar se houve commit, recuperar par validado em ambiente distinto; git revert isolado é insuficiente. Disco cheio, perda de acesso, revogações posteriores ao snapshot e procedimentos de incidente dependem de política e teste no host alvo.

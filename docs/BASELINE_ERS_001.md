@@ -193,3 +193,6 @@ RF-11, RNF-06, CX-RF-35–37, CX-RNF-01/07, T02/T05/T06: [ADR 0010](DECISOES/001
 
 ### Tarefa 19 — evidência parcial
 RF-16/17, RNF-02/08/12, CX-RF-05/06, CX-RNF-02/03/04/06/12/13 e T09: [ADR 0011](DECISOES/0011-hardening-operacional.md), proteção HTTP local, readiness, isolamento de rede/privilégios e PoC MFA/auditoria/sinais. Não aprova D01/D02/D05/D06, não homologa TLS remoto, recuperação, logs integrais ou NAS.
+
+### Tarefa 20 — evidência parcial de recuperação
+RF-13, RNF-07/10, CX-RNF-09–13 e T07: [ADR 0012](DECISOES/0012-backup-pareado-laboratorio.md), ensaio pareado do núcleo atual; não aprova D05/D06, não homologa backup integral do futuro acervo, retenção, off-host, host físico ou upgrade entre builds. #4 aberta.

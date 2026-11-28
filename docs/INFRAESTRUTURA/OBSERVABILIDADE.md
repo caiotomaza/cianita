@@ -44,3 +44,6 @@ Contabilizar fila/idade, tentativas, duração, bytes temporários, saturação,
 
 ## Tarefa 19 — readiness local e sinais candidatos
 cianita:ready (exit 0/1) verifica PG/tabelas, Redis PING e diretório privado/espaço positivo; três categorias sem detalhes privados, sem endpoint HTTP. Healthcheck app combina /up e CLI. Sinais candidatos distinguem desconhecido de saudável e avaliam limites fornecidos para espaço, fila, falhas, reconciliação e idade do backup verificado. Sem coleta, alertas ou auditoria persistente. Ver [ADR 0011](../DECISOES/0011-hardening-operacional.md).
+
+## Tarefa 20 — evidência de recuperação
+O ensaio registra somente fases, estado e tempos observados de captura/restore, sem dump, nomes privados, hashes de conteúdo ou chaves em logs. Não mede RPO/RTO nem coleta idade de backup operacional; alertas periódicos e retenção D05/D06 pendentes. Ver [ADR 0012](../DECISOES/0012-backup-pareado-laboratorio.md).

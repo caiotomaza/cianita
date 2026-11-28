@@ -49,3 +49,5 @@ O checklist distingue feature compilada, MVP demonstrável e produção segura. 
 - [ ] Issues, riscos, documentação e instruções operacionais rastreáveis.
 
 Ver [qualidade](TESTES_E_QUALIDADE.md), [roadmap](../ROADMAP.md) e [riscos](../REGISTRO_DE_RISCOS.md).
+
+**Tarefa 20:** o ensaio CI de backup/restore em projetos Compose novos é evidência limitada do núcleo; não marcar o gate de host limpo físico, RPO/RTO ou upgrade real como concluído. D05/D06, #3/#4/#6 continuam bloqueadores. Ver [ADR 0012](../DECISOES/0012-backup-pareado-laboratorio.md).

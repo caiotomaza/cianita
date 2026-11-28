@@ -88,3 +88,6 @@ RF-11 e RNF-06 permanecem planejados/parciais. CX-RF-35–37, CX-RNF-01/07, T02/
 
 ### Tarefa 19 — hardening local
 RF-16 parcial (readiness local), RF-17 planejado (PoC isolada), RNF-02/08/12 e CX-RF-05/06, CX-RNF-02/03/04/06/12/13, T09 parciais/provisórios. Sem 2FA, recuperação, auditoria ou monitoramento completo e TLS remoto. IDs e prioridades vigentes preservados; ver [ADR 0011](DECISOES/0011-hardening-operacional.md).
+
+### Tarefa 20 — recuperação
+RF-13, RNF-07/10, CX-RNF-09–13 e T07 parcialmente cobertos por ensaio do núcleo atual; requisitos e prioridades originais preservados. Sem aceitação integral, destino off-host, RPO/RTO, política D05/D06 ou acervo persistido. [ADR 0012](DECISOES/0012-backup-pareado-laboratorio.md).

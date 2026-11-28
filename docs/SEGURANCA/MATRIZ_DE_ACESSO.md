@@ -57,3 +57,7 @@ Na alpha, a autorização do cofre precede a resolução da nota em leitura, edi
 ## Tarefa 08 — apresentação dos vínculos existentes
 
 A listagem autorizada descreve somente o próprio acesso efetivo: proprietário (owned/owner), editor ou leitor por vínculo direto (direct/editor ou direct/viewer). Nenhuma relação de membros, herança, identidade de destinatário ou gestão de grants é retornada. A interface separa Meus cofres de Compartilhados comigo e permite atualizar os acessos; não é autoridade de autorização. D02 e emissão/revogação/transferência permanecem pendentes. Ver [guia](../GUIA_DO_USUARIO.md).
+
+## Referências e propriedades (tarefa 11, proposta)
+
+Ainda não há endpoints, índice persistido ou UI. Candidato: leitor/editor/proprietário podem consultar somente propriedades de nota autorizada ativa e referências cujo destino/origem tenham leitura no mesmo cofre e escopo; não membro e administrador sem grant não recebem resultados. Backlinks exigem leitura de origem e alvo, não inferir permissão de um link; contagens/paginação após filtro. Renomear/mover exige capacidade de escrita no alvo e destino e política de audiência, e atualizar referências exige escrita e versão esperada em cada origem; leitura não concede edição. PoC recebe flags e snapshot já autorizados e não implementa Policy, ACL, locks nem comprova revogação concorrente. Ver [ADR 0006](../DECISOES/0006-acl-cofres-pastas.md) e [editor](../ARQUITETURA/EDITOR_E_INTEROPERABILIDADE.md).

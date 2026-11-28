@@ -67,3 +67,7 @@ Veja [planejamento](PLANEJAMENTO.md), [requisitos](ESCOPO_E_REQUISITOS.md), [DoD
 ### Tarefa 10 — editor e conflitos
 
 PoC isolada de parser GFM/projeção inerte e máquina de rascunho versionado em memória, sem ativação na UI/API. F2b continua parcial: CodeMirror, preview em navegador, lixeira visual, ACL operacional, CSP e E2E de concorrência ainda pendentes; #3/#4/#6 permanecem abertas. Ver [editor](ARQUITETURA/EDITOR_E_INTEROPERABILIDADE.md).
+
+### Tarefa 11 — links e metadados
+
+PoCs isoladas de análise, resolução/backlinks, invalidação e prévia de caminho; não ativadas. F2b permanece parcial: política de caminhos, ACL, editor, índice PostgreSQL reconstruível, movimentação e testes T01/T06 operacionais pendentes. Ver [editor](ARQUITETURA/EDITOR_E_INTEROPERABILIDADE.md).

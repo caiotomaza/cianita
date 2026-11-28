@@ -21,3 +21,7 @@ Notas têm UUID, título, versão e cofre, sem pasta. Revisões privadas têm ca
 - Gate: PostgreSQL real para constraints, colisões concorrentes, ciclos/moves concorrentes e vínculo entre cofres; migração legada com hashes antes/depois, autorização negativa, UI e roundtrip externo T06. PoC em memória não prova esses critérios.
 
 Ver [modelo de dados](../ARQUITETURA/MODELO_DE_DADOS.md), [contratos HTTP](../ARQUITETURA/CONTRATOS_HTTP_E_EVENTOS.md), [armazenamento](../ARQUITETURA/ARMAZENAMENTO_E_INTEGRIDADE.md), [interoperabilidade](../ARQUITETURA/EDITOR_E_INTEROPERABILIDADE.md) e [testes](../DESENVOLVIMENTO/TESTES_E_QUALIDADE.md).
+
+## Tarefa 11 — resolução e impacto candidatos, não aprovados
+
+A PoC usa segmentos NFC e chave case fold apenas em memória; wiki por basename/alias ou caminho lógico da raiz, Markdown relativo sem ..; colisões ambíguas sem escolher primeiro. Resolver só snapshot visível atual; colisões privadas para mutação exigem validação global interna sem divulgação. Prévia preserva referências e compara estados de resolução antes/depois, sem autorizar movimento, alterar fonte ou calcular audiência. Nenhuma mudança de política operacional, namespace ou schema. Ver [editor](../ARQUITETURA/EDITOR_E_INTEROPERABILIDADE.md).

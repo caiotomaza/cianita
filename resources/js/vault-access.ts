@@ -37,3 +37,11 @@ export function refreshedSelection(vaults: Vault[], previous: number | null): nu
 export function isAccessLoss(status: number): boolean {
     return status === 401 || status === 403 || status === 404;
 }
+
+// O estado bloqueado não referencia a nota nem habilita ações de edição.
+// Manter rascunho sujo apenas oculto em memória; não há fluxo de recuperação.
+export function deniedEditor(dirty: boolean, title: string, body: string): {
+    note: null; suspended: boolean; title: string; body: string;
+} {
+    return { note: null, suspended: dirty, title: dirty ? title : '', body: dirty ? body : '' };
+}

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { groupVisibleVaults, isVisibleVault, mayEdit, refreshedSelection, isAccessLoss } from '../../resources/js/vault-access.ts';
+import { deniedEditor, groupVisibleVaults, isVisibleVault, mayEdit, refreshedSelection, isAccessLoss } from '../../resources/js/vault-access.ts';
 
 const owned = { id: 1, name: 'Próprio', owner_id: 1, access_origin: 'owned', access_role: 'owner', can_edit: true };
 const shared = { id: 2, name: 'Compartilhado', owner_id: 2, access_origin: 'direct', access_role: 'viewer', can_edit: false };
@@ -48,4 +48,12 @@ test('carga inicial escolhe primeiro acesso reconhecido ou nenhum', () => {
 test('negação encerra contexto; conflito e indisponibilidade não são negação', () => {
     for (const status of [401, 403, 404]) assert.equal(isAccessLoss(status), true);
     for (const status of [0, 409, 419, 422, 429, 500, 503]) assert.equal(isAccessLoss(status), false);
+});
+test('negação oculta nota e preserva apenas rascunho sujo em memória', () => {
+    assert.deepEqual(deniedEditor(false, 'Original', 'Corpo'), {
+        note: null, suspended: false, title: '', body: '',
+    });
+    const suspended = deniedEditor(true, 'Editado', 'Rascunho');
+    assert.deepEqual(suspended, { note: null, suspended: true, title: 'Editado', body: 'Rascunho' });
+    assert.deepEqual(deniedEditor(suspended.suspended, suspended.title, suspended.body), suspended);
 });

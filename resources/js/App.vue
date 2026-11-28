@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted, onUnmounted, ref } from 'vue';
 
-import { groupVisibleVaults, isAccessLoss, isVisibleVault, mayEdit, refreshedSelection, type Vault } from './vault-access';
+import { deniedEditor, groupVisibleVaults, isAccessLoss, isVisibleVault, mayEdit, refreshedSelection, type Vault } from './vault-access';
 
 class ApiFailure extends Error {
     constructor(public readonly status: number, message: string) {
@@ -21,6 +21,7 @@ const draftTitle = ref('');
 const draftBody = ref('');
 const busy = ref(false);
 const suspendedDraft = ref(false);
+const loginRequired = ref(false);
 const message = ref('Pronto');
 const error = ref('');
 
@@ -69,15 +70,18 @@ function clearContext(): void {
 
 function reportFailure(reason: unknown): void {
     if (reason instanceof ApiFailure && isAccessLoss(reason.status)) {
-        const hadDraft = dirty.value || suspendedDraft.value;
+        const state = deniedEditor(dirty.value || suspendedDraft.value, draftTitle.value, draftBody.value);
         // Nunca mostrar ou enviar conteúdo após uma negação observada.
-        // Rascunho sujo permanece apenas em memória, oculto, até descarte explícito.
         currentVaultId.value = null;
-        currentNote.value = null;
+        currentNote.value = state.note;
         notes.value = [];
         vaults.value = [];
-        suspendedDraft.value = hadDraft;
-        if (!hadDraft) clearNote();
+        suspendedDraft.value = state.suspended;
+        draftTitle.value = state.title;
+        draftBody.value = state.body;
+        const hadDraft = state.suspended;
+        loginRequired.value = reason.status === 401;
+        if (loginRequired.value && !hadDraft) window.location.assign('/login');
         error.value = hadDraft
             ? 'Acesso indisponível. Rascunho oculto em memória, sem recuperação disponível. Atualizar exige confirmar o descarte.'
             : 'Acesso indisponível. Atualize os cofres ou entre novamente.';
@@ -100,6 +104,7 @@ async function loadVaults(): Promise<void> {
         const result = await api<Envelope<Vault[]>>('/api/vaults');
         const selected = refreshedSelection(result.data, previous);
         vaults.value = result.data.filter(isVisibleVault);
+        loginRequired.value = false;
         clearContext();
         if (selected !== null) await openVault(selected);
         message.value = previous !== null && selected === null
@@ -242,7 +247,32 @@ async function archiveNote(): Promise<void> {
     }
 }
 
-onMounted(loadVaults);
+function leavePage(event: BeforeUnloadEvent): void {
+    if (dirty.value || suspendedDraft.value) {
+        event.preventDefault();
+        event.returnValue = '';
+    }
+}
+
+function submitLogout(event: Event): void {
+    if (busy.value || !canDiscard()) {
+        event.preventDefault();
+        return;
+    }
+    clearContext();
+}
+
+function loginAgain(): void {
+    if (busy.value || !canDiscard()) return;
+    clearContext();
+    window.location.assign('/login');
+}
+
+onMounted(() => {
+    window.addEventListener('beforeunload', leavePage);
+    void loadVaults();
+});
+onUnmounted(() => window.removeEventListener('beforeunload', leavePage));
 </script>
 
 <template>
@@ -268,12 +298,13 @@ onMounted(loadVaults);
                 <p v-if="groups.shared.length === 0" class="helper">Nenhum cofre compartilhado.</p>
             </nav>
             <button class="button-subtle" :disabled="busy" @click="loadVaults">Atualizar acessos</button>
+            <button v-if="loginRequired" class="button-subtle" :disabled="busy" @click="loginAgain">Entrar novamente</button>
             <p v-if="suspendedDraft" class="helper">Rascunho oculto em memória, sem recuperação disponível. Sair ou recarregar a página pode perdê-lo.</p>
             <div class="sidebar-bottom">
                 <span class="sidebar-version">Cianita · base inicial</span>
-                <form method="post" action="/logout" @submit="(event) => { if (!canDiscard()) event.preventDefault(); }">
+                <form method="post" action="/logout" @submit="submitLogout">
                     <input type="hidden" name="_token" :value="csrfToken">
-                    <button type="submit" class="logout">Sair da conta</button>
+                    <button type="submit" class="logout" :disabled="busy">Sair da conta</button>
                 </form>
             </div>
         </aside>

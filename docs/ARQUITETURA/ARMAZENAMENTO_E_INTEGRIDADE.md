@@ -17,6 +17,10 @@ Em falha, um objeto pode estar ausente ou existir sem referência atual. Nova es
 
 DELETE exige a versão recebida, arquiva só metadados e incrementa versão; POST de restore usa lock, exige versão válida e autorização do cofre. Não há exclusão física de notas pelo fluxo HTTP.
 
+## Publicação candidata sem sobrescrita
+
+A PoC de laboratório da [ADR 0002](../DECISOES/0002-consistencia-de-notas.md) testa fsync de arquivo/diretório e hardlink no filesystem temporário do runner, com colisão de destino e erro de escrita via /dev/full (ENOSPC sintético). Não habilita hardlink em storage real, não altera NoteWriteService e não prova comportamento de NAS, energia, rede ou cache de controlador. A classificação em memória `JournalInspection` não examina o disco nem substitui autorização e revalidação sob lock.
+
 ## Limites de garantia
 
 Não há atomicidade entre banco e filesystem, nem garantia comprovada de fsync/queda de energia. Reconciliação nunca inventa bytes perdidos: integridade inválida exige investigação e backup pareado. Revisões legadas ainda não podem ser migradas pela aplicação. Não prometer recuperação de dados sem execução de testes PostgreSQL e crash real.

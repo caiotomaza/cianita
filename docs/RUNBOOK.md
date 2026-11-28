@@ -66,7 +66,7 @@ Usar o mesmo identificador `YYYY-MM-DD_HH-MM-SS__acao__alvo` em `.artifacts/logs
 
 ## Homologação e implantação futura
 
-Só planejar o uso com dados importantes após fechar [#2 — build reprodutível](https://github.com/caiotomaza/cianita/issues/2), [#3 — consistência](https://github.com/caiotomaza/cianita/issues/3) e [#4 — backup/restauração](https://github.com/caiotomaza/cianita/issues/4), executar restauração em host limpo e cumprir os [gates de release](DESENVOLVIMENTO/DEFINICAO_DE_PRONTO.md).
+A [#2 — build reprodutível](https://github.com/caiotomaza/cianita/issues/2) foi fechada na PR #11; manter locks e auditorias. Só planejar o uso com dados importantes após fechar [#3 — consistência](https://github.com/caiotomaza/cianita/issues/3) e [#4 — backup/restauração](https://github.com/caiotomaza/cianita/issues/4), executar restauração em host limpo e cumprir os [gates de release](DESENVOLVIMENTO/DEFINICAO_DE_PRONTO.md).
 
 A arquitetura-alvo é NAS/homelab com Docker Compose, volumes protegidos, acesso por LAN/VPN autenticada ou proxy HTTPS bem configurado, banco/Redis não publicados, cópia externa e monitoramento. Essas características não comprovam implantação. Consulte o [plano por marcos](PLANEJAMENTO.md).
 
@@ -83,7 +83,7 @@ O comando não recria objetos perdidos, não recupera rascunhos nunca persistido
 
 A CI acrescenta uma execução separada de **tests/integration/crash_notes_process.php**, com SIGKILL real em processo filho, PostgreSQL 17 de teste e arquivo privado sintético. O harness recusa execução fora de CI, sem chave de teste explícita, ou fora de banco PostgreSQL local com nome terminando em _test. Não executá-lo no NAS/host de dados reais. Ele não faz rollback ou limpeza de volumes; o runner CI é descartável.
 
-Mesmo com status verde, esse teste não cobre queda de energia, cache do controlador, fsync, backup/restore completo nem sincronismo físico do PostgreSQL com o storage. Tais itens permanecem bloqueadores de produção.
+O ensaio foi aprovado no [SHA integrado da PR #13](https://github.com/caiotomaza/cianita/actions/runs/43769686204); mesmo com status verde, esse teste não cobre queda de energia, cache do controlador, fsync, backup/restore completo nem sincronismo físico do PostgreSQL com o storage. Tais itens permanecem bloqueadores de produção.
 
 ## Contas e recuperação (restrição atual)
 

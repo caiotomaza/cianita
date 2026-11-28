@@ -10,6 +10,8 @@
 - [x] Notas Markdown em volume privado, versões otimistas e exclusão lógica.
 - [x] CI PHP, build de frontend e smoke test Docker no GitHub Actions.
 - [x] Documentação arquitetural e guias de contribuição.
+- [x] Registrar baseline candidata e changelog.
+- [ ] Conciliar D01–D08 antes das funcionalidades dependentes.
 - [ ] Proteção efetiva das branches, configuração de exclusão automática e limpeza das refs já integradas ([#9](https://github.com/caiotomaza/cianita/issues/9)); documentar ≠ configurar.
 - [ ] Validar implantação em host limpo fora da CI.
 
@@ -18,16 +20,19 @@
 ## Marco F1 — Confiabilidade do núcleo (bloqueadores P0)
 
 - [x] [#2](https://github.com/caiotomaza/cianita/issues/2): lockfiles gerados por Composer/npm, instalação por locks, auditorias e imagens base pinadas por digest; validado pela CI da PR #11.
-- [ ] [#3](https://github.com/caiotomaza/cianita/issues/3): journal/reconciliação DB + arquivos e testes de falhas injetadas.
+- [x] Journal/revisões imutáveis e reconciliação experimental, com ensaios de falha e SIGKILL no PostgreSQL de CI ([#13](https://github.com/caiotomaza/cianita/pull/13)).
+- [ ] [#3](https://github.com/caiotomaza/cianita/issues/3): migração legada supervisionada, durabilidade física e demais cenários de falha; depende de backup/restore inicial comprovado.
 - [ ] [#4](https://github.com/caiotomaza/cianita/issues/4): backup consistente, checksums e restauração em host limpo.
 - [ ] Testes de autorização em rotas, arquivos, concorrência e recuperação.
 - [ ] Definição operacional de RPO/RTO e validação em ensaio.
+
+**Ordem proposta:** backup/restore inicial do núcleo já existente → migração legada → conclusão da consistência. Backup integral evolui com o modelo. Ver [baseline candidata](BASELINE_ERS_001.md); mudanças de escopo/prioridades permanecem propostas.
 
 **Gate:** não perder ou sobrescrever notas silenciosamente em cenários de falha ensaiados; restauração comprovada.
 
 ## Marco F2 — MVP de conhecimento
 
-Identidade e espaço pessoal (Tarefa 04) dependem de F0–F1 e aprovação da [ADR candidata 0004](DECISOES/0004-identidade-e-espacos.md) (D01/titularidade). A correção de papéis inválidos e o smoke de sessão não equivalem a administração web ou espaço pessoal implementados.
+Identidade e espaço pessoal (Tarefa 04) dependem dos gates de F0–F1 e aprovação da [ADR candidata 0004](DECISOES/0004-identidade-e-espacos.md) (D01/titularidade). A correção de papéis inválidos e o smoke de sessão não equivalem a administração web ou espaço pessoal implementados.
 
 - [ ] [#6](https://github.com/caiotomaza/cianita/issues/6): convites, gestão de membros e revogação imediata.
 - [ ] Editor CodeMirror com preview Markdown sanitizado e acessível.

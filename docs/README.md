@@ -10,6 +10,7 @@
 | **Decidido** | Escolha arquitetural/documental, sem afirmar implementação |
 | **Planejado** | Requisito aprovado para execução futura, não disponível |
 | **Proposto** | Hipótese técnica ou política sujeita a ADR/revisão |
+| **Verificado** | Evidência delimitada por SHA, ambiente, teste e resultado; não equivale a homologação |
 | **Bloqueador** | Impede classificar a aplicação como segura para dados importantes ou promover release |
 
 A branch `main` permanece reservada à produção, mas **não representa uma versão publicada e aprovada** neste estágio. O desenvolvimento ocorre na `develop` e em branches curtas com pull requests.
@@ -18,6 +19,8 @@ A branch `main` permanece reservada à produção, mas **não representa uma ver
 
 - [Handbook de engenharia](HANDBOOK.md) — mapa técnico do código, normas, decisões e processo de contribuição.
 - [Runbook operacional](RUNBOOK.md) — pré-verificações, operação de laboratório, incidentes e critérios de recuperação.
+- [Baseline candidata CIANITA-ERS-001 e matriz de rastreabilidade](BASELINE_ERS_001.md) — proposta, decisões em aberto e evidências.
+- [Changelog](../CHANGELOG.md) — mudanças não lançadas.
 - [Plano de desenvolvimento e implantação](PLANEJAMENTO.md) — execução por dependências, aceite e aplicação futura em NAS/homelab.
 
 O índice abaixo continua sendo a navegação canônica. Não criar uma segunda árvore de documentação nem mover diretórios Laravel por estética.
@@ -80,4 +83,4 @@ O índice abaixo continua sendo a navegação canônica. Não criar uma segunda 
 - O documento técnico deve ser atualizado **no mesmo PR** de uma mudança de comportamento, esquema, segurança ou infraestrutura.
 - Documentos usam português brasileiro, caminhos relativos e exemplos fictícios, sem dados privados.
 
-**Bloqueios atuais conhecidos:** reconciliação experimental ainda sem ensaios completos de crash, migração legada e durabilidade física ([#3](https://github.com/caiotomaza/cianita/issues/3)); backup/restore consistente ausente ([#4](https://github.com/caiotomaza/cianita/issues/4)); proteção de branches ainda não configurada. Não usar a Cianita alpha como cópia única de notas importantes.
+**Bloqueios atuais conhecidos:** journal/reconciliação experimentais e SIGKILL verificado na CI da PR #13, mas migração legada, disco cheio e durabilidade física pendentes ([#3](https://github.com/caiotomaza/cianita/issues/3)); backup/restore consistente ausente ([#4](https://github.com/caiotomaza/cianita/issues/4)); proteção de branches ainda não configurada. Não usar a Cianita alpha como cópia única de notas importantes.

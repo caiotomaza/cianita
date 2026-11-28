@@ -7,7 +7,7 @@ Classificação qualitativa inicial: **crítico** (perda/vazamento de dados), **
 | R-01 | Perda/divergência entre metadata DB e arquivo Markdown (aberto) | Crítico | [#3](https://github.com/caiotomaza/cianita/issues/3), journal, reconciliação e testes de falhas | Backend |
 | R-02 | Ausência de restauração completa comprovada (aberto) | Crítico | [#4](https://github.com/caiotomaza/cianita/issues/4), snapshot consistente, checksum e restore em host limpo | Operação |
 | R-03 | Autorização futura incompleta em anexos/exportações/jobs (risco de expansão) | Crítico | Guardas em todas as operações e testes IDOR por cofre | Segurança/backend |
-| R-04 | Dependências não travadas (aberto) | Alto | [#2](https://github.com/caiotomaza/cianita/issues/2), lockfiles e verificação de cadeia de suprimentos | DevOps |
+| R-04 | Drift de dependências/imagens e vulnerabilidades (mitigado parcialmente; locks concluídos na #11) | Alto | [#2](https://github.com/caiotomaza/cianita/issues/2), manter locks/auditorias, pinagem da imagem PostgreSQL de CI ainda pendente e inventário de licenças | DevOps |
 | R-05 | Exposição pública da alpha, sessões/cookies sem hardening de HTTPS | Alto | Manter loopback e rede privada; testar proxy/HTTPS antes de acesso remoto | Operação |
 | R-06 | Importação maliciosa (ZIP bomb/path traversal, HTML, anexo executável) | Crítico | Limites, caminhos canônicos, sandbox e testes adversariais antes da feature | Backend |
 | R-07 | Webhooks/tokens n8n permitirem acesso lateral | Crítico | Escopos por cofre, assinatura, antirreplay, auditoria, rate limit | Integrações |
@@ -21,3 +21,5 @@ Classificação qualitativa inicial: **crítico** (perda/vazamento de dados), **
 ## Rotina
 
 Cada risco deve ter issue/controle verificável, status e evidência de encerramento. Revisar antes de cada release; reabrir se a evidência deixar de valer. Novas funcionalidades de importação, exportação ou n8n exigem reavaliação de R-03, R-06 e R-07. Ver [ameaças](SEGURANCA/MODELO_DE_AMEACAS.md) e [checklist de release](DESENVOLVIMENTO/DEFINICAO_DE_PRONTO.md).
+
+**R-01 — atualização experimental (tarefa 03):** FKs separadas, ausência de unicidade de PREPARED, reconciliação parcial e falta de idempotência de criação continuam abertas. A [ADR 0002](DECISOES/0002-consistencia-de-notas.md) registra PoC pura e ensaio de filesystem, não mitigação operacional comprovada. R-02 (restore) permanece bloqueador.

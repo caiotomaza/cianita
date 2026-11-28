@@ -1,6 +1,6 @@
 # ADR 0004 — Identidade, espaços e titularidade (D01)
 
-**Status: PROPOSTA, não aprovada.** CIANITA-ERS-001 rev. 0.1, pp. 5–6, 15–16 e 20; tarefa 04, F2a. Refs RF-01/02/03/17, CX-RF-01/04/05/06/09 e CX-RNF-02/13 (provisórios), [#6](https://github.com/caiotomaza/cianita/issues/6). Pré-requisitos 00–03 ainda pendentes (#14/#16/#17/#18); auditoria #15 reprovada. Sem feature de identidade para dados reais.
+**Status: PROPOSTA, não aprovada.** CIANITA-ERS-001 rev. 0.1, pp. 5–6, 15–16 e 20; tarefa 04, F2a. Refs RF-01/02/03/17, CX-RF-01/04/05/06/09 e CX-RNF-02/13 (provisórios), [#6](https://github.com/caiotomaza/cianita/issues/6). Baseline #14 integrada; backup/restore, migração e durabilidade operacionais ainda pendentes (#16/#17/#18 são PoCs). A auditoria de dependências exige validação no SHA exato. Sem feature de identidade para dados reais.
 
 ## Situação verificada
 

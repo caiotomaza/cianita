@@ -26,3 +26,7 @@
 - Revisar novamente avisos e licenças de terceiros; preservar AGPL-3.0-only da Cianita e cumprir obrigações de disponibilização de fonte aplicáveis à utilização pela rede.
 
 Ver [fluxo Git](../DESENVOLVIMENTO/FLUXO_GIT_CI_CD.md), [qualidade](../DESENVOLVIMENTO/TESTES_E_QUALIDADE.md), [topologia](TOPOLOGIA_DOCKER.md) e [recovery](BACKUP_E_RESTAURACAO.md).
+
+## Registro de manutenção — 28/11/2026
+
+Issue [#15](https://github.com/caiotomaza/cianita/issues/15): CVE-2026-133743, CVE-2026-133751, CVE-2026-133755, CVE-2026-133746 e CVE-2026-133754; [Symfony 8.1.12](https://symfony.com/blog/symfony-8-1-12-released). Resolver com Composer em PHP 8.4, mantendo a série 8.1 e os demais pacotes travados: `composer update symfony/http-foundation:8.1.12 symfony/http-kernel:8.1.12 symfony/mailer:8.1.12 symfony/routing:8.1.12 --with-dependencies --minimal-changes --no-install --no-scripts --no-plugins --no-interaction`. A primeira resolução trouxe HTTP Foundation 8.2 e polyfill adicional; segunda resolução limitada à série 8.1 eliminou essa ampliação. Quatro pacotes MIT atualizados, sem alteração de manifesto ou de licenças. Evidências de geração: [execução inicial](https://github.com/caiotomaza/cianita/actions/runs/46161151370) e [resolução limitada](https://github.com/caiotomaza/cianita/actions/runs/46161197906). Workflow temporário removido do diff final. A CI normal instala e audita o lock e valida regressões; não implica homologação ou restore.

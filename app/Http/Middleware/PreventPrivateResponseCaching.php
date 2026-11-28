@@ -12,6 +12,9 @@ class PreventPrivateResponseCaching
     {
         /** @var Response $response */
         $response = $next($request);
+        if ($request->user() !== null) {
+            $response->headers->set('X-Cianita-Account', (string) $request->user()->getAuthIdentifier());
+        }
 
         // Respostas da API de cofres e notas podem conter conhecimento privado.
         // Evita armazenamento por navegadores e caches intermediarios.

@@ -1,0 +1,46 @@
+export type NoteEntry = { id: string; vault_id: number; title: string };
+
+export function accountMatches(expected: string, received: string | null): boolean {
+    return /^[1-9][0-9]*$/.test(expected) && expected === received;
+}
+
+export function filterNoteTitles(vaultId: number | null, notes: NoteEntry[], query: string): NoteEntry[] {
+    if (vaultId === null) return [];
+    const key = query.trim().normalize('NFC').toLocaleLowerCase('pt-BR');
+    return notes.filter((note) => note.vault_id === vaultId
+        && note.title.normalize('NFC').toLocaleLowerCase('pt-BR').includes(key));
+}
+
+export function openTabId(ids: string[], id: string): string[] {
+    return ids.includes(id) ? ids.slice() : [...ids, id];
+}
+
+export function visibleTabs(vaultId: number | null, notes: NoteEntry[], ids: string[]): NoteEntry[] {
+    const byId = new Map(filterNoteTitles(vaultId, notes, '').map((note) => [note.id, note]));
+    return [...new Set(ids)].flatMap((id) => {
+        const note = byId.get(id);
+        return note ? [note] : [];
+    });
+}
+
+export function noteBreadcrumb(vault: { id: number; name: string } | null, note: NoteEntry | null): string[] {
+    return vault && note && vault.id === note.vault_id ? [vault.name, 'Notas', note.title] : [];
+}
+
+export function formatUpdatedAt(value: string): string {
+    const date = new Date(value);
+    if (!Number.isFinite(date.getTime())) return 'Data indisponível';
+    return new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' }).format(date);
+}
+
+export function uiError(status: number): string {
+    switch (status) {
+        case 401: case 419: return 'Sessão indisponível. Entre novamente.';
+        case 403: case 404: return 'Acesso indisponível.';
+        case 409: return 'Conflito de versão. Seu rascunho foi preservado.';
+        case 422: return 'Verifique os campos informados e os limites de tamanho.';
+        case 429: return 'Muitas tentativas. Tente novamente mais tarde.';
+        case 503: return 'Serviço temporariamente indisponível. Tente novamente.';
+        default: return 'Não foi possível concluir a operação.';
+    }
+}

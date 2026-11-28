@@ -281,6 +281,34 @@ class VaultAndNoteTest extends TestCase
             ->assertJsonPath('data.can_edit', true);
     }
 
+    public function test_workspace_identity_is_private_and_tracks_authenticated_account(): void
+    {
+        $first = User::factory()->create();
+        $second = User::factory()->create();
+        $this->withoutVite();
+
+        $this->actingAs($first);
+        $page = $this->get('/')->assertOk()->assertSee('name="cianita-account" content="'.$first->id.'"', false);
+        $this->assertTrue($page->headers->hasCacheControlDirective('no-store'));
+        $this->getJson('/api/vaults')->assertOk()->assertHeader('X-Cianita-Account', (string) $first->id);
+
+        $this->actingAs($second);
+        $this->getJson('/api/vaults')->assertOk()->assertHeader('X-Cianita-Account', (string) $second->id);
+    }
+
+    public function test_portuguese_validation_for_current_vault_and_note_fields(): void
+    {
+        app()->setLocale('pt_BR');
+        $owner = User::factory()->create();
+        $vault = Vault::query()->create(['name' => 'Sintetico', 'owner_id' => $owner->id]);
+        $this->actingAs($owner);
+
+        $this->postJson('/api/vaults', [])->assertUnprocessable()
+            ->assertJsonPath('errors.name.0', 'O campo nome é obrigatório.');
+        $this->postJson('/api/vaults/'.$vault->id.'/notes', ['title' => str_repeat('a', 181)])
+            ->assertUnprocessable()->assertJsonPath('errors.title.0', 'O campo título não deve ter mais que 180 caracteres.');
+    }
+
     public function test_stale_version_is_rejected_without_overwriting_file(): void
     {
         $owner = User::factory()->create();

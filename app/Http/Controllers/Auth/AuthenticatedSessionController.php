@@ -24,7 +24,7 @@ class AuthenticatedSessionController extends Controller
         ]);
 
         if (! Auth::attempt($credentials)) {
-            throw ValidationException::withMessages(['email' => 'Credenciais invalidas.']);
+            throw ValidationException::withMessages(['email' => 'Credenciais inválidas.']);
         }
 
         $request->session()->regenerate();

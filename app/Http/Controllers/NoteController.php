@@ -78,7 +78,7 @@ class NoteController extends Controller
         Gate::authorize('update', $vault);
         $record = $this->findNote($vault, $note, true);
         $data = $request->validate(['version' => ['required', 'integer', 'min:1']]);
-        abort_unless($record->trashed(), 409, 'Nota nao esta arquivada.');
+        abort_unless($record->trashed(), 409, 'Nota não está arquivada.');
 
         return response()->json(['data' => $this->storage->archive($record, (int) $data['version'], true)]);
     }

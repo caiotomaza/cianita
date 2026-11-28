@@ -218,3 +218,20 @@ jobs:
           node-version: '22'
       - name: Validar DOCX e converter fixture em sandbox descartável
         run: python3 tests/integration/docx_probe.py
+
+  xlsx-probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: zip
+          coverage: none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --no-audit --no-fund
+      - name: Ensaio XLSX em sandbox descartável e grade no navegador
+        run: python3 tests/integration/xlsx_probe.py

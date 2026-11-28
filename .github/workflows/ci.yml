@@ -143,6 +143,8 @@ jobs:
         run: composer install --no-interaction --prefer-dist --no-progress
       - name: Validar padrao PHP para a nova persistencia
         run: vendor/bin/pint --test
+      - name: Testes unitários do contrato experimental de inventário
+        run: vendor/bin/phpunit --testsuite Unit --filter BackupManifestTest
       - name: Testes de revisoes, falhas e autorizacao em PostgreSQL 17
         run: |
           cp .env.example .env

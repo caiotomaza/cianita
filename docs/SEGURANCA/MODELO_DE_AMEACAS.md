@@ -67,3 +67,7 @@ Colisões de Unicode/case, segmentos especiais, ciclos, ancestrais de outro cofr
 ## Enumeração de notas e ACL candidata
 
 A resolução global de UUID antes da autorização distinguia nota existente no cofre privado de nota ausente (403/404). Agora Gate precede a busca limitada ao cofre, com UUID validado antes da consulta; regressões HTTP verificam inexistência/escopo/estado e hashes. Isso não oculta a existência do cofre (403/404 ainda dependem do cofre), nem prova resistência temporal. A [ADR 0006](../DECISOES/0006-acl-cofres-pastas.md) propõe revalidação serializada de ACL na publicação e quarentena de operações revogadas; o journal ainda não registra ator, e reconciliação pode publicar prepared sem revalidar usuário. Bloqueador P0 mantido; sem novas rotas ACL.
+
+## Interface e acesso obsoleto
+
+A apresentação usa apenas metadados do próprio vínculo retornados pelo servidor. Operações da interface são serializadas para não misturar respostas de cofres/notas; 401/403/404 encerram contexto privado observado, sem promessa de revogação instantânea em abas inativas. Rascunho sujo fica oculto em memória, sem recuperação implementada; recarregar acessos exige confirmação de descarte. Não criar autocomplete de usuários, grant ou link público enquanto D02 não for aprovada; prevenir enumeração e revalidar no backend a cada mutação. Risco de perda do rascunho ao fechar a página permanece.

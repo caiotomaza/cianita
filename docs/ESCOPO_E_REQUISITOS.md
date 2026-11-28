@@ -12,7 +12,7 @@ Este é o registro **normativo do comportamento desejado**. Status reconciliados
 | RF-04 | Papéis por cofre e autorização no backend, inclusive impedir acesso a outro cofre | P0 | Implementado (base); papéis inválidos negados na tarefa 04; tarefa 07 autoriza antes de resolver nota; ACL e gestão pendentes |
 | RF-05 | CRUD de notas Markdown com conteúdo persistente e versão de concorrência | P0 | Implementado experimentalmente (journal/revisões, #13); legado e durabilidade pendentes |
 | RF-06 | Arquivar nota sem apagar arquivo; oferecer restauração pela interface | P1 | Arquivar e restaurar pelo backend implementados (#13); restauração na interface planejada |
-| RF-07 | Gestão de membros por convite, edição, remoção e revogação | P1 | Planejado; regras candidatas em PoC (sem fluxo operacional) — [#6](https://github.com/caiotomaza/cianita/issues/6) |
+| RF-07 | Gestão de membros por convite, edição, remoção e revogação | P1 | Planejado; PoC de regras e listagem do próprio acesso direto (sem gestão operacional) — [#6](https://github.com/caiotomaza/cianita/issues/6) |
 | RF-08 | Editor Markdown com sintaxe, preview seguro, atalhos e acessibilidade | P1 | Texto simples implementado; editor avançado planejado |
 | RF-09 | Pastas, links `[[nota]]`, backlinks, tags e frontmatter preservados | P1 | Planejado; PoC de invariantes de árvore, sem pastas operacionais |
 | RF-10 | Upload/download de anexos privados com validação, cotas e políticas | P1 | Planejado |

@@ -80,6 +80,10 @@ Guardar logs **saneados**, resultados de CI e testes de recovery por commit/tag.
 
 `NoteReferenceTest` cobre UUID canônico/malformado; `AclCandidateTest` testa matriz P/A/E/L/I (I sem concessão), grants diretos/herdados/grupo, escopo, invalidez, união sem poderes administrativos implícitos, revogação no snapshot e audiência. São Unit, não autorização operacional de pasta. `VaultAndNoteTest` amplia regressões HTTP existentes no PostgreSQL: UUID existente/ausente/malformado, outro cofre, leitor, revogação, arquivamento/restauração e hash. Sem ACL persistida, corrida revogação/journal/job, migração de grants, breadcrumbs ou moves; T01/T02 parciais. Ver [ADR 0006](../DECISOES/0006-acl-cofres-pastas.md).
 
+## Compartilhamentos (tarefa 08)
+
+Unit PHP em VaultMembershipTest descreve acesso efetivo e rejeita papéis inválidos; VaultAndNoteTest testa listagem real de próprio/compartilhado, origem, papel, downgrade, revogação e ausência de membro privado em PostgreSQL. Unit frontend em tests/frontend/vault-access.test.mjs usa Node 22 nativo e TypeScript strip-types; sem dependência adicional nem modificação de lock. npm test testa agrupamento, estados, edição e perda de seleção. Não é E2E Vue, não comprova revogação em outra sessão, grants de pasta, autocomplete ou auditoria. Build/typecheck e smoke existentes continuam obrigatórios.
+
 ## Verificação adicional da issue #3
 
 A suíte de integração cobre versões imutáveis, 409, cofre incorreto, 503 quando arquivo/hash falham, interrupção antes/depois de escrita e commit, repetição da reconciliação e arquivamento/restore. Exigir resultado do job PostgreSQL 17 no **commit exato**, além da suíte SQLite e lint/Pint. A segunda camada inicia processos PHP independentes: envia SIGKILL em checkpoints e disputa a edição entre dois escritores com conexões PostgreSQL separadas, exigindo uma vitória e um 409. As guardas restringem execução à CI e ao banco descartável. Mesmo SIGKILL não prova falha física, persistência pós-energia ou restauração independente. Esses riscos permanecem bloqueadores de homologação.

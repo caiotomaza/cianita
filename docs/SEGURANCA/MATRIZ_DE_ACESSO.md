@@ -53,3 +53,7 @@ Na [ADR 0004](../DECISOES/0004-identidade-e-espacos.md), owner/manager/member re
 ## Tarefa 07 — autorização e D02 candidata
 
 Na alpha, a autorização do cofre precede a resolução da nota em leitura, edição, arquivamento e restauração. Sem capacidade na ação: 403 sem consultar a nota. Com capacidade: UUID inválido, nota ausente ou de outro cofre recebem 404; nota arquivada só é localizada para restauração. Ver [ADR 0006](../DECISOES/0006-acl-cofres-pastas.md). A matriz alvo P/A/E/L/I da ERS (p. 8) permanece proposta; a PoC não substitui VaultPolicy nem concede acesso de administrador/grupo/pasta.
+
+## Tarefa 08 — apresentação dos vínculos existentes
+
+A listagem autorizada descreve somente o próprio acesso efetivo: proprietário (owned/owner), editor ou leitor por vínculo direto (direct/editor ou direct/viewer). Nenhuma relação de membros, herança, identidade de destinatário ou gestão de grants é retornada. A interface separa Meus cofres de Compartilhados comigo e permite atualizar os acessos; não é autoridade de autorização. D02 e emissão/revogação/transferência permanecem pendentes. Ver [guia](../GUIA_DO_USUARIO.md).

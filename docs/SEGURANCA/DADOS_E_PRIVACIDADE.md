@@ -31,3 +31,7 @@
 ## Incidentes
 
 Se houver suspeita de exposição: limitar acesso, preservar logs **sem copiar notas/segredos**, revogar sessões/tokens afetados, avaliar integridade de volumes e restaurar somente depois de identificar causa e última cópia íntegra. Procedimento operacional detalhado: [incidentes](../INFRAESTRUTURA/OPERACAO_E_INCIDENTES.md).
+
+## Compartilhamento e bytes já entregues
+
+A interface de cofres atuais não grava rascunhos em localStorage nem cria cache persistente. Ao receber 401/403/404 fecha o contexto privado e mantém rascunho sujo oculto em memória, sem recuperação disponível; descarte exige confirmação na atualização/saída pela interface. Fechar/recarregar a aba ou perder processo pode perder rascunho. Isso não é apagamento seguro de memória, revogação retroativa de downloads, screenshots ou cópias. Nenhuma gestão de concessões ou trilha de auditoria foi habilitada nesta etapa. Futuramente auditar emissão/alteração/revogação/transferência com ator e alvo opacos, instante, resultado e correlação, na mesma transação; acesso/retenção D05 pendentes.

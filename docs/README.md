@@ -35,6 +35,7 @@ O índice abaixo continua sendo a navegação canônica. Não criar uma segunda 
 4. [Planejamento de execução](PLANEJAMENTO.md) — decomposição, critérios de priorização, issues e marcos.
 5. [Registro de riscos](REGISTRO_DE_RISCOS.md) — ameaças ao projeto, mitigações e responsáveis por papel.
 6. [Glossário](GLOSSARIO.md) — terminologia usada nos documentos.
+7. [Guia do usuário — cofres e compartilhamentos atuais](GUIA_DO_USUARIO.md).
 
 ### Arquitetura e dados
 

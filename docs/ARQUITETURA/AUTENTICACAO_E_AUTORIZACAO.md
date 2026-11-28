@@ -51,3 +51,7 @@ A PoC da [ADR 0004](../DECISOES/0004-identidade-e-espacos.md) avalia regras isol
 ## ACL candidata D02
 
 A [ADR 0006](../DECISOES/0006-acl-cofres-pastas.md) registra matriz e resolver experimental puro. Não é Policy e não está ligado a rotas, jobs ou cache. A revogação concorrente na publicação do journal continua pendente; não habilitar compartilhamento de subárvore ou automações com base na PoC.
+
+## Apresentação de compartilhamentos atuais
+
+A listagem de cofre retorna a origem e o papel do próprio usuário (somente propriedade ou vínculo direto). O Vue separa as duas categorias, atualiza via consulta ao servidor e fecha contexto privado quando uma requisição recebe 401/403/404. Sem push de revogação, revalidação contínua ou garantia de limpar bytes já entregues. Rascunho sujo fica oculto em memória, sem recuperação implementada, até descarte confirmado; 409/503 e falha de rede não acionam esse fechamento. Ver [guia](../GUIA_DO_USUARIO.md). Não implementar grant, convite, transferência ou autocomplete até D02 e recuperação do journal.

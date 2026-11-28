@@ -57,6 +57,8 @@ jobs:
         run: npm audit --audit-level=high
       - name: Testes unitários de frontend
         run: npm test
+      - name: Navegação candidata em Chrome descartável
+        run: node tests/browser/navigation-probe.mjs
       - name: Verificar tipos
         run: npm run typecheck
       - name: Build de frontend
@@ -208,6 +210,7 @@ jobs:
           vendor/bin/phpunit tests/Integration/SearchPostgresCandidateTest.php
           vendor/bin/phpunit tests/Integration/SearchCommittedRevocationTest.php
           vendor/bin/phpunit tests/Integration/DocumentIndexLabTest.php
+          vendor/bin/phpunit tests/Integration/NavigationPostgresLabTest.php
       - name: SIGKILL real e reconciliação em PostgreSQL descartável
         env:
           APP_ENV: testing

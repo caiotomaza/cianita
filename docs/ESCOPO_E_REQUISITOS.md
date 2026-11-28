@@ -23,7 +23,7 @@ Este é o registro **normativo do comportamento desejado**. Status reconciliados
 | RF-15 | Webhooks assinados, retries e idempotência para n8n | P2 | Planejado — [#7](https://github.com/caiotomaza/cianita/issues/7) |
 | RF-16 | Auditoria, monitoramento de aplicação, filas e backup | P1 | Healthcheck e readiness local implementados; auditoria/monitoramento completo planejados |
 | RF-17 | 2FA e gerenciamento de sessões/tokens | P1 | Planejado; PoC isolada de segundo fator, sem ativação |
-| RF-18 | Grafo de relações, temas e funcionalidades offline | P3 | Temas básicos em laboratório; grafo/offline pendentes, promoção P1 proposta D08 |
+| RF-18 | Grafo de relações, temas e funcionalidades offline | P3 | Temas básicos e grafo/outline/favoritos candidatos em laboratório; operação/offline pendentes, D08 não aprovada |
 
 ## Não funcionais
 

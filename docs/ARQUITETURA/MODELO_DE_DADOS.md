@@ -128,3 +128,6 @@ Sem alteração de schema. O candidato v2 exige as cinco migrations atuais, usu�
 
 ## Tarefa 22 — índice documental candidato
 A extensão da [ADR 0009](../DECISOES/0009-busca-autorizada.md) usa fontes e índice PostgreSQL **temporários de teste**, chave por original/derivado/versão/política/renderer/extrator, estado ready/no_text e hash textual, snippet e tsvector. Não persistir ACL no derivado; cruzar fonte atual e vínculo no início, publicação e consulta. Sem tabela de documentos, migrations ou alteração do modelo ativo; rebuild não é backup de originais.
+
+## Tarefa 23 — navegação candidata
+Grafo e outline são derivados reconstruíveis da nota ativa/versão/hash e snapshot autorizado; favoritos seriam preferências primárias privadas por (user_id, vault_id, note_id), não ACL. Nesta PoC somente memória/fixtures, sem schema, alteração de dados ou política de descarte. [ADR 0005](../DECISOES/0005-caminhos-logicos.md).

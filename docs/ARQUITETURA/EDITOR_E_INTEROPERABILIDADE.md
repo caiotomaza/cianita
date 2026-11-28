@@ -82,3 +82,6 @@ PoC de inventário ZIP real, nomes/colisões NFC e case fold, prévia abort/skip
 
 ## Tarefa 22 — texto documental P2
 PoC isolada reaproveita texto PDF.js (PDF e PDF derivado DOCX) e projeção XLSX visível sem caches de fórmula, nomes de abas ou OCR. Documento rejeitado não fornece índice; texto simples para snippet. Sem busca operacional, arquivo real ou nova UI. [ADR 0009](../DECISOES/0009-busca-autorizada.md).
+
+## Tarefa 23 — navegação opcional
+Grafo candidato em lista de adjacência, outline AST e favoritos por conta/cofre, somente snapshot autorizado. Limites 64 nós/512 arestas/128 títulos, sem nomes/contagens globais, sem dependências novas, sem UI ativa ou âncoras no editor. Estado cliente limpa ao observar revogação. [ADR 0005](../DECISOES/0005-caminhos-logicos.md).

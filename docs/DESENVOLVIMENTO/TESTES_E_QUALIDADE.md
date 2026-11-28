@@ -143,3 +143,6 @@ BackupRecoveryCandidateTest cobre manifesto v2, legado/histórico/opaco, ACL inv
 
 ## Tarefa 22 — busca documental P2
 DocumentTextCandidateTest verifica texto/no_text, autorização, hash/versão, controles e limites, snippet e XLSX visível. DocumentIndexLabTest usa PostgreSQL real e duas conexões para revogação após commit, filtro/total/snippet, rejeição de stale e rebuild com rollback e escopo. Probes de leitores alimentam bridge de texto sintético; Redis descartável comprova saturação de reservas concorrentes. Não confundir com worker/fila e fluxo integrado de acervo. [ADR 0009](../DECISOES/0009-busca-autorizada.md).
+
+## Tarefa 23 — navegação opcional
+NavigationCandidateTest e navigation-candidate.test.mjs: isolamento, arestas deduplicadas, outline, favoritos, limites e estado. NavigationPostgresLabTest: ACL direta atual, outra conexão READ COMMITTED, hashes e nova leitura após revogação; grupo/pasta e preferências apenas fixtures. navigation-probe.mjs: Chrome real, corpus 64 nós, teclado/foco, texto literal, revogação simulada. Não é homologação de UI ativa ou ACL granular. [ADR 0005](../DECISOES/0005-caminhos-logicos.md).

@@ -21,7 +21,7 @@
 | RF-15 | P2 | DIFERIDO | ADR 0003, sem webhooks | HMAC, idempotência e n8n #7 |
 | RF-16 | P1 | PARCIAL | #35; readiness e sinais candidatos | Auditoria, filas, alertas e backup periódico |
 | RF-17 | P1 | POC | #35; TOTP/recuperação em memória | Fluxo HTTP, persistência, revogação |
-| RF-18 | P3 | DIFERIDO | #25; temas básicos verificados | Grafo/offline; D08 não aprovada |
+| RF-18 | P3 | DIFERIDO | #25; temas básicos, tarefa 23 grafo candidato | Grafo operacional/offline; D08 não aprovada |
 | RNF-01 | P0 | PARCIAL | #19/#23/#33/#36; testes negativos de cofre | Jobs, ACL de pastas, downloads e busca ativa #6 |
 | RNF-02 | P0 | PARCIAL | #35; projeção candidata sem payload | Redação de todas as camadas e auditoria |
 | RNF-03 | P0 | PARCIAL | #13/#18; 409, SIGKILL e publicação Linux isolada | Crash físico, disco cheio e legado #3 |
@@ -57,7 +57,7 @@
 | CX-RF-21 | P1 | POC | #26/#27; Markdown GFM e frontmatter limitado | Integração editor e corpus |
 | CX-RF-22 | P1 | POC | #27; aliases, backlinks e grafo candidato | Resolução persistente autorizada |
 | CX-RF-23 | P1 | POC | #27; tags/propriedades/invalidação | Índice real e prévia de mudanças |
-| CX-RF-24 | P2 | DIFERIDO | #27; grafo candidato sem interface | P2, D08 não aprovada |
+| CX-RF-24 | P2 | DIFERIDO | #27 e tarefa 23; grafo, outline e favoritos candidatos com interface de laboratório | P2, D08 e ACL granular não aprovadas; persistência e UI ativa pendentes |
 | CX-RF-25 | P1 | POC | #28; OriginalPublicationCandidate e Range | Acervo persistente, download/hash |
 | CX-RF-26 | P1 | POC | #30–32; leitores PDF/DOCX/XLSX em laboratório | Integração autorizada e acessibilidade |
 | CX-RF-27 | P1 | POC | #29; PreviewJobCandidate e staging | Worker/idempotência e estado real |

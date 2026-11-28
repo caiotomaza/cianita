@@ -4,11 +4,14 @@ namespace App\Support\Experimental;
 
 use League\CommonMark\Environment\Environment;
 use League\CommonMark\Extension\CommonMark\CommonMarkCoreExtension;
+use League\CommonMark\Extension\CommonMark\Node\Block\Heading;
 use League\CommonMark\Extension\CommonMark\Node\Block\HtmlBlock;
+use League\CommonMark\Extension\CommonMark\Node\Inline\Code;
 use League\CommonMark\Extension\CommonMark\Node\Inline\HtmlInline;
 use League\CommonMark\Extension\CommonMark\Node\Inline\Image;
 use League\CommonMark\Extension\CommonMark\Node\Inline\Link;
 use League\CommonMark\Extension\GithubFlavoredMarkdownExtension;
+use League\CommonMark\Node\Inline\Text;
 use League\CommonMark\Node\Node;
 use League\CommonMark\Parser\MarkdownParser;
 use Normalizer;
@@ -19,7 +22,7 @@ use Normalizer;
  */
 final class MarkdownMetadataCandidate
 {
-    public static function analyze(string $source): ?array
+    public static function analyze(string $source, bool $includeOutline = false): ?array
     {
         if (strlen($source) > 65536 || str_contains($source, "\0") || preg_match('//u', $source) !== 1
             || str_starts_with($source, "\xEF\xBB\xBF")) {
@@ -69,10 +72,18 @@ final class MarkdownMetadataCandidate
         $document = (new MarkdownParser($environment))->parse(implode("\n", $lines));
 
         $links = [];
+        $outline = [];
         foreach ($document->iterator() as $node) {
             // Não indexar parcialmente um corpo com HTML de semântica desconhecida.
             if ($node instanceof HtmlBlock || $node instanceof HtmlInline) {
                 return null;
+            }
+            if ($includeOutline && $node instanceof Heading) {
+                $heading = self::heading($node);
+                if ($heading === null || count($outline) >= 128) {
+                    return null;
+                }
+                $outline[] = ['ordinal' => count($outline), 'level' => $node->getLevel(), 'text' => $heading];
             }
             if (self::insideLinkOrImage($node)) {
                 continue;
@@ -104,7 +115,28 @@ final class MarkdownMetadataCandidate
             'tags' => array_values(array_unique($tags)),
             'aliases' => array_values(array_unique($aliases)),
             'links' => $links,
+            ...($includeOutline ? ['outline' => $outline] : []),
         ];
+    }
+
+    /** Texto literal da AST, sem destino de link, imagem, HTML ou token de referência. */
+    private static function heading(Heading $heading): ?string
+    {
+        $text = '';
+        foreach ($heading->iterator() as $node) {
+            if (! $node instanceof Text && ! $node instanceof Code) {
+                continue;
+            }
+            for ($parent = $node->parent(); $parent !== null && $parent !== $heading; $parent = $parent->parent()) {
+                if ($parent instanceof Image) {
+                    continue 2;
+                }
+            }
+            $text .= $node->getLiteral();
+        }
+        $plain = preg_replace('/[\p{C}\p{Z}\s]+/u', ' ', $text);
+
+        return $plain !== null && strlen($plain) <= 256 ? trim($plain) : null;
     }
 
     private static function insideLinkOrImage(Node $node): bool

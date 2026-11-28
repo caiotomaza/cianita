@@ -105,3 +105,6 @@ F3/P0 parcial: ensaio candidato de backup/restore do núcleo atual (também aten
 
 ### Tarefa 22 — texto documental (F4/P2)
 PoC reversível e ensaios separados de extração, FTS e saturação de reservas; indexação operacional permanece diferida. [ADR 0009](DECISOES/0009-busca-autorizada.md). Nenhum P0/P1 ou gate de homologação desbloqueado.
+
+### Tarefa 23 — grafo, outline e favoritos (F4/P2)
+PoC reversível de navegação por relações visíveis, outline da AST e preferências por conta/cofre; sem ativação, D08 não aprovada e bloqueadores #3/#4/#6 mantidos. [ADR 0005](DECISOES/0005-caminhos-logicos.md).

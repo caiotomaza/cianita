@@ -43,3 +43,7 @@ Tornar 2FA opcional por conta e exigível por política da instância; armazenar
 ## Automação
 
 Tokens de serviço futuros devem ter hash em repouso, escopo explícito por cofre/operação, TTL, rotação, revogação e auditoria sem registrar o valor bruto. Não aceitar um token global com acesso irrestrito como padrão. Detalhes em [contratos](CONTRATOS_HTTP_E_EVENTOS.md), [n8n](INTEGRACOES_E_AUTOMACOES.md) e [matriz](../SEGURANCA/MATRIZ_DE_ACESSO.md).
+
+## Grupos e convites — proposta experimental
+
+A PoC da [ADR 0004](../DECISOES/0004-identidade-e-espacos.md) avalia regras isoladas de grupos; não é uma Policy, nem está ligada às rotas, jobs ou autenticação. Convite aceito não equivale a vínculo efetivo; papéis owner/manager/member de grupo não concedem autorização de cofre. Estado de conta e ACL por grupo ainda não implementados. Negar escopos não suportados.

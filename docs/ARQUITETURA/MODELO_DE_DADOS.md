@@ -93,3 +93,7 @@ A PoC `LegacyMigrationPlanner` classifica apenas metadados fornecidos em memóri
 ### Conta e espaço pessoal — proposta D01
 
 Ver [ADR candidata 0004](../DECISOES/0004-identidade-e-espacos.md). Nenhuma migration ou associação de cofres nesta entrega; `owner_id` e os vínculos atuais continuam autoritativos. A cascata de exclusão de conta não é um fluxo administrativo aceitável. A futura migração aditiva requer backup restaurado e verificação dos vínculos antes/depois.
+
+### Grupos e espaço coletivo — proposta D01 (tarefa 05)
+
+Modelo candidato: groups, spaces (um por grupo), group_members (unicidade por grupo/usuário), invitations (escopo grupo/destinatário, estado, expiração e identidade opaca). Não existem essas tabelas no schema atual. A PoC não altera owner_id, vínculos, autoria ou caminho físico; toda migração depende de backup restaurado, D01/titularidade e constraints/locks validados. Ver [ADR 0004](../DECISOES/0004-identidade-e-espacos.md).

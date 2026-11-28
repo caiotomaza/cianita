@@ -45,3 +45,7 @@ Um vínculo com papel não reconhecido (inclusive `admin` ou `owner` no pivot) n
 - URL exportada e cache não contornam autorização.
 
 Critério de pronto: comportamento no servidor + testes automatizados; não confiar no controle visual do frontend. Ver [auth](../ARQUITETURA/AUTENTICACAO_E_AUTORIZACAO.md) e [#6](https://github.com/caiotomaza/cianita/issues/6).
+
+## Separação candidata de papéis de grupo
+
+Na [ADR 0004](../DECISOES/0004-identidade-e-espacos.md), owner/manager/member referem-se à gestão do grupo, não à leitura de notas. O papel de grupo sozinho não é concessão de conteúdo. O modelo em memória exige vínculo efetivo ativo para visibilidade do grupo e proprietário ativo para alteração de outro membro; delegação a gestores ainda depende de decisão. Nenhum grupo/convite é operacional. A regressão HTTP verifica que owner/manager/member no pivot de cofre não concedem leitura ou edição.

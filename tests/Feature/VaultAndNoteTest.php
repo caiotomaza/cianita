@@ -122,7 +122,7 @@ class VaultAndNoteTest extends TestCase
             ->assertCreated()->json('data.id');
 
         $this->actingAs($member);
-        foreach (['admin', 'owner', 'unknown', '', 'EDITOR', 'viewer '] as $role) {
+        foreach (['admin', 'owner', 'manager', 'member', 'unknown', '', 'EDITOR', 'viewer '] as $role) {
             $vault->members()->sync([$member->id => ['role' => $role]]);
             $this->getJson('/api/vaults')->assertOk()->assertJsonCount(0, 'data');
             $this->getJson($base)->assertForbidden();

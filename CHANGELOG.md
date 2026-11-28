@@ -13,11 +13,15 @@ Registro de mudanças integradas em português brasileiro. A seção [Não lanç
 
 - Prova de conceito isolada do manifesto de inventário de backup: validação de campos, caminhos, tamanho, SHA-256 e completude declarada, com testes unitários. Refs [#4](https://github.com/caiotomaza/cianita/issues/4). Não captura dados nem restaura instâncias; formato candidato, sem compatibilidade de restore publicada.
 
+- Prova de conceito pura de classificação de notas legadas e mapeamento candidato de versão, com validação de escopo, estado, referência e hashes fornecidos; testes unitários e proposta na ADR 0002. Refs [#3](https://github.com/caiotomaza/cianita/issues/3). Não habilita migração, altera esquema ou escreve dados.
+
 ### Alterado
 
 - Governança de entregas: changelog obrigatório, rastreabilidade, revisão documental e evidências por SHA; sincronização do estado alpha, riscos e implantação com as PRs integradas.
 
 - CI executa testes unitários do manifesto experimental, sem substituir auditoria ou integração. Refs [#16](https://github.com/caiotomaza/cianita/pull/16).
+
+- CI executa testes unitários da classificação de legado separadamente. Refs [#17](https://github.com/caiotomaza/cianita/pull/17).
 
 ### Segurança
 

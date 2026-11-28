@@ -178,7 +178,7 @@ final class MarkdownMetadataCandidate
         if (strlen($value) > 256) {
             return null;
         }
-        if (preg_match('/\A[\p{L}\p{N}_][\p{L}\p{M}\p{N} _./-]*\z/u', $value) === 1 && trim($value) === $value) {
+        if (preg_match('/\A[\p{L}\p{N}_][\p{L}\p{M}\p{N} _.\/-]*\z/u', $value) === 1 && trim($value) === $value) {
             return $value;
         }
         // Apenas aspas duplas com texto literal sem escapes/controles.

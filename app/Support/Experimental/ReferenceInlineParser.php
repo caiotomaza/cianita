@@ -11,7 +11,7 @@ final class ReferenceInlineParser implements InlineParserInterface
 {
     public function getMatchDefinition(): InlineParserMatch
     {
-        return InlineParserMatch::regex('\[\[[^\[\]\r\n]{1,512}\]\]|#[\p{L}\p{N}_][\p{L}\p{M}\p{N}_/-]{0,127}(?![\p{L}\p{M}\p{N}_/-])');
+        return InlineParserMatch::regex('\[\[[^\[\]\r\n]{1,512}\]\]|#[\p{L}\p{N}_][\p{L}\p{M}\p{N}_\/-]{0,127}(?![\p{L}\p{M}\p{N}_\/-])');
     }
 
     public function parse(InlineParserContext $inlineContext): bool

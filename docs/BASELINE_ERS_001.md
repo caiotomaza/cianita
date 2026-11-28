@@ -142,3 +142,7 @@ Consulta 28/11/2026: main default, develop integração, ambas sem proteção, r
 ## Atualização de rastreabilidade — tarefa 05 (PoC)
 
 CX-RF-02/07/08/09, CX-RNF-01/13 e T01/T02: proposta de invariantes de grupo/convite na [ADR 0004](DECISOES/0004-identidade-e-espacos.md), classe experimental pura e regressão de papéis inválidos por cofre. Não altera os IDs/prioridades da matriz histórica, não aprova D01/D02/D05, não implementa fluxo de convite, grupo/espaço, desativação, auditoria ou ACL; #6 permanece aberta.
+
+## Atualização de rastreabilidade — tarefa 06 (PoC)
+
+RF-09, CX-RF-03/14/23, RNF-01 e T01/T06: [ADR 0005](DECISOES/0005-caminhos-logicos.md) e regras puras de árvore/audiência. CX-RF-23 envolve tags/propriedades e estratégia de links; não declarar implementado por validar caminhos. Sem entidade/rota, ACL, movimento, migração ou roundtrip; IDs e prioridades históricos preservados.

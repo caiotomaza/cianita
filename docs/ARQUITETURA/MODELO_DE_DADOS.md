@@ -97,3 +97,7 @@ Ver [ADR candidata 0004](../DECISOES/0004-identidade-e-espacos.md). Nenhuma migr
 ### Grupos e espaço coletivo — proposta D01 (tarefa 05)
 
 Modelo candidato: groups, spaces (um por grupo), group_members (unicidade por grupo/usuário), invitations (escopo grupo/destinatário, estado, expiração e identidade opaca). Não existem essas tabelas no schema atual. A PoC não altera owner_id, vínculos, autoria ou caminho físico; toda migração depende de backup restaurado, D01/titularidade e constraints/locks validados. Ver [ADR 0004](../DECISOES/0004-identidade-e-espacos.md).
+
+### Árvore lógica — proposta (tarefa 06)
+
+Ver [ADR 0005](../DECISOES/0005-caminhos-logicos.md). Candidata: folders com ID, vault_id, parent_id nulo para raiz lógica, nome e chave de colisão; notes.folder_id opcional. FKs compostas de cofre/pasta e unicidade por raiz/irmãos exigem ensaio PostgreSQL; evitar NULL distinto na unicidade da raiz. Não alterar esquema atual. Títulos não são nomes de arquivo; namespace de notas/anexos e colisões de exportação permanecem abertos.

@@ -30,6 +30,7 @@ const pending = new Map();
 const external = [];
 let jsErrors = 0;
 let networkFailures = 0;
+let documentStatus = null;
 async function until(fn, label, timeout = 15000) {
     const deadline = Date.now() + timeout;
     do {
@@ -111,6 +112,8 @@ try {
             else entry.resolve(message.result);
         } else if (message.method === 'Runtime.exceptionThrown') {
             jsErrors++;
+        } else if (message.method === 'Network.responseReceived' && message.params.type === 'Document') {
+            documentStatus = message.params.response.status;
         } else if (message.method === 'Network.loadingFailed') {
             networkFailures++;
         } else if (message.method === 'Fetch.requestPaused') {
@@ -169,7 +172,7 @@ try {
     if (ws?.readyState === WebSocket.OPEN) {
         try {
             const state = await evaluate('({origin:location.origin, path:location.pathname, ready:document.readyState, login:!!document.querySelector("#email"), shell:!!document.querySelector("#app"), mounted:!!document.querySelector("select"), busy:!!document.querySelector("main[aria-busy=true]")})');
-            console.error('Diagnóstico redigido: ' + JSON.stringify({state, jsErrors, networkFailures, blocked:external.length}));
+            console.error('Diagnóstico redigido: ' + JSON.stringify({state, documentStatus, jsErrors, networkFailures, blocked:external.length}));
         } catch { console.error('Contexto do navegador indisponível para diagnóstico.'); }
     }
     throw error;

@@ -59,9 +59,12 @@ s.on('error', e => { assert.ok(['ENETUNREACH','EHOSTUNREACH'].includes(e.code));
 """
     name = create(probe)
     try:
-        h = inspect(name)["HostConfig"]
+        info = inspect(name)
+        h = info["HostConfig"]
         assert h["NetworkMode"] == "none" and h["ReadonlyRootfs"]
-        assert not h["Privileged"] and not h["Binds"] and not h["Mounts"]
+        assert not h["Privileged"] and not h["Binds"]
+        assert all(m["Type"] == "tmpfs" and m["Destination"] == "/tmp" for m in info["Mounts"])
+        assert set(h["Tmpfs"]) == {"/tmp"}
         assert h["PidsLimit"] == 32 and h["Memory"] == 128 * 1024 * 1024
         assert h["NanoCpus"] == 500000000
         docker("start", "-a", name)

@@ -176,6 +176,10 @@ jobs:
           cp .env.example .env
           php artisan key:generate --force
           php artisan test --filter='(NoteConsistencyTest|VaultAndNoteTest)'
+      - name: Busca experimental em PostgreSQL real, ACL e reconstrução
+        env:
+          CIANITA_SEARCH_LAB: '1'
+        run: vendor/bin/phpunit tests/Integration/SearchPostgresCandidateTest.php
       - name: SIGKILL real e reconciliação em PostgreSQL descartável
         env:
           APP_ENV: testing

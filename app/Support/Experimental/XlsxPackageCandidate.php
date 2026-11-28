@@ -142,12 +142,13 @@ final class XlsxPackageCandidate
         $expected = [];
         foreach (array_keys($parts) as $name) {
             if (! str_ends_with($name, '.rels') && $name !== '[Content_Types].xml') {
-                $expected['/'.$name] = 'application/vnd.openxmlformats-officedocument.spreadsheetml.'.match ($name) {
+                $suffix = match ($name) {
                     'xl/workbook.xml' => 'sheet.main+xml',
                     'xl/sharedStrings.xml' => 'sharedStrings+xml',
                     'xl/styles.xml' => 'styles+xml',
                     default => 'worksheet+xml',
                 };
+                $expected['/'.$name] = 'application/vnd.openxmlformats-officedocument.spreadsheetml.'.$suffix;
             }
         }
         $defaults = [];
@@ -313,7 +314,8 @@ final class XlsxPackageCandidate
             $previous = 0;
             foreach (self::children($row) as $cell) {
                 self::element($cell, self::S, 'c', ['|r', '|t', '|s']);
-                self::ensure(++$total <= 20000 && preg_match('/\A([A-Z]{1,2})([1-9][0-9]{0,3})\z/', $cell->getAttribute('r'), $match) === 1 && $match[2] === $r);
+                $total++;
+                self::ensure($total <= 20000 && preg_match('/\A([A-Z]{1,2})([1-9][0-9]{0,3})\z/', $cell->getAttribute('r'), $match) === 1 && $match[2] === $r);
                 $col = 0;
                 foreach (str_split($match[1]) as $letter) {
                     $col = $col * 26 + ord($letter) - 64;

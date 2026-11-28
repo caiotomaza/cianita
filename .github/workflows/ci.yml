@@ -102,6 +102,13 @@ jobs:
         env:
           CIANITA_SMOKE_LAB: '1'
         run: python3 scripts/smoke_laboratorio.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Ensaio de interface no navegador local
+        env:
+          CIANITA_SMOKE_LAB: '1'
+        run: python3 scripts/smoke_interface.py
       - name: Logs saneados em caso de falha
         if: failure()
         run: |

@@ -35,3 +35,7 @@ Se houver suspeita de exposição: limitar acesso, preservar logs **sem copiar n
 ## Compartilhamento e bytes já entregues
 
 A interface de cofres atuais não grava rascunhos em localStorage nem cria cache persistente. Ao receber 401/403/404 fecha o contexto privado e mantém rascunho sujo oculto em memória, sem recuperação disponível; descarte exige confirmação na atualização/saída pela interface. Fechar/recarregar a aba ou perder processo pode perder rascunho. Isso não é apagamento seguro de memória, revogação retroativa de downloads, screenshots ou cópias. Nenhuma gestão de concessões ou trilha de auditoria foi habilitada nesta etapa. Futuramente auditar emissão/alteração/revogação/transferência com ator e alvo opacos, instante, resultado e correlação, na mesma transação; acesso/retenção D05 pendentes.
+
+## Preferência de apresentação
+
+A chave local cianita.theme.v1.<id-da-conta> guarda exclusivamente claro/escuro/sistema, sem nome, e-mail, token ou conteúdo. É preferência por conta na mesma origem/navegador, não sincronizada; outras pessoas com acesso local ao perfil podem inspecionar metadados de preferência. Limpar storage remove a escolha. Abas e rascunhos permanecem efêmeros; sem cache persistente de conteúdo. A página autenticada recebe no-store, sem prometer apagamento retroativo de dados entregues.

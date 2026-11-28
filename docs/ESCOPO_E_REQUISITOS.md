@@ -13,7 +13,7 @@ Este é o registro **normativo do comportamento desejado**. Status reconciliados
 | RF-05 | CRUD de notas Markdown com conteúdo persistente e versão de concorrência | P0 | Implementado experimentalmente (journal/revisões, #13); legado e durabilidade pendentes |
 | RF-06 | Arquivar nota sem apagar arquivo; oferecer restauração pela interface | P1 | Arquivar e restaurar pelo backend implementados (#13); restauração na interface planejada |
 | RF-07 | Gestão de membros por convite, edição, remoção e revogação | P1 | Planejado; PoC de regras e listagem do próprio acesso direto (sem gestão operacional) — [#6](https://github.com/caiotomaza/cianita/issues/6) |
-| RF-08 | Editor Markdown com sintaxe, preview seguro, atalhos e acessibilidade | P1 | Texto simples implementado; editor avançado planejado |
+| RF-08 | Editor Markdown com sintaxe, preview seguro, atalhos e acessibilidade | P1 | Texto simples, abas e melhorias de navegação implementados; editor avançado e auditoria pendentes |
 | RF-09 | Pastas, links `[[nota]]`, backlinks, tags e frontmatter preservados | P1 | Planejado; PoC de invariantes de árvore, sem pastas operacionais |
 | RF-10 | Upload/download de anexos privados com validação, cotas e políticas | P1 | Planejado |
 | RF-11 | Importar cofres Markdown/Obsidian e exportar ZIP/Markdown com verificação de roundtrip | P1 | Planejado — [#5](https://github.com/caiotomaza/cianita/issues/5) |
@@ -23,7 +23,7 @@ Este é o registro **normativo do comportamento desejado**. Status reconciliados
 | RF-15 | Webhooks assinados, retries e idempotência para n8n | P2 | Planejado — [#7](https://github.com/caiotomaza/cianita/issues/7) |
 | RF-16 | Auditoria, monitoramento de aplicação, filas e backup | P1 | Healthcheck simples implementado; restante planejado |
 | RF-17 | 2FA e gerenciamento de sessões/tokens | P1 | Planejado |
-| RF-18 | Grafo de relações, temas e funcionalidades offline | P3 | Exploração futura |
+| RF-18 | Grafo de relações, temas e funcionalidades offline | P3 | Temas básicos em laboratório; grafo/offline pendentes, promoção P1 proposta D08 |
 
 ## Não funcionais
 

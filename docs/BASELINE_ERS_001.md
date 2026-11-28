@@ -154,3 +154,7 @@ RF-04/07, RNF-01/12, CX-RF-10–14, CX-RNF-01/13 e T01/T02: correção da ordem 
 ## Atualização de rastreabilidade — tarefa 08
 
 RF-07, CX-RF-10–15, CX-RNF-13 e T01/T02: apresentação do acesso próprio/direto já autorizado, teste de listagem/downgrade/revogação entre requisições e estados de frontend. Não há gestão de grants/convites, grupos, herança, auditoria ou T01/T02 integrais. IDs e prioridades históricos preservados; #6 aberta.
+
+## Atualização de rastreabilidade — tarefa 09
+
+RF-08/18, RNF-09, CX-RF-16–18, CX-RNF-05/06 e T08: interface modular e temas locais por conta, abas restritas ao cofre, filtro de títulos autorizados, mensagens e datas PT-BR; validações unitárias, HTTP e ensaio de navegador local. T08 integral ainda pendente (ACL, árvore, leitores, auditoria de acessibilidade, recuperação e zoom); CX-RNF-06 exige ensaio de rede de runtime integral. D08 registrada como proposta, sem promoção de prioridade canônica.

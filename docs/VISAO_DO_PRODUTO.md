@@ -57,3 +57,7 @@ Fora do MVP: edição simultânea em tempo real, sincronização offline multidi
 - **Uso:** tarefas centrais (criar, abrir, editar, organizar e exportar) passam por testes de ponta a ponta e de acessibilidade.
 
 Não definir metas de desempenho numéricas sem carga representativa e máquina de referência. Decisões e prioridades: [requisitos](ESCOPO_E_REQUISITOS.md), [roadmap](ROADMAP.md) e [planejamento](PLANEJAMENTO.md).
+
+## Ampliação de escopo em revisão
+
+A [baseline candidata CIANITA-ERS-001](BASELINE_ERS_001.md) propõe espaços pessoais e coletivos, grupos, ACL por pasta, acervo de originais privados com leitores PDF/DOCX/XLSX somente leitura, temas e busca básica. Não é aprovação de D01–D08 nem substituição do MVP vigente. Sem SaaS, edição Office, nuvem obrigatória ou compatibilidade com plugins. Preservar AGPL-3.0-only.

@@ -12,7 +12,7 @@
 - Criação de usuários pelo console administrativo, sem cadastro público.
 - Criação e seleção de cofres.
 - Modelo de permissões por cofre: proprietário, editor e leitor.
-- Criação, leitura, edição e arquivamento lógico de notas Markdown.
+- Criação, leitura, edição e arquivamento lógico de notas Markdown; restauração pelo backend, interface pendente.
 - Markdown persistido em volume privado (não acessível diretamente pelo servidor web).
 - Controle otimista por versão: edições desatualizadas retornam HTTP 409.
 - Interface Vue responsiva, escura, com editor de texto Markdown.
@@ -88,7 +88,7 @@ docs/                          arquitetura e planejamento
 compose.yaml                   app, banco, cache e worker
 ```
 
-**Importante:** O conteúdo Markdown é salvo como `storage/app/private/vaults/{id}/notes/{uuid}.md`. O PostgreSQL guarda títulos, associações, versões e permissões. Os arquivos não reproduzem ainda os caminhos originais de um cofre Obsidian: importação e exportação interoperáveis requerem desenvolvimento e validação adicionais.
+**Importante:** Notas novas usam objetos privados imutáveis sob `storage/app/private/vaults/{id}/notes/{uuid}/revisions/` conforme [ADR 0002](docs/DECISOES/0002-consistencia-de-notas.md); notas legadas no caminho anterior `storage/app/private/vaults/{id}/notes/{uuid}.md` permanecem de leitura até migração supervisionada. O PostgreSQL guarda títulos, associações, versões e permissões. Os arquivos não reproduzem ainda os caminhos originais de um cofre Obsidian: importação e exportação interoperáveis requerem desenvolvimento e validação adicionais.
 
 ## Desenvolvimento e verificação
 
@@ -118,3 +118,5 @@ Leia [Arquitetura](docs/ARCHITECTURE.md) para decisões e limitações.
 ## Licença
 
 O repositório mantém a licença original **GNU AGPL-3.0** em [LICENSE](LICENSE). A base Laravel foi iniciada a partir do template oficial [laravel/laravel](https://github.com/laravel/laravel), distribuído sob a licença MIT; consulte [atribuições](docs/THIRD_PARTY.md).
+
+Histórico de mudanças: [CHANGELOG.md](CHANGELOG.md). Propostas de evolução: [baseline ERS](docs/BASELINE_ERS_001.md), sem aprovação automática de novos requisitos.

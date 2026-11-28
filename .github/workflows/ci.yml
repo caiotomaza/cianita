@@ -141,8 +141,12 @@ jobs:
           coverage: none
       - name: Instalar dependencias PHP
         run: composer install --no-interaction --prefer-dist --no-progress
+      - name: Testes unitários da classificação experimental de legado
+        run: vendor/bin/phpunit --testsuite Unit --filter LegacyMigrationPlannerTest
       - name: Validar padrao PHP para a nova persistencia
         run: vendor/bin/pint --test
+      - name: Testes unitários do contrato experimental de inventário
+        run: vendor/bin/phpunit --testsuite Unit --filter BackupManifestTest
       - name: Testes unitários da classificação experimental do journal
         run: vendor/bin/phpunit --testsuite Unit --filter JournalInspectionTest
       - name: Ensaio isolado de publicação no filesystem Linux

@@ -1,6 +1,6 @@
 # Escopo e requisitos rastreáveis
 
-Este é o registro **normativo do comportamento desejado**. Status refletem a revisão da branch `develop` em 15/11/2026, não uma promessa de lançamento. `P0` é bloqueador de confiabilidade ou segurança; `P1`, essencial ao MVP; `P2`, evolução de valor; `P3`, exploratório.
+Este é o registro **normativo do comportamento desejado**. Status reconciliados com a revisão de `develop` de 28/11/2026 (PRs #11–13 integradas), não uma promessa de lançamento. `P0` é bloqueador de confiabilidade ou segurança; `P1`, essencial ao MVP; `P2`, evolução de valor; `P3`, exploratório.
 
 ## Funcionais
 
@@ -10,8 +10,8 @@ Este é o registro **normativo do comportamento desejado**. Status refletem a re
 | RF-02 | Provisionamento administrativo de usuários, sem autorregistro público | P1 | Implementado via CLI |
 | RF-03 | Criar/listar cofres visíveis ao usuário | P1 | Implementado (base) |
 | RF-04 | Papéis por cofre e autorização no backend, inclusive impedir acesso a outro cofre | P0 | Implementado (base); gestão pendente |
-| RF-05 | CRUD de notas Markdown com conteúdo persistente e versão de concorrência | P0 | Implementado (com risco de inconsistência) |
-| RF-06 | Arquivar nota sem apagar arquivo; oferecer restauração pela interface | P1 | Arquivar implementado; restaurar planejado |
+| RF-05 | CRUD de notas Markdown com conteúdo persistente e versão de concorrência | P0 | Implementado experimentalmente (journal/revisões, #13); legado e durabilidade pendentes |
+| RF-06 | Arquivar nota sem apagar arquivo; oferecer restauração pela interface | P1 | Arquivar e restaurar pelo backend implementados (#13); restauração na interface planejada |
 | RF-07 | Gestão de membros por convite, edição, remoção e revogação | P1 | Planejado — [#6](https://github.com/caiotomaza/cianita/issues/6) |
 | RF-08 | Editor Markdown com sintaxe, preview seguro, atalhos e acessibilidade | P1 | Texto simples implementado; editor avançado planejado |
 | RF-09 | Pastas, links `[[nota]]`, backlinks, tags e frontmatter preservados | P1 | Planejado |
@@ -53,3 +53,5 @@ As decisões de formato de manifesto, escopos de tokens, política de versioname
 ## Rastreabilidade
 
 IDs devem aparecer em issues, critérios de aceite, testes e PRs. Referências: [fluxos e qualidade](DESENVOLVIMENTO/TESTES_E_QUALIDADE.md), [permissões](SEGURANCA/MATRIZ_DE_ACESSO.md), [roadmap](ROADMAP.md).
+
+A [baseline candidata CIANITA-ERS-001](BASELINE_ERS_001.md) mapeia RF-01–18 e RNF-01–12 aos novos CX e aos testes. RF-12 continua P2 e RF-18 P3; prioridades novas só entram após decisão formal. A CI histórica não equivale a aceite integral dos RNFs.

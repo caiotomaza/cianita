@@ -1,6 +1,6 @@
 # Implantação e ambientes
 
-> **Procedimento de laboratório/alpha.** A Cianita ainda carece de lockfiles, proteção de branches e restore validado; produção aqui descreve critérios futuros, não passos de publicação aberta.
+> **Procedimento de laboratório/alpha.** A Cianita possui lockfiles desde a PR #11; ainda carece de proteção de branches e restore validado; produção aqui descreve critérios futuros, não passos de publicação aberta.
 
 ## Ambientes e promoção
 

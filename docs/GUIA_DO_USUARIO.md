@@ -30,3 +30,6 @@ O leitor de DOCX permanece experimental; futura leitura paginada por PDF derivad
 
 ## XLSX — indisponível na aplicação
 Leitor experimental de valores armazenados em abas visíveis, sem recálculo ou edição. Fórmula sem cache recebe indicação; datas seriais são rotuladas, não convertidas. Arquivos comuns com estilos ou recursos fora do subconjunto podem ser incompatíveis. Não usar arquivos reais no laboratório. Download do original depende de autorização/política pendentes.
+
+## Busca textual — indisponível
+A busca experimental não está disponível no aplicativo. A proposta limita resultados, trechos, contagem e sugestões aos objetos atualmente autorizados. Caminhos, grupos/pastas, documentos e indexação de acervo não estão implementados; sem prazo de homologação.

@@ -184,3 +184,6 @@ CX-RF-26/27/28–32, CX-RNF-01/06/07, T05/T08: validação limitada DOCX ZIP/XML
 
 ## Atualização de rastreabilidade — tarefa 16
 CX-RF-26/27/28–32, CX-RNF-01/05/07 e T05/T08: PoC de leitura OOXML XLSX, abas visíveis, cache armazenado, paginação e laboratório Docker/Chrome; RF-10 preservado. D03/D04 pendentes, sem aceite integral ou ativação. Ver [ADR 0008](DECISOES/0008-previews-isolados.md).
+
+## Atualização de rastreabilidade — tarefa 17
+RF-12 P2 preservado; CX-RF-33, CX-RNF-01/07/08, T01/T02 parciais: PoC de busca PostgreSQL por título, tags/propriedades e texto de revisão verificada, ACL direta atual, total/sugestões e rebuild; sem rota, UI, caminhos, ACL de grupo/pasta ou acervo operacional. D08 não aprovada; ver [ADR 0009](DECISOES/0009-busca-autorizada.md).

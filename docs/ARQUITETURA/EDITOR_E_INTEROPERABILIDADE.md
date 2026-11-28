@@ -73,3 +73,6 @@ Leitura candidata via PDF derivado do LibreOffice local; ensaio de parágrafos, 
 
 ## Tarefa 16 — XLSX
 Grade de laboratório paginada somente leitura de abas visíveis e valores armazenados; fórmulas não avaliadas, cache ausente indicado, valores numéricos lexicais, datas ISO e seriais com época. Não há fidelidade de layout Office, edição/exportação ou integração na UI. Subconjunto e limites em [ADR 0008](../DECISOES/0008-previews-isolados.md).
+
+## Tarefa 17 — busca
+PoC de busca por título, tags/propriedades candidatas e texto de revisão Markdown verificada em PostgreSQL; caminhos e acervo pendentes, trecho literal sem renderização HTML. Sem UI ativa; estado candidato limpa resultados/contagens/autocomplete ao observar mudança de autorização. Ver [ADR 0009](../DECISOES/0009-busca-autorizada.md).

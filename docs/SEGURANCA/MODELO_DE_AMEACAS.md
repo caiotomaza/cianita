@@ -95,3 +95,6 @@ Rejeitar partes desconhecidas, DTD/XXE, campos/DDE, links externos, macros, arqu
 
 ## Tarefa 16 — XLSX
 Negar partes e relações desconhecidas, DTD/XXE, macros, DDE, links, fórmulas externas, expansão e células acima do limite; sem motor de cálculo, HTML, URL ou exportação Office. Visibilidade de aba não equivale a ACL; cache visível pode conter informação previamente calculada e original autorizado contém ocultas. Revalidar acesso e versão/hash por página, nunca confiar em projeção do cliente. Sandbox e grade de laboratório sem ativação; ver [ADR 0008](../DECISOES/0008-previews-isolados.md).
+
+## Tarefa 17 — busca e projeções
+Índice e snippets têm classificação privada; nunca usar índice como ACL, não registrar termos/trechos/parâmetros, não expor caminhos/breadcrumbs de ancestrais privados ou contagens globais. Bound parameters, FTS sem operadores de cliente, limites, comparação de versão/hash e revisão ativa, revogação direta consultada no SQL, texto simples. Riscos residuais: corrida em voo, timing, saturação, corrupção pós-indexação, logs de banco e autorização de grupo/pasta; sem ativação. Ver [ADR 0009](../DECISOES/0009-busca-autorizada.md).

@@ -49,6 +49,29 @@ class UploadCandidateTest extends TestCase
         $this->assertNull(UploadCandidate::screen('teste.pdf', substr($bytes, 0, -6), 4096, 128, 10, 100));
     }
 
+    public function test_jpeg_webp_and_zip_signatures_are_only_preflight(): void
+    {
+        $jpeg = base64_decode('/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/2wBDAQkJCQwLDBgNDRgyIRwhMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjL/wAARCAABAAIDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD3+iiigD//2Q==', true);
+        $webp = base64_decode('UklGRiQAAABXRUJQVlA4IBgAAAAwAQCdASoCAAEAAUAmJaQAA3AA/vz0AAA=', true);
+        foreach (['foto.jpeg' => $jpeg, 'foto.webp' => $webp] as $name => $bytes) {
+            $result = UploadCandidate::screen($name, $bytes, 4096, 128, 2, 2);
+            $this->assertNotNull($result);
+            $this->assertSame([2, 1], $result['dimensions']);
+            $this->assertSame('quarantined', $result['state']);
+            $this->assertSame(hash('sha256', $bytes), $result['sha256']);
+            $this->assertNull(UploadCandidate::screen($name, substr($bytes, 0, -1), 4096, 128, 2, 2));
+            $this->assertNull(UploadCandidate::screen($name, $bytes, 4096, 128, 2, 1));
+        }
+
+        // ZIP sintético real, com XML fictício, deliberadamente NÃO é DOCX válido.
+        $zip = base64_decode('UEsDBBQAAAAIAGCRfF2KTcHKCQAAAAcAAAATAAAAW0NvbnRlbnRfVHlwZXNdLnhtbLMpSS0u0bcDAFBLAwQUAAAACABgkXxdik3BygkAAAAHAAAACwAAAF9yZWxzLy5yZWxzsylJLS7RtwMAUEsDBBQAAAAIAGCRfF2KTcHKCQAAAAcAAAARAAAAd29yZC9kb2N1bWVudC54bWyzKUktLtG3AwBQSwECFAMUAAAACABgkXxdik3BygkAAAAHAAAAEwAAAAAAAAAAAAAAgAEAAAAAW0NvbnRlbnRfVHlwZXNdLnhtbFBLAQIUAxQAAAAIAGCRfF2KTcHKCQAAAAcAAAALAAAAAAAAAAAAAACAAToAAABfcmVscy8ucmVsc1BLAQIUAxQAAAAIAGCRfF2KTcHKCQAAAAcAAAARAAAAAAAAAAAAAACAAWwAAAB3b3JkL2RvY3VtZW50LnhtbFBLBQYAAAAAAwADALkAAACkAAAAAAA=', true);
+        $result = UploadCandidate::screen('arquivo.docx', $zip, 4096, 128, 2, 2);
+        $this->assertNotNull($result);
+        $this->assertSame('quarantined', $result['state']);
+        $this->assertSame(hash('sha256', $zip), $result['sha256']);
+        $this->assertNull(UploadCandidate::screen('arquivo.zip', $zip, 4096, 128, 2, 2));
+    }
+
     public static function rejected(): array
     {
         return [

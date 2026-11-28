@@ -137,3 +137,6 @@ Ensaio local adicional: cookies/headers HTTP reais, negação de Host não-loopb
 
 ## Tarefa 20 — recuperação
 BackupRecoveryCandidateTest cobre manifesto v2, legado/histórico/opaco, ACL inválida, corrupção, incompletude, retenção e reconstrução. backup_probe.py usa PostgreSQL, Redis e filesystem reais em três projetos descartáveis: captura offline, corrupção/falta de dump, rollback de restore parcial, migration Laravel falha, hashes/ACL/login/revogação e escrita após restore. Resultado depende do job Docker no SHA exato; sem testes de versão histórica/host físico/backup off-host. [ADR 0012](../DECISOES/0012-backup-pareado-laboratorio.md).
+
+## Tarefa 21 — gate documental e integrado
+`HomologationMatrixTest` verifica a cobertura e prioridade dos RF/RNF/CX/T/D e rejeita promoção indevida da matriz bloqueada; não mede cobertura funcional. O backup_probe amplia o smoke HTTP com UUID cruzado, editor, downgrade a viewer e revogação após restore mantendo sessão, em fixture exclusiva. `homologation_probe.py` coleta amostra de /up, CPU/RAM, espaço e contagens reais; não é teste de carga. PostgreSQL do job de integridade alinhado ao digest do Compose. T01–T09 permanecem parciais. [Relatório](HOMOLOGACAO_ALPHA.md).

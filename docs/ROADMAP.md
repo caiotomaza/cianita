@@ -99,3 +99,6 @@ F3 parcial: headers/origem local, readiness, rede e menor privilégio; PoC TOTP/
 
 ### Tarefa 20 — backup integral e upgrade
 F3/P0 parcial: ensaio candidato de backup/restore do núcleo atual (também atende parte do F1.2), não há rotina de produção ou modelo integral persistido. D05/D06, #3/#4/#6, retenção, criptografia, off-host, upgrade histórico e host limpo permanecem bloqueadores. [ADR 0012](DECISOES/0012-backup-pareado-laboratorio.md).
+
+### Tarefa 21 — gate integrado
+**BLOQUEADO:** [matriz](MATRIZ_HOMOLOGACAO_ERS.md) e [relatório](DESENVOLVIMENTO/HOMOLOGACAO_ALPHA.md). Integração 00–20 não representa implementação integral; preservar gates P0/P1, #3/#4/#5/#6/#9 e D01–D08. Meta `1.0.0-alpha.1` não homologada; nenhuma release/deploy.

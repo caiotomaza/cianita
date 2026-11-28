@@ -109,3 +109,5 @@ Backlog existente: [issues](https://github.com/caiotomaza/cianita/issues); crit�
 A [ERS CIANITA-ERS-001 rev. 0.1](BASELINE_ERS_001.md) propõe decomposição de F2 e novos requisitos. D01–D08 precisam de decisão formal; não executar ampliação irreversível por pressuposição. F0 administrativo permanece pendente na #9.
 
 **Tarefa 20 (F3/P0):** ensaio candidato de captura/restore do núcleo atual também reduz incerteza do F1.2, sem liberar migração legada real. Modelo integral de acervo e ACL ainda não persistido; D05/D06, #3/#4/#6 e gates de host/upgrade/backup independente continuam pendentes. Ver [ADR 0012](DECISOES/0012-backup-pareado-laboratorio.md).
+
+**Tarefa 21:** [matriz](MATRIZ_HOMOLOGACAO_ERS.md) e [relatório](DESENVOLVIMENTO/HOMOLOGACAO_ALPHA.md) auditam os incrementos. Gate final bloqueado; retornar à ordem crítica F1.2 (#4) → F1 (#3) → ACL (#6) → acervo/portabilidade (#5) conforme decisões aceitas. Não promover main, não anunciar candidata aprovada.

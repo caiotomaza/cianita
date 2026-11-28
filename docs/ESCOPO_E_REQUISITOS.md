@@ -55,3 +55,7 @@ As decisões de formato de manifesto, escopos de tokens, política de versioname
 IDs devem aparecer em issues, critérios de aceite, testes e PRs. Referências: [fluxos e qualidade](DESENVOLVIMENTO/TESTES_E_QUALIDADE.md), [permissões](SEGURANCA/MATRIZ_DE_ACESSO.md), [roadmap](ROADMAP.md).
 
 A [baseline candidata CIANITA-ERS-001](BASELINE_ERS_001.md) mapeia RF-01–18 e RNF-01–12 aos novos CX e aos testes. RF-12 continua P2 e RF-18 P3; prioridades novas só entram após decisão formal. A CI histórica não equivale a aceite integral dos RNFs.
+
+### Tarefa 10 — evidência delimitada
+
+RF-05, RF-06 e RF-08 mantêm prioridades e status operacionais: PoC isolada de estado de conflito e preview sem ativação, sem nova interface de restauração. CX-RF-19/20/21 provisórios e T03/T08 não homologados; ver [editor](ARQUITETURA/EDITOR_E_INTEROPERABILIDADE.md).

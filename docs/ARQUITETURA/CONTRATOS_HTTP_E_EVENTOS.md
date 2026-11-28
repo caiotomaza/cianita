@@ -86,3 +86,7 @@ GET /api/vaults preserva id, name, owner_id e can_edit e acrescenta access_origi
 ## Contexto da conta na interface (tarefa 09)
 
 Página autenticada contém meta cianita-account com ID da própria conta e Cache-Control private/no-store. Respostas privadas bem-sucedidas incluem X-Cianita-Account; Vue descarta resposta de conta ausente/divergente e fecha contexto como sessão indisponível. Não é credencial, não substitui CSRF, Gate, sessão ou revalidação de autorização; não é notificação de logout/revogação em outra aba. Não armazenar conteúdo/identificadores de notas em localStorage.
+
+## Tarefa 10 — contrato candidato de comparação (não implementado)
+
+HTTP 409 também pode significar journal pendente ou estado de arquivamento, não implica que uma versão nova esteja disponível. Após falha de rede/503, o commit pode ser incerto; não reenviar automaticamente. PoC exige reconsulta autorizada do mesmo objeto/conta/cofre e versão maior para comparação; versão igual ou inferior não permite rebase. Escolha explícita de texto e novo PUT com versão lida; o servidor continua responsável por Gate, estado e versão. Confirmação candidata requer leitura do corpo e versão seguinte coerentes, não apenas metadados da resposta PUT. Resposta atrasada não confirma operação posterior. Não há endpoint novo, alteração de erro, listagem de arquivados ou contrato público novo. Ver [editor](EDITOR_E_INTEROPERABILIDADE.md).

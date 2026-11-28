@@ -17,3 +17,7 @@ A gestão de membros, concessões herdadas, transferência, grupos, pastas, audi
 ## Temas e navegação de notas
 
 Selecione Seguir sistema, Claro ou Escuro. A escolha é recuperada após novo login **na mesma origem e navegador**, separada por conta; limpar armazenamento local apaga a preferência. Se o navegador bloquear storage, funciona apenas nesta página. O login sem conta usa o esquema do sistema. Filtrar títulos atua somente sobre notas já listadas no cofre atual; não pesquisa conteúdo nem outros cofres. Abra notas em abas, retorne por seus títulos e feche com ×. Ao trocar de nota, o conteúdo é buscado novamente, com confirmação se o rascunho estiver sujo. Troca de cofre, atualização e perda de acesso limpam abas. Não há persistência das abas nem recuperação automática de rascunho. Use Tab para navegar e o link Ir para o conteúdo. A interface ainda não possui espaços, grupos, pastas ou busca global operacionais.
+
+## Editor Markdown — estado atual
+
+A prova de conceito da tarefa 10 não está habilitada na aplicação. O editor ativo ainda é texto simples; após 409/503 mantenha a aba e o rascunho enquanto o acesso estiver válido, não recarregue para tentar resolver. Não há comparação, recuperação após fechamento, lixeira visual, preview rico ou suporte operacional a imagens. Não use dados importantes em laboratório. Ver [editor e interoperabilidade](ARQUITETURA/EDITOR_E_INTEROPERABILIDADE.md).

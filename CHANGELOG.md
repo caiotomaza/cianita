@@ -27,6 +27,8 @@ Registro de mudanças integradas em português brasileiro. A seção [Não lanç
 
 - Interface de laboratório modular em Vue, temas claro/escuro/sistema com preferência local por conta, abas de notas do cofre atual, filtro de títulos já autorizados, mensagens e datas PT-BR, foco visível e layout móvel. Revalidação da conta nas respostas privadas e proteção de página autenticada contra cache; sem novas permissões, schema ou dependências. D08 continua proposta, RF-18 permanece P3.
 
+- PoC isolada de preview Markdown GFM e rascunho versionado em memória: parser já travado no Composer, projeção de tags sem atributos, links/imagens inertes, comparação explícita de conflito, descarte e rejeição de respostas atrasadas. Testes Unit PHP/Node; sem ativação de UI/API, armazenamento persistente, dependências novas ou migração. Tarefa 10 parcial, refs [#3](https://github.com/caiotomaza/cianita/issues/3) e [#6](https://github.com/caiotomaza/cianita/issues/6).
+
 ### Alterado
 
 - Governança de entregas: changelog obrigatório, rastreabilidade, revisão documental e evidências por SHA; sincronização do estado alpha, riscos e implantação com as PRs integradas.

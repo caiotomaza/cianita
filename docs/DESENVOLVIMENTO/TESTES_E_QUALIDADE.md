@@ -111,3 +111,6 @@ MarkdownMetadataCandidateTest (Unit PHP): estrutura de propriedades, tags/aliase
 ## Tarefa 12 — PoCs de acervo
 
 UploadCandidateTest: bytes sintéticos UTF-8/CRLF, SHA-256, extensão, MIME real fileinfo, cabeçalhos PDF/PNG, truncamento, dimensões, nomes e cotas/reservas incluindo overflow. OoxmlInventoryCandidateTest: inventário sintético (não ZIP real), partes mínimas, macro, symlink, criptografia, nomes, duplicatas, profundidade, razão e expansão. OriginalPublicationCandidateTest: transições, scanner indisponível, política explícita, hash/tamanho e flags de autorização/reserva/commit. PrivateRangeCandidateTest: Range único, limites, sufixo, overflow, sintaxe e múltiplos recusados. Unit PHP puro; não são Feature/PG, testes de scanner, validação de ZIP/XML/PDF completo, filesystem/crash de documentos ou E2E. Nenhum frontend novo. Gates operacionais descritos na [ADR 0007](../DECISOES/0007-originais-privados.md); T05 não homologado.
+
+## Tarefa 13 — previews e sandbox
+PreviewJobCandidateTest e PreviewStagingCandidateTest: chave, versão/hash, autorização fornecida, retry, lease, estados, limites e inventário de limpeza. Ensaio Docker real tests/integration/preview_sandbox_probe.py em CI descartável, não é teste de conversor nem PG/Redis de preview; T02/T05 continuam pendentes. Ver [ADR 0008](../DECISOES/0008-previews-isolados.md).

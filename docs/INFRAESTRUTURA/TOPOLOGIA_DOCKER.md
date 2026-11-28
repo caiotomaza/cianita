@@ -49,3 +49,6 @@ Rede privada (ex.: Tailscale) e proxy HTTPS antes do serviço web. Preservar DB/
 Ver [configuração](CONFIGURACAO_E_SEGREDOS.md), [implantação](IMPLANTACAO_E_AMBIENTES.md), [backup](BACKUP_E_RESTAURACAO.md).
 
 O `.dockerignore` exclui `.artifacts/`, `backups/`, `logs/` e `storage/app/private/` do contexto de build; preservar os volumes persistentes, nunca copiar dados locais para imagem. A regra não saneia imagens já construídas; investigar exposição anterior se houver indícios.
+
+## Tarefa 13 — sandbox candidato
+Worker Redis atual não é sandbox (imagem, rede, .env e storage global). Ensaio Docker descartável usa imagem Node pinada, network none, sem mounts, UID não-root, rootfs RO, cap-drop ALL, no-new-privileges e tmpfs exclusivo com limites. Sem conversor, sem Docker socket no app, sem mudança Compose; host alvo e despacho operacional não homologados. Ver [ADR 0008](../DECISOES/0008-previews-isolados.md).

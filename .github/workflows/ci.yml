@@ -125,6 +125,10 @@ jobs:
         run: |
           bash -n tests/integration/operation_probe.sh
           bash tests/integration/operation_probe.sh
+      - name: Ensaio pareado de backup e restauração em projetos isolados
+        env:
+          CIANITA_BACKUP_LAB: '1'
+        run: python3 tests/integration/backup_probe.py
       - name: Logs saneados em caso de falha
         if: failure()
         run: |

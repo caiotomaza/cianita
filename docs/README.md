@@ -83,6 +83,7 @@ O índice abaixo continua sendo a navegação canônica. Não criar uma segunda 
 - [ADR 0009 — busca textual autorizada](DECISOES/0009-busca-autorizada.md) — proposta.
 - [ADR 0010 — portabilidade de cofres](DECISOES/0010-portabilidade-cofres.md) — proposta, sem ativação.
 - [ADR 0011 — hardening local e operação](DECISOES/0011-hardening-operacional.md) — controles locais e propostas pendentes.
+- [ADR 0012 — captura pareada e restauração isolada](DECISOES/0012-backup-pareado-laboratorio.md) — proposta experimental, tarefa 20; issue #4 permanece aberta.
 
 ## Fonte da verdade e manutenção
 

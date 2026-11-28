@@ -122,3 +122,6 @@ Sem schema novo. Candidato de lote futuro: operação, ator, cofre, pasta, gera�
 
 ## Tarefa 19 — identidade e auditoria propostas
 Sem schema novo. Futuro segundo fator: segredo protegido, contador consumido, geração de credencial, códigos HMAC de uso único e expiração, com atomicidade e revogação de sessões; trilha de auditoria separada por ator/alvo opacos, ação/instante/resultado, retenção D05. Nenhuma conta ou sessão atual recebe MFA. Ver [ADR 0011](../DECISOES/0011-hardening-operacional.md).
+
+## Tarefa 20 — inventário de recuperação
+Sem alteração de schema. O candidato v2 exige as cinco migrations atuais, usuários/cofres/vínculos diretos/notas/revisões; histórico committed, escopo, ponteiro e hash conferidos. Arquivos opacos preservados sem atribuir ACL ou estado de original. Grupos, grants, originais, índices, auditoria e MFA ainda não persistidos; evolução de inventário depende dos modelos aceitos. Ver [ADR 0012](../DECISOES/0012-backup-pareado-laboratorio.md).

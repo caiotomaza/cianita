@@ -96,3 +96,6 @@ PoC reversível de ZIP/manifesto, colisões, escopo e ticket; ensaio externo sin
 
 ### Tarefa 19 — hardening
 F3 parcial: headers/origem local, readiness, rede e menor privilégio; PoC TOTP/recuperação e sinais/auditoria. TLS/proxy real, retenção, MFA operacional, backup/restore e host limpo pendentes. Sem abertura remota ou promoção de main; [ADR 0011](DECISOES/0011-hardening-operacional.md).
+
+### Tarefa 20 — backup integral e upgrade
+F3/P0 parcial: ensaio candidato de backup/restore do núcleo atual (também atende parte do F1.2), não há rotina de produção ou modelo integral persistido. D05/D06, #3/#4/#6, retenção, criptografia, off-host, upgrade histórico e host limpo permanecem bloqueadores. [ADR 0012](DECISOES/0012-backup-pareado-laboratorio.md).

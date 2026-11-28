@@ -6,6 +6,8 @@ Registro de mudanças integradas em português brasileiro. A seção [Não lanç
 
 ### Adicionado
 
+- Backup e recuperação (tarefa 20, refs [#4](https://github.com/caiotomaza/cianita/issues/4)): contrato candidato de inventário v2 e ensaio CI de captura offline PostgreSQL/Markdown, restore em volumes novos, validação de ACL e histórico, falhas de dump/arquivo/restore e migration Laravel transacional. Sem novo esquema, dependência, rotina de produção ou política de expurgo; D05/D06 e homologação permanecem pendentes.
+
 - Baseline candidata CIANITA-ERS-001 rev. 0.1 com rastreabilidade dos requisitos existentes e novos, critérios e decisões pendentes (refs. [#9](https://github.com/caiotomaza/cianita/issues/9)).
 - Histórico verificável de fundação: lockfiles Composer/npm, instalações por lock, auditorias e imagens base pinadas ([#11](https://github.com/caiotomaza/cianita/pull/11), merge `a9736e3c7e7c8ca7b20aaa275d07be096c1150e9)).
 - Smoke autenticado de laboratório com dados sintéticos ([#12](https://github.com/caiotomaza/cianita/pull/12), merge `08f79b9794b71284470f50725c5664927524add5`).

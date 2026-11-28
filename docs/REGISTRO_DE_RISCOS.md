@@ -27,3 +27,5 @@ Cada risco deve ter issue/controle verificável, status e evidência de encerram
 **Tarefa 18:** R-03/R-06/R-08/R-12 permanecem abertos. PoC de portabilidade reduz incerteza de formato, caminhos e hashes, sem mitigar operacionalmente ACL concorrente, publicação de lote, scanner, expansão sob saturação ou perda de referência. Ver [ADR 0010](DECISOES/0010-portabilidade-cofres.md).
 
 **Tarefa 19:** R-05 mitigado parcialmente em laboratório por hosts/headers locais, redes e menor privilégio; exposição por proxy segue bloqueada. R-01/R-02/R-03 e R-12 não encerrados por readiness ou sinais em memória. R-04: auditorias de dependências não equivalem a scanner de imagens/SBOM. Ver [ADR 0011](DECISOES/0011-hardening-operacional.md).
+
+**Tarefa 20:** R-01/R-02 mitigados parcialmente por ensaio candidato de snapshot e restore do núcleo em volumes separados, condicionado à CI. Riscos de escritores externos, ponto lógico sem fencing real, autenticação do manifesto, disco cheio, falha física, revogação posterior ao snapshot, retenção e host independente persistem. R-10: CI não homologa #4. [ADR 0012](DECISOES/0012-backup-pareado-laboratorio.md).

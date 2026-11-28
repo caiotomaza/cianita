@@ -82,3 +82,6 @@ Logs devem trazer horários, estado, bytes e hashes, nunca conteúdo de notas ou
 
 ## Tarefa 18 — exportação não é backup
 Manifesto portátil candidato contém apenas caminhos lógicos, bytes e metadados do corpus; não contém DB, histórico completo, ACL, chaves ou configuração. Roundtrip ZIP externo de fixture não é restore da instância e não fecha #4. Ver [ADR 0010](../DECISOES/0010-portabilidade-cofres.md).
+
+## Tarefa 20 — ensaio do núcleo atual
+[ADR 0012](../DECISOES/0012-backup-pareado-laboratorio.md): candidato v2 e ensaio CI de captura offline, restauração PG/FS/Redis novo, hashes do estado lógico, históricos/legados/opacos e ACL direta, corrupção e restore parcial, migration Laravel falha. Sem comando de produção, acervo/ACL futuro, criptografia, retenção ativa, cópia off-host, upgrade de build histórico ou host físico distinto. Tempos de laboratório não são RPO/RTO. Issue #4 continua aberta.

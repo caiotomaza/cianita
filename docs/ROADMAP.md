@@ -34,7 +34,7 @@
 
 Identidade e espaço pessoal (Tarefa 04) dependem dos gates de F0–F1 e aprovação da [ADR candidata 0004](DECISOES/0004-identidade-e-espacos.md) (D01/titularidade). A correção de papéis inválidos e o smoke de sessão não equivalem a administração web ou espaço pessoal implementados.
 
-- [ ] [#6](https://github.com/caiotomaza/cianita/issues/6): convites, gestão de membros e revogação imediata. Tarefa 05: PoC pura de regras de grupos; operação bloqueada por Tarefa 04, D01 e governança de grupos. Tarefa 07: endurecimento da resolução de notas e PoC de ACL; D02, grupos/pastas e revogação no journal pendentes (ADR 0006).
+- [ ] [#6](https://github.com/caiotomaza/cianita/issues/6): convites, gestão de membros e revogação imediata. Tarefa 05: PoC pura de regras de grupos; operação bloqueada por Tarefa 04, D01 e governança de grupos. Tarefa 07: endurecimento da resolução de notas e PoC de ACL; D02, grupos/pastas e revogação no journal pendentes (ADR 0006). Tarefa 08: listagem do próprio acesso direto; gestão de grants, auditoria e revogação completa pendentes.
 - [ ] Editor CodeMirror com preview Markdown sanitizado e acessível.
 - [ ] Pastas, links `[[...]]`, backlinks, tags e frontmatter sem conversão destrutiva. Tarefa 06: PoC de árvore; D01, política de caminhos e dependências operacionais pendentes (ADR 0005).
 - [ ] Anexos com upload seguro, autorização e cotas.

@@ -78,3 +78,7 @@ Somente publicar contrato público depois de ADR aceita, testes de segurança e 
 ## Árvore lógica — contrato candidato (não publicado)
 
 A [ADR 0005](../DECISOES/0005-caminhos-logicos.md) propõe rotas internas por cofre, ID opaco da pasta, listagem paginada de filhos e operações de criação/renomeação/arquivamento/restauração com controle de versão. Não existem rotas de pastas nem contrato de resposta efetivo. Não retornar IDs/nomes fora da autorização; verificar origem/destino e audiência sob lock. Movimento não está habilitado; códigos candidatos 404/403 conforme política de ocultação, 409 para colisão/versão, 422 para nome inválido. Não usar nome lógico como caminho físico ou URL de arquivo.
+
+## Metadados de acesso na listagem atual (tarefa 08)
+
+GET /api/vaults preserva id, name, owner_id e can_edit e acrescenta access_origin (owned/direct) e access_role (owner/editor/viewer). POST /api/vaults retorna os mesmos metadados de acesso do novo proprietário, além dos campos existentes. A lista é filtrada por visibilidade e reavalia o vínculo direto ao descrever acesso; papel inválido/ausente não produz item. Não retorna membros, destinatários ou ancestrais. Não é snapshot transacional de ACL nem autorização de operação futura. Nenhuma rota de gestão/consulta de grants foi criada.

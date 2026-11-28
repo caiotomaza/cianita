@@ -150,3 +150,7 @@ RF-09, CX-RF-03/14/23, RNF-01 e T01/T06: [ADR 0005](DECISOES/0005-caminhos-logic
 ## Atualização de rastreabilidade — tarefa 07
 
 RF-04/07, RNF-01/12, CX-RF-10–14, CX-RNF-01/13 e T01/T02: correção da ordem de autorização e busca por cofre no núcleo; [ADR 0006](DECISOES/0006-acl-cofres-pastas.md) e resolver puro candidato. Sem aprovação D02, ACL persistida, migração, auditoria ou revogação concorrente; #6 permanece aberta. IDs e prioridades históricos preservados.
+
+## Atualização de rastreabilidade — tarefa 08
+
+RF-07, CX-RF-10–15, CX-RNF-13 e T01/T02: apresentação do acesso próprio/direto já autorizado, teste de listagem/downgrade/revogação entre requisições e estados de frontend. Não há gestão de grants/convites, grupos, herança, auditoria ou T01/T02 integrais. IDs e prioridades históricos preservados; #6 aberta.

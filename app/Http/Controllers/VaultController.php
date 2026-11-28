@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Vault;
+use App\Support\VaultMembership;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -13,14 +14,25 @@ class VaultController extends Controller
     {
         Gate::authorize('viewAny', Vault::class);
 
-        $vaults = Vault::query()->visibleTo($request->user())
+        $actor = $request->user();
+        $actorId = $actor->getKey();
+        $vaults = Vault::query()->visibleTo($actor)
             ->orderBy('name')->get(['id', 'name', 'owner_id', 'created_at'])
-            ->map(fn (Vault $vault): array => [
-                'id' => $vault->id,
-                'name' => $vault->name,
-                'owner_id' => $vault->owner_id,
-                'can_edit' => Gate::allows('update', $vault),
-            ]);
+            ->map(function (Vault $vault) use ($actorId): ?array {
+                $role = $vault->owner_id === $actorId
+                    ? null
+                    : $vault->members()->whereKey($actorId)->first()?->pivot->role;
+                $access = VaultMembership::visibleAccess($vault->owner_id, $actorId, $role);
+                if ($access === null) {
+                    return null;
+                }
+
+                return array_merge([
+                    'id' => $vault->id,
+                    'name' => $vault->name,
+                    'owner_id' => $vault->owner_id,
+                ], $access);
+            })->filter()->values();
 
         return response()->json(['data' => $vaults]);
     }
@@ -35,6 +47,8 @@ class VaultController extends Controller
             'owner_id' => $request->user()->getKey(),
         ]);
 
-        return response()->json(['data' => $vault], 201);
+        $access = VaultMembership::visibleAccess($vault->owner_id, $request->user()->getKey(), null);
+
+        return response()->json(['data' => array_merge($vault->toArray(), $access ?? [])], 201);
     }
 }

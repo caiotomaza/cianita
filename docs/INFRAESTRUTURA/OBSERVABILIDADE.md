@@ -34,3 +34,7 @@ Uptime Kuma, Prometheus/OpenTelemetry e Laravel Horizon **são opções de imple
 ## Critério de aceite
 
 Uma falha simulada de DB, fila parada, disco cheio ou backup vencido deve gerar sinal distinto, com instrução de ação conforme [runbook](OPERACAO_E_INCIDENTES.md), sem vazar dados.
+
+## Auditoria de compartilhamentos — pendente
+
+Tarefa 08 não cria nem modifica concessões; não há evento de gestão operacional. Na futura implementação registrar emissão, revogação, alteração e transferência no commit da mutação, com ator/alvo opacos, escopo, instante, resultado e correlation ID, sem e-mails, nomes de notas, tokens ou conteúdo. D02/D05 e revogação do journal ainda bloqueiam a trilha completa. Ver [proteção de dados](../SEGURANCA/DADOS_E_PRIVACIDADE.md).

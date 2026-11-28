@@ -242,6 +242,45 @@ class VaultAndNoteTest extends TestCase
         $this->getJson($url)->assertOk()->assertJsonPath('data.body', 'Corpo');
     }
 
+    public function test_shared_vault_listing_only_describes_current_effective_access(): void
+    {
+        $actor = User::factory()->create();
+        $owner = User::factory()->create();
+        $own = Vault::query()->create(['name' => 'A proprio', 'owner_id' => $actor->id]);
+        $shared = Vault::query()->create(['name' => 'B compartilhado', 'owner_id' => $owner->id]);
+        $hidden = Vault::query()->create(['name' => 'C privado', 'owner_id' => $owner->id]);
+        $shared->members()->attach($actor->id, ['role' => 'editor']);
+        $hidden->members()->attach($actor->id, ['role' => 'admin']);
+
+        $this->actingAs($actor);
+        $response = $this->getJson('/api/vaults')->assertOk()->assertJsonCount(2, 'data')
+            ->assertJsonPath('data.0.id', $own->id)
+            ->assertJsonPath('data.0.access_origin', 'owned')
+            ->assertJsonPath('data.0.access_role', 'owner')
+            ->assertJsonPath('data.0.can_edit', true)
+            ->assertJsonPath('data.1.id', $shared->id)
+            ->assertJsonPath('data.1.access_origin', 'direct')
+            ->assertJsonPath('data.1.access_role', 'editor')
+            ->assertJsonPath('data.1.can_edit', true)
+            ->assertJsonMissing(['id' => $hidden->id, 'name' => $hidden->name]);
+        $this->assertTrue($response->headers->hasCacheControlDirective('no-store'));
+        $this->assertArrayNotHasKey('members', $response->json('data.1'));
+
+        $shared->members()->updateExistingPivot($actor->id, ['role' => 'viewer']);
+        $this->getJson('/api/vaults')->assertOk()
+            ->assertJsonPath('data.1.access_role', 'viewer')
+            ->assertJsonPath('data.1.can_edit', false);
+        $shared->members()->detach($actor->id);
+        $this->getJson('/api/vaults')->assertOk()->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', $own->id);
+        $this->getJson('/api/vaults/'.$shared->id.'/notes')->assertForbidden();
+
+        $this->postJson('/api/vaults', ['name' => 'Novo'])->assertCreated()
+            ->assertJsonPath('data.access_origin', 'owned')
+            ->assertJsonPath('data.access_role', 'owner')
+            ->assertJsonPath('data.can_edit', true);
+    }
+
     public function test_stale_version_is_rejected_without_overwriting_file(): void
     {
         $owner = User::factory()->create();

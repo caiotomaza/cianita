@@ -29,3 +29,7 @@ Gate da ação antes de resolver nota; UUID canônico validado, consulta pela re
 - Testes reais exigidos: constraints, migração sem expansão, concorrência de revogação na publicação, job/download, corrida de move, matriz completa em endpoints, árvore e não divulgação de metadados. A PoC e os testes de núcleo não comprovam esses gates. Sem uso com dados reais ou próxima feature dependente de ACL.
 
 Ver [matriz](../SEGURANCA/MATRIZ_DE_ACESSO.md), [ameaças](../SEGURANCA/MODELO_DE_AMEACAS.md), [contratos](../ARQUITETURA/CONTRATOS_HTTP_E_EVENTOS.md) e [ADR 0002](0002-consistencia-de-notas.md).
+
+## Tarefa 08 — interface delimitada
+
+Sem aprovação D02/delegação/revogação e sem entidades operacionais, limitar interface a mostrar o próprio acesso ao cofre atual (owner/editor/viewer), com origem owned/direct. Nenhum endpoint de emissão, revogação, convite, transferência, autocomplete ou grant herdado. Futuro contrato deve emitir ações específicas autorizadas no servidor, editar somente concessão direta no escopo de origem e apresentar entrada virtual sem nomes/IDs privados; não derivar delegação de can_edit. Revogação em outra sessão requer política de revalidação e recuperação de rascunho; não há push nem auditoria operacional. Ver [guia](../GUIA_DO_USUARIO.md).

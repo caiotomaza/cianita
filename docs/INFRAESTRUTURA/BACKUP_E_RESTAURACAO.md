@@ -72,3 +72,7 @@ Definir objetivos pelo operador **antes da release** e medir em ensaio de desast
 Logs devem trazer horários, estado, bytes e hashes, nunca conteúdo de notas ou segredos. Ver [observabilidade](OBSERVABILIDADE.md), [operação](OPERACAO_E_INCIDENTES.md) e [requisitos](../ESCOPO_E_REQUISITOS.md).
 
 **Ordem proposta de engenharia:** backup/restauração inicial do núcleo existente (inclusive Markdown legado, revisões e journal) antes de qualquer migração supervisionada; depois concluir durabilidade e estender inventário ao acervo futuro conforme [ERS candidata](../BASELINE_ERS_001.md). Nenhum restore foi comprovado nesta baseline.
+
+## Tarefa 12 — inclusão futura do acervo no snapshot
+
+[ADR 0007](../DECISOES/0007-originais-privados.md): inventariar originais imutáveis, quarentena, journal, estados de publicação, reservas e políticas de validação no mesmo ponto lógico de DB/volume; preservar temporários relevantes para recuperação supervisionada. Hash/tamanho e vínculo cofre/documento verificados em restore isolado; nunca tornar objeto PREPARED/blocked/quarantined visível por restauração. Derivados separados, não substituem originais; retenção D05 pendente. Nenhum objeto ou schema novo nesta PoC; manifesto atual e backup/restore operacional continuam pendentes (#4).

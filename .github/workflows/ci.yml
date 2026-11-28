@@ -151,6 +151,8 @@ jobs:
         run: vendor/bin/phpunit --testsuite Unit --filter JournalInspectionTest
       - name: Ensaio isolado de publicação no filesystem Linux
         run: vendor/bin/phpunit tests/Integration/JournalPublicationProbeTest.php
+      - name: Testes unitários dos papéis de vínculo por cofre
+        run: vendor/bin/phpunit --testsuite Unit --filter VaultMembershipTest
       - name: Testes de revisoes, falhas e autorizacao em PostgreSQL 17
         run: |
           cp .env.example .env

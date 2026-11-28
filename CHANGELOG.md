@@ -17,6 +17,8 @@ Registro de mudanças integradas em português brasileiro. A seção [Não lanç
 
 - PoC isolada de classificação de journal e caminhos UUID, com testes unitários e ensaio Linux de fsync, publicação sem sobrescrita e erro de escrita via /dev/full. Refs [#3](https://github.com/caiotomaza/cianita/issues/3). Não altera o protocolo ativo, não habilita resolução de pendências e não comprova durabilidade física de produção.
 
+- Testes unitários e HTTP/PostgreSQL de papéis e revogação; smoke HTTP real de sessão pré-login, logout/CSRF, replay, resposta neutra e throttle. ADR 0004 proposta de identidade/espaço pessoal; sem administração web, recuperação de senha ou mudança de schema.
+
 ### Alterado
 
 - Governança de entregas: changelog obrigatório, rastreabilidade, revisão documental e evidências por SHA; sincronização do estado alpha, riscos e implantação com as PRs integradas.
@@ -26,6 +28,10 @@ Registro de mudanças integradas em português brasileiro. A seção [Não lanç
 - CI executa testes unitários da classificação de legado separadamente. Refs [#17](https://github.com/caiotomaza/cianita/pull/17).
 
 - Registra propostas de integridade de escopo, resolução auditada e idempotência de criação na ADR 0002; CI mantém provas separadas. Refs [#18](https://github.com/caiotomaza/cianita/pull/18).
+
+### Corrigido
+
+- Nega leitura, listagem e edição por vínculos com papel desconhecido, mantendo titularidade por owner_id e papéis viewer/editor. Refs [#6](https://github.com/caiotomaza/cianita/issues/6). Registros inválidos existentes deixam de conceder leitura; não são removidos nem promovidos.
 
 ### Segurança
 

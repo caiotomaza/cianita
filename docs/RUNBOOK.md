@@ -84,3 +84,7 @@ O comando não recria objetos perdidos, não recupera rascunhos nunca persistido
 A CI acrescenta uma execução separada de **tests/integration/crash_notes_process.php**, com SIGKILL real em processo filho, PostgreSQL 17 de teste e arquivo privado sintético. O harness recusa execução fora de CI, sem chave de teste explícita, ou fora de banco PostgreSQL local com nome terminando em _test. Não executá-lo no NAS/host de dados reais. Ele não faz rollback ou limpeza de volumes; o runner CI é descartável.
 
 O ensaio foi aprovado no [SHA integrado da PR #13](https://github.com/caiotomaza/cianita/actions/runs/43769686204); mesmo com status verde, esse teste não cobre queda de energia, cache do controlador, fsync, backup/restore completo nem sincronismo físico do PostgreSQL com o storage. Tais itens permanecem bloqueadores de produção.
+
+## Contas e recuperação (restrição atual)
+
+O CLI `cianita:user:create` apenas provisiona contas locais; não promove administrador, não cria espaço pessoal e não redefine senha de conta existente. Não excluir usuário, manipular hash ou transferir propriedade manualmente para recuperar acesso. A [ADR candidata 0004](DECISOES/0004-identidade-e-espacos.md) descreve proposta pendente de política e ensaio. O smoke de laboratório acrescenta logout/CSRF/replay e limitação de tentativas com credenciais sintéticas; nunca usar o smoke em instância com dados importantes.

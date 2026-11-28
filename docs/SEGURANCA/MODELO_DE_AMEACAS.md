@@ -86,3 +86,6 @@ Original hostil é não confiável mesmo com extensão/MIME/assinatura válidos.
 
 ## Tarefa 13 — conversão isolada
 Job Redis separado não impede egress/SSRF, acesso a segredos, storage global ou outros jobs. Sandbox candidato com processo/contêiner descartável, staging por tentativa, sem credenciais, mounts ou rede, limites e término efetivo; host/kernel ainda fronteira de confiança. Verificar saída hostil, revogação, chave e hash antes de publicar. Sem conversor ativo. Ver [ADR 0008](../DECISOES/0008-previews-isolados.md).
+
+## Tarefa 14 — leitor PDF candidato
+Não confiar em PDF ativo, parser ou URLs; negar ações, scripting, anexos, formulários e referências externas, CSP restritiva, worker local e Gate em cada Range/preview. Ensaio com PDF.js pinado e Chrome sintético não garante isolamento do navegador real, zero vulnerabilidades ou revogação HTTP. Sem exposição de viewer enquanto ADRs 0007/0008 e D03/D04 pendentes. Ver [ADR 0008](../DECISOES/0008-previews-isolados.md).

@@ -21,3 +21,6 @@ Selecione Seguir sistema, Claro ou Escuro. A escolha é recuperada após novo lo
 ## Editor Markdown — estado atual
 
 A prova de conceito da tarefa 10 não está habilitada na aplicação. O editor ativo ainda é texto simples; após 409/503 mantenha a aba e o rascunho enquanto o acesso estiver válido, não recarregue para tentar resolver. Não há comparação, recuperação após fechamento, lixeira visual, preview rico ou suporte operacional a imagens. Não use dados importantes em laboratório. Ver [editor e interoperabilidade](ARQUITETURA/EDITOR_E_INTEROPERABILIDADE.md).
+
+## Acervo PDF — indisponível na aplicação
+O leitor PDF da tarefa 14 permanece experimental e não está disponível na interface. Não enviar documentos reais nem tentar acessar storage diretamente. A proposta prevê navegação, zoom e texto quando disponível; PDF escaneado pode não conter texto, OCR fora do MVP. Ver [roadmap](ROADMAP.md).

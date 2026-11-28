@@ -70,3 +70,6 @@ RF-10 P1 preservado. Triagem de originais, cálculo de capacidade, regras de inv
 
 ### Tarefa 13 — evidência delimitada
 RF-10 mantém status planejado/parcial. CX-RF-27/29–32, CX-RNF-01/03/06/07 e T02/T05 provisórios; estados, chave, retry, staging e ensaio Docker sintético, sem job/conversão operacional. Ver [ADR 0008](DECISOES/0008-previews-isolados.md).
+
+### Tarefa 14 — evidência delimitada
+RF-10 permanece parcial/planejado. CX-RF-25/26/28–32, CX-RNF-01/05/06, T05/T08 provisórios: regras de leitor e ensaio PDF.js isolado, sem serviço de leitura, autorização Range, seleção de texto, UX/a11y ou corpus integral. OCR fora do MVP. Ver [ADR 0008](DECISOES/0008-previews-isolados.md).

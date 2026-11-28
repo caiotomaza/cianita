@@ -78,3 +78,6 @@ PoCs de triagem de bytes, inventário OOXML, capacidade, quarentena/publicação
 
 ### Tarefa 13 — previews isolados
 PoC de estados, idempotência e staging, ensaio Docker sintético; [ADR 0008](DECISOES/0008-previews-isolados.md) proposta. Conversão desabilitada, D03/D04 e T02/T05 pendentes; #3/#4/#6 abertas.
+
+### Tarefa 14 — leitor PDF
+Estado candidato TS e laboratório de renderização PDF.js real com release pinado; leitor desabilitado. D03/D04, ACL, acervo persistido, sandbox de conversão real, Range e T05/T08 integrais pendentes. Ver [ADR 0008](DECISOES/0008-previews-isolados.md).

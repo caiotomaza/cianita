@@ -114,3 +114,6 @@ UploadCandidateTest: bytes sintéticos UTF-8/CRLF, SHA-256, extensão, MIME real
 
 ## Tarefa 13 — previews e sandbox
 PreviewJobCandidateTest e PreviewStagingCandidateTest: chave, versão/hash, autorização fornecida, retry, lease, estados, limites e inventário de limpeza. Ensaio Docker real tests/integration/preview_sandbox_probe.py em CI descartável, não é teste de conversor nem PG/Redis de preview; T02/T05 continuam pendentes. Ver [ADR 0008](../DECISOES/0008-previews-isolados.md).
+
+## Tarefa 14 — ensaio PDF
+pdf-viewer-candidate.test.mjs: escopo/flags, tickets obsoletos, páginas, zoom/pixels, Range, busca literal, falta de texto/OCR e erros/ações. pdfjs_probe.py gera corpus sintético e valida digest da distribuição; pdfjs-probe.mjs e pdfjs-lab-client.mjs exercitam Chrome real com PDF.js em origem efêmera e CSP, sem endpoint do app. Sem Feature de acervo, Range HTTP autorizado, revogação real, auditoria de acessibilidade, corpus integral ou execução offline do app. Ver [ADR 0008](../DECISOES/0008-previews-isolados.md).

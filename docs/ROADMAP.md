@@ -27,6 +27,8 @@
 
 ## Marco F2 — MVP de conhecimento
 
+Identidade e espaço pessoal (Tarefa 04) dependem de F0–F1 e aprovação da [ADR candidata 0004](DECISOES/0004-identidade-e-espacos.md) (D01/titularidade). A correção de papéis inválidos e o smoke de sessão não equivalem a administração web ou espaço pessoal implementados.
+
 - [ ] [#6](https://github.com/caiotomaza/cianita/issues/6): convites, gestão de membros e revogação imediata.
 - [ ] Editor CodeMirror com preview Markdown sanitizado e acessível.
 - [ ] Pastas, links `[[...]]`, backlinks, tags e frontmatter sem conversão destrutiva.

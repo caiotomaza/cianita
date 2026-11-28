@@ -17,6 +17,8 @@ Esta matriz **distingue o que funciona** do modelo de permissões desejado. O si
 
 A linha “criar novo cofre próprio” indica que **qualquer usuário autenticado** pode criar cofre de sua propriedade, sem depender de seu papel em cofres de terceiros. Uma policy permitir a ação não implica que exista rota para executá-la.
 
+Um vínculo com papel não reconhecido (inclusive `admin` ou `owner` no pivot) não concede visibilidade nem leitura/escrita; somente `viewer` e `editor` são válidos para membros. A titularidade continua definida por `owner_id`, não pelo pivot. Nenhuma concessão existente é reescrita; investigar registros inválidos sem promoção automática. Ver [ADR candidata 0004](../DECISOES/0004-identidade-e-espacos.md).
+
 ## Modelo proposto
 
 | Operação | Proprietário | Admin de cofre | Editor | Leitor | Automação |

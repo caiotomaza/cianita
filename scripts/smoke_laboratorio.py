@@ -5,6 +5,7 @@ Exige CIANITA_SMOKE_LAB=1; não executar sobre volumes com dados importantes.
 Não constitui teste de backup, restauração, E2E de navegador ou release.
 """
 
+import copy
 import http.cookiejar
 import json
 import os
@@ -89,7 +90,8 @@ def provision(email, name, password):
 class Session:
     def __init__(self, base):
         self.base = base
-        self.opener = build_opener(HTTPCookieProcessor(http.cookiejar.CookieJar()))
+        self.cookies = http.cookiejar.CookieJar()
+        self.opener = build_opener(HTTPCookieProcessor(self.cookies))
         self.token = ""
 
     def request(self, method, path, payload=None, csrf=True, form=False):
@@ -113,6 +115,14 @@ class Session:
             body = response.read().decode("utf-8", errors="replace")
             return response.status, body, response.geturl()
 
+    def replay(self):
+        """Copia apenas em memória cookies sintéticos para testar revogação."""
+        replay = Session(self.base)
+        for cookie in self.cookies:
+            replay.cookies.set_cookie(copy.copy(cookie))
+        replay.token = self.token
+        return replay
+
     def login(self, email, password):
         status, html, _ = self.request("GET", "/login", form=True)
         assert_status(status, 200, "GET /login")
@@ -121,6 +131,7 @@ class Session:
         if not parser.token:
             raise RuntimeError("Formulário sem token CSRF")
         self.token = parser.token
+        pre_login = self.replay()
         status, _, _ = self.request("POST", "/login",
                                     {"email": email, "password": password},
                                     csrf=False, form=True)
@@ -136,6 +147,7 @@ class Session:
         if not parser.token:
             raise RuntimeError("Página autenticada sem token CSRF")
         self.token = parser.token
+        pre_login.api("GET", "/api/vaults", expected=401)
         return self
 
     def api(self, method, path, payload=None, expected=200, csrf=True):
@@ -144,6 +156,42 @@ class Session:
         if status >= 400:
             return None
         return json.loads(body).get("data") if body else None
+
+
+def verify_logout(session):
+    prior = session.replay()
+    status, _, _ = session.request("POST", "/logout", csrf=False, form=True)
+    assert_status(status, 419, "Logout sem CSRF")
+    session.api("GET", "/api/vaults")
+    status, _, _ = session.request("POST", "/logout", {"_token": session.token}, form=True)
+    assert_status(status, 200, "Logout autenticado")
+    session.api("GET", "/api/vaults", expected=401)
+    prior.api("GET", "/api/vaults", expected=401)
+
+
+def verify_login_rejections(base, known_email):
+    guest = Session(base)
+    status, html, _ = guest.request("GET", "/login", form=True)
+    assert_status(status, 200, "Login visitante")
+    parser = TokenParser()
+    parser.feed(html)
+    if not parser.token:
+        raise RuntimeError("Token CSRF ausente")
+    guest.token = parser.token
+    wrong = secrets.token_urlsafe(24)
+    errors = []
+    for email in (known_email, f"unknown-{secrets.token_hex(8)}@example.invalid"):
+        status, body, _ = guest.request("POST", "/login", {"email": email, "password": wrong})
+        assert_status(status, 422, "Credenciais inválidas")
+        errors.append(json.loads(body).get("errors", {}).get("email"))
+    if not errors[0] or errors[0] != errors[1]:
+        raise RuntimeError("Mensagens de login permitem enumeração")
+    for _ in range(6):
+        status, _, _ = guest.request("POST", "/login", {"email": known_email, "password": wrong})
+        if status == 429:
+            return
+        assert_status(status, 422, "Tentativa de login inválida")
+    raise RuntimeError("Limitação de tentativas não observada")
 
 
 def await_http(base):
@@ -225,7 +273,11 @@ def main():
     owner.api("GET", f"/storage/app/private/vaults/{vid}/notes/{nid}.md", expected=404)
     owner.api("DELETE", path, {"version": 2})
     owner.api("GET", path, expected=404)
-    print("APROVADO: CLI, login, CSRF, CRUD, 401/403/409, restart, volumes e portas internas")
+    verify_logout(owner)
+    verify_logout(outsider)
+    verify_login_rejections(base, email_a)
+    print("APROVADO: CLI, login, CSRF, CRUD, 401/403/409/429, restart, volumes e portas internas")
+    print("APROVADO: sessão pré-login não autenticada, logout com CSRF, replay de sessão encerrada e mensagem neutra")
 
 
 if __name__ == "__main__":

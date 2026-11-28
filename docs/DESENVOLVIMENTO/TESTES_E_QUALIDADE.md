@@ -52,6 +52,10 @@ O `phpunit.xml` usa SQLite em memória; não substituir por ele a validação de
 
 Guardar logs **saneados**, resultados de CI e testes de recovery por commit/tag. Nunca anexar notas, cookies, senhas ou tokens a bugs públicos. Falhas críticas de autorização, integridade e restore bloqueiam promoção à `main` mesmo se build e testes comuns passarem.
 
+## Identidade e autorização (tarefa 04)
+
+`tests/Unit/VaultMembershipTest.php` verifica a lista de papéis reconhecidos por operação; `VaultAndNoteTest` verifica listagem, leitura/escrita negada para papel desconhecido, revalidação de concessão em novas requisições e titularidade independente do pivot. O smoke HTTP do Compose usa cookies/CSRF reais e dados sintéticos: replay de sessão pré-login, logout sem/com CSRF, replay de sessão encerrada, mensagens de credenciais inválidas equivalentes e HTTP 429. Não confundir igualdade da mensagem com resistência temporal à enumeração, nem smoke HTTP com E2E de navegador. Não testa conta desativada, papel administrativo de instância ou reset (não implementados). Ver [ADR 0004](../DECISOES/0004-identidade-e-espacos.md).
+
 ## Verificação adicional da issue #3
 
 A suíte de integração cobre versões imutáveis, 409, cofre incorreto, 503 quando arquivo/hash falham, interrupção antes/depois de escrita e commit, repetição da reconciliação e arquivamento/restore. Exigir resultado do job PostgreSQL 17 no **commit exato**, além da suíte SQLite e lint/Pint. A segunda camada inicia processos PHP independentes: envia SIGKILL em checkpoints e disputa a edição entre dois escritores com conexões PostgreSQL separadas, exigindo uma vitória e um 409. As guardas restringem execução à CI e ao banco descartável. Mesmo SIGKILL não prova falha física, persistência pós-energia ou restauração independente. Esses riscos permanecem bloqueadores de homologação.

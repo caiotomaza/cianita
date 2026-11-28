@@ -68,6 +68,7 @@ O índice abaixo continua sendo a navegação canônica. Não criar uma segunda 
 - [ADR 0001 — monólito modular](DECISOES/0001-monolito-modular.md) — aceita.
 - [ADR 0002 — consistência DB/filesystem](DECISOES/0002-consistencia-de-notas.md) — decisão experimental em validação, não homologada.
 - [ADR 0003 — API e integração](DECISOES/0003-api-e-eventos.md) — proposta.
+- [ADR 0004 — identidade, espaço pessoal e titularidade](DECISOES/0004-identidade-e-espacos.md) — proposta D01, não aprovada.
 - [Atribuições e licenças de terceiros](THIRD_PARTY.md).
 
 ## Fonte da verdade e manutenção

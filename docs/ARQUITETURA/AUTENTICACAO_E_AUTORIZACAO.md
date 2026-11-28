@@ -6,7 +6,7 @@
 - Tentativas de login limitadas por `throttle:5,1`; sessão regenerada após autenticação e invalidada no logout.
 - Cadastro público inexistente; contas criadas via `php artisan cianita:user:create <email>`, com senha digitada de forma oculta.
 - Rotas `/api/*` **internas ao navegador**, protegidas por `auth` do grupo `web` e token CSRF; respostas da API têm cabeçalhos `Cache-Control: private, no-store`.
-- `VaultPolicy`: proprietário (`vaults.owner_id`) pode ler/escrever; `editor` pode ler/escrever; `viewer` pode ler; demais são negados.
+- `VaultPolicy`: proprietário (`vaults.owner_id`) pode ler/escrever; `editor` pode ler/escrever; `viewer` pode ler; demais são negados inclusive na listagem (correção candidata na tarefa 04). O papel é uma lista explícita, não a mera existência de vínculo.
 - Controller de notas verifica `note.vault_id === vault.id` antes de ler ou modificar conteúdo.
 
 **Não existe atualmente:** 2FA, login externo/OIDC, reset de senha por interface, convite de usuários, painel de administração, token Sanctum para API, papéis de administrador por cofre, gestão de sessões e auditoria.
@@ -20,6 +20,10 @@ Separar três conceitos:
 3. **Papel por cofre:** proprietário, administrador de cofre (futuro), editor, leitor, automação com escopos.
 
 Papéis não devem ser aceitos de forma arbitrária a partir do cliente. Definir privilégio mínimo, negar por padrão, negar a própria escalada de papel, preservar um proprietário e registrar mudanças de associação. Se o administrador da instância precisar de acesso de emergência a conteúdo, definir mecanismo excepcional com justificação e auditoria antes de implementá-lo.
+
+## Identidade e espaço pessoal — proposta D01
+
+A [ADR candidata 0004](../DECISOES/0004-identidade-e-espacos.md) propõe separação de conta, administração da instância e titularidade, espaço pessoal único e recuperação local supervisionada. Não existe status de conta, papel de instância, espaço pessoal, troca de senha, reset web ou revogação de sessões por desativação. A Tarefa 04 permanece bloqueada pelas tarefas 00–03 e aceitação da titularidade; a correção de papéis inválidos e os testes de sessão são independentes da modelagem futura. Sem uso com dados reais.
 
 ## Verificações obrigatórias
 

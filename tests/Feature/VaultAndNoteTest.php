@@ -110,6 +110,64 @@ class VaultAndNoteTest extends TestCase
         ])->assertCreated();
     }
 
+    public function test_invalid_membership_roles_do_not_grant_visibility_or_content_access(): void
+    {
+        $owner = User::factory()->create();
+        $member = User::factory()->create();
+        $vault = Vault::query()->create(['name' => 'Privado', 'owner_id' => $owner->id]);
+
+        $this->actingAs($owner);
+        $base = '/api/vaults/'.$vault->id.'/notes';
+        $note = $this->postJson($base, ['title' => 'Sintetico', 'body' => 'Corpo sintetico'])
+            ->assertCreated()->json('data.id');
+
+        $this->actingAs($member);
+        foreach (['admin', 'owner', 'unknown', '', 'EDITOR', 'viewer '] as $role) {
+            $vault->members()->sync([$member->id => ['role' => $role]]);
+            $this->getJson('/api/vaults')->assertOk()->assertJsonCount(0, 'data');
+            $this->getJson($base)->assertForbidden();
+            $this->getJson($base.'/'.$note)->assertForbidden();
+            $this->putJson($base.'/'.$note, ['title' => 'Nao', 'body' => 'Nao', 'version' => 1])->assertForbidden();
+        }
+
+        $this->assertSame(1, Note::findOrFail($note)->version);
+        $this->assertSame('Corpo sintetico', Storage::disk('local')->get(Note::findOrFail($note)->revision->storagePath()));
+    }
+
+    public function test_membership_revocation_is_effective_in_subsequent_requests(): void
+    {
+        $owner = User::factory()->create();
+        $member = User::factory()->create();
+        $vault = Vault::query()->create(['name' => 'Compartilhado', 'owner_id' => $owner->id]);
+        $vault->members()->attach($member->id, ['role' => 'editor']);
+        $base = '/api/vaults/'.$vault->id.'/notes';
+
+        $this->actingAs($member);
+        $note = $this->postJson($base, ['title' => 'Sintetico', 'body' => 'Corpo'])
+            ->assertCreated()->json('data.id');
+        $this->getJson($base.'/'.$note)->assertOk();
+
+        $vault->members()->updateExistingPivot($member->id, ['role' => 'viewer']);
+        $this->getJson($base.'/'.$note)->assertOk();
+        $this->putJson($base.'/'.$note, ['title' => 'Nao', 'version' => 1])->assertForbidden();
+
+        $vault->members()->detach($member->id);
+        $this->getJson('/api/vaults')->assertOk()->assertJsonCount(0, 'data');
+        $this->getJson($base.'/'.$note)->assertForbidden();
+        $this->assertSame(1, Note::findOrFail($note)->version);
+    }
+
+    public function test_owner_id_remains_authoritative_even_with_invalid_redundant_membership(): void
+    {
+        $owner = User::factory()->create();
+        $vault = Vault::query()->create(['name' => 'Pessoal', 'owner_id' => $owner->id]);
+        $vault->members()->attach($owner->id, ['role' => 'unknown']);
+
+        $this->actingAs($owner);
+        $this->getJson('/api/vaults')->assertOk()->assertJsonPath('data.0.can_edit', true);
+        $this->postJson('/api/vaults/'.$vault->id.'/notes', ['title' => 'Sintetico'])->assertCreated();
+    }
+
     public function test_stale_version_is_rejected_without_overwriting_file(): void
     {
         $owner = User::factory()->create();

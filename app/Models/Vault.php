@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\VaultMembership;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -36,7 +37,8 @@ class Vault extends Model
     {
         return $query->where(function (Builder $query) use ($user): void {
             $query->where('owner_id', $user->getKey())
-                ->orWhereHas('members', fn (Builder $members) => $members->whereKey($user->getKey()));
+                ->orWhereHas('members', fn (Builder $members) => $members->whereKey($user->getKey())
+                    ->whereIn('vault_user.role', VaultMembership::rolesFor('view')));
         });
     }
 }

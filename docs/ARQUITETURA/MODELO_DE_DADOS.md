@@ -85,3 +85,7 @@ A migration 2026_11_15_000002_create_note_revisions.php adiciona **notes.revisio
 A revisão preparada é confirmada junto com o apontador atual numa transação. Status apenas **prepared** ou **committed** no protocolo inicial. Arquivamento e restore incrementam **notes.version** sem criar novo corpo; por isso a versão lógica pode exceder a versão de conteúdo da revisão referenciada.
 
 Notas antigas apresentam revision_id nulo e version >= 1; continuam legíveis sem checksum histórico, mas não editáveis até migração supervisionada. Notas recém-preparadas têm version 0 e não aparecem na listagem. Não executar migração automática de conteúdo. Ver [ADR 0002](../DECISOES/0002-consistencia-de-notas.md).
+
+### Conta e espaço pessoal — proposta D01
+
+Ver [ADR candidata 0004](../DECISOES/0004-identidade-e-espacos.md). Nenhuma migration ou associação de cofres nesta entrega; `owner_id` e os vínculos atuais continuam autoritativos. A cascata de exclusão de conta não é um fluxo administrativo aceitável. A futura migração aditiva requer backup restaurado e verificação dos vínculos antes/depois.

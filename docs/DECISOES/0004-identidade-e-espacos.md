@@ -1,0 +1,22 @@
+# ADR 0004 — Identidade, espaços e titularidade (D01)
+
+**Status: PROPOSTA, não aprovada.** CIANITA-ERS-001 rev. 0.1, pp. 5–6, 15–16 e 20; tarefa 04, F2a. Refs RF-01/02/03/17, CX-RF-01/04/05/06/09 e CX-RNF-02/13 (provisórios), [#6](https://github.com/caiotomaza/cianita/issues/6). Pré-requisitos 00–03 ainda pendentes (#14/#16/#17/#18); auditoria #15 reprovada. Sem feature de identidade para dados reais.
+
+## Situação verificada
+
+Usuário local com email único, sem status ou papel de instância. CLI cria conta e solicita senha oculta; login sessão com throttle:5,1 por rota, regeneração e logout. Não há autorregistro, painel, reset operacional ou espaço. O schema possui tabela password_reset_tokens, o que não significa fluxo disponível. A FK de vaults.owner_id usa cascadeOnDelete; não expor exclusão de conta. O pivot admite texto livre: a mera existência do vínculo concedia leitura/listagem; corrigir com allowlist dos papéis já documentados. Não cria administrador nem papel novo.
+
+## Proposta para deliberação
+
+- Espaço é agrupador, acervo é finalidade de cofre (não novo tipo de autorização). Espaço pessoal único por conta, inclusive quando vazio; espaço de grupo em etapa própria. Cofre mantém ID, owner_id e autorização existente; pertença a espaço não concede acesso ao conteúdo. Não alterar path físico ou autoria. Aprovar titularidade de cofres compartilhados e política de transferência antes da migração.
+- Provisionamento transacional/idempotente: restrição única do espaço pessoal por conta, usuário/space em uma transação, reexecução não duplica nem redefine senha; colisão de identidade pré-existente exige investigação. Normalização candidata: manter convenção da CLI (trim e minúsculas), verificar colisões históricas antes de impor unicidade normalizada; sem renomeação silenciosa.
+- Conta ativa/desativada, administrador de instância separado do proprietário e dos membros. Toda requisição/job revalida estado e autorização; admin sem vínculo não lê conteúdo. Não usar Gate::before global de administrador. Desativação não exclui, não transfere automaticamente, invalida sessões e concessões efetivas em novas operações. Revogar sessões de todos os drivers suportados e impedir que reativação ressuscite sessão antiga (geração de credencial candidata). Último administrador ativo protegido por transação/lock que serializa mudanças; não inferir admin inicial nem conceder privilégios a todas as contas existentes. CLI de emergência local, com reautenticação/controle do operador.
+- Troca de senha autenticada com reautenticação; recuperação local por operador autorizado em canal aprovado, token aleatório com hash em repouso, uso único consumido atomicamente, expiração e limitação de tentativas, resposta neutra, invalidar sessões e tokens anteriores. Definir canal, TTL, política de senha e limite de tentativas antes de implementar; nenhuma entrega automática de segredo em logs ou URL insegura. Não depender de email/SaaS obrigatório. 2FA fica na etapa 19.
+- Eventos de auditoria mínimos: ator/alvo opacos, ação permitida, instante, resultado; sem senha, token, email, corpo ou caminho. Retenção/acesso dependem D05; não alegar auditoria operacional.
+- Migração somente aditiva, depois de backup pareado autenticado/restore comprovado. Inventariar contas/cofres/ACL, criar espaços e associar por owner_id sem alterar concessões, verificar contagem, IDs, hashes, acesso antes/depois, colisões e falha concorrente. Bloquear casos ambíguos, nunca apagar contas nem originais. Recuperação pelo snapshot pareado ou roll-forward verificado.
+
+## Alternativas e gates
+
+Separar space de owner_id permite grupos futuros sem alterar controle de conteúdo. Usar cofre como espaço ou admin global com acesso irrestrito conflita com a separação pretendida. Ainda deliberar D01, titularidade, transferência, bootstrap do primeiro admin, canal de recuperação, normalização e política de sessão. Exigir testes reais PostgreSQL, concorrência no último admin/provisionamento, sessão/CSRF, desativação/revogação, recuperação/token, matriz negativa e UI. Esta PR não implementa schema, status, admin, recovery, provisionamento de espaço ou auditoria; apenas corrige autorização de vínculos inválidos e amplia smoke existente. Sem migração de dados pessoais.
+
+Ver [autenticação](../ARQUITETURA/AUTENTICACAO_E_AUTORIZACAO.md), [modelo de dados](../ARQUITETURA/MODELO_DE_DADOS.md), [matriz de acesso](../SEGURANCA/MATRIZ_DE_ACESSO.md) e [runbook](../RUNBOOK.md).

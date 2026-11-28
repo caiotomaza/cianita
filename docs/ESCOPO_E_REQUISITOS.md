@@ -9,7 +9,7 @@ Este é o registro **normativo do comportamento desejado**. Status refletem a re
 | RF-01 | Autenticação por sessão, login com limitação de tentativas e logout que invalida a sessão | P1 | Implementado (base) |
 | RF-02 | Provisionamento administrativo de usuários, sem autorregistro público | P1 | Implementado via CLI |
 | RF-03 | Criar/listar cofres visíveis ao usuário | P1 | Implementado (base) |
-| RF-04 | Papéis por cofre e autorização no backend, inclusive impedir acesso a outro cofre | P0 | Implementado (base); gestão pendente |
+| RF-04 | Papéis por cofre e autorização no backend, inclusive impedir acesso a outro cofre | P0 | Implementado (base); correção de papéis inválidos na tarefa 04, gestão pendente |
 | RF-05 | CRUD de notas Markdown com conteúdo persistente e versão de concorrência | P0 | Implementado (com risco de inconsistência) |
 | RF-06 | Arquivar nota sem apagar arquivo; oferecer restauração pela interface | P1 | Arquivar implementado; restaurar planejado |
 | RF-07 | Gestão de membros por convite, edição, remoção e revogação | P1 | Planejado — [#6](https://github.com/caiotomaza/cianita/issues/6) |

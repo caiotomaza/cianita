@@ -4,6 +4,7 @@
 
 ## Orientação para desenvolvimento
 
+- **Baseline candidata:** [ERS e rastreabilidade](BASELINE_ERS_001.md), sem substituir requisitos vigentes.
 - **Produto e limites:** [visão do produto](VISAO_DO_PRODUTO.md), [requisitos com IDs e status](ESCOPO_E_REQUISITOS.md) e [roadmap](ROADMAP.md).
 - **Ordem de implementação e entregas verificáveis:** [plano de desenvolvimento e implantação](PLANEJAMENTO.md), [riscos](REGISTRO_DE_RISCOS.md) e [definição de pronto](DESENVOLVIMENTO/DEFINICAO_DE_PRONTO.md).
 - **Arquitetura:** [visão geral](ARCHITECTURE.md), [modelo de dados](ARQUITETURA/MODELO_DE_DADOS.md) e [contratos HTTP](ARQUITETURA/CONTRATOS_HTTP_E_EVENTOS.md).
@@ -30,14 +31,14 @@
 ## Decisões arquiteturais
 
 - [ADR 0001 — monólito modular](DECISOES/0001-monolito-modular.md): **aceita**.
-- [ADR 0002 — consistência entre PostgreSQL e Markdown](DECISOES/0002-consistencia-de-notas.md): **proposta**. O código atual não oferece recuperação completa após crash.
+- [ADR 0002 — consistência entre PostgreSQL e Markdown](DECISOES/0002-consistencia-de-notas.md): **adotada experimentalmente** na PR #13; SIGKILL em CI verificado, sem prova de durabilidade física, migração legada ou restauração.
 - [ADR 0003 — API/eventos externos](DECISOES/0003-api-e-eventos.md): **proposta**, sem n8n integrado.
 
 ## Entrada para uma tarefa
 
 1. Verificar `AGENTS.md` da raiz e a versão da branch `develop`; ler issue, requisitos e ADR pertinente.
 2. Abrir branch curta de `develop`; definir teste negativo de acesso entre cofres e casos de falha quando houver persistência.
-3. Modificar uma fatia revisável de código, testes e documentação afetada, sem mudanças cosméticas no restante.
+3. Modificar uma fatia revisável de código, testes, changelog e documentação afetada, sem mudanças cosméticas no restante.
 4. Rodar verificações apropriadas; registrar o que foi **executado**, **falhou** ou **não executado**.
 5. Abrir PR para `develop`, validar checks do SHA correto, integrar e confirmar o resultado antes de excluir a branch.
 

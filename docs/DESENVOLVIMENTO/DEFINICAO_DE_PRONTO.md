@@ -7,7 +7,7 @@ O checklist distingue feature compilada, MVP demonstrável e produção segura. 
 - [ ] Issue com motivação, RF/RNF, escopo, riscos e critérios observáveis.
 - [ ] Implementação revisável sem duplicação ou abstração desnecessária.
 - [ ] Auth, autorização e validação revisadas no backend.
-- [ ] Testes positivos, negativos, de concorrência/falha conforme impacto.
+- [ ] Testes unitários reais da regra modificada, positivos, negativos, borda e regressão; Feature/integração/E2E, concorrência e falha conforme impacto; N/A justificado em docs/config sem regra testável.
 - [ ] CI PHP/TypeScript/infra relevante aprovada no commit exato.
 - [ ] Migrations, rollback e impactos sobre storage descritos.
 - [ ] Interface cobre erros, acessibilidade, estados e responsividade.
@@ -42,8 +42,9 @@ O checklist distingue feature compilada, MVP demonstrável e produção segura. 
 
 ## Gate documental
 
+- [ ] [Changelog](../../CHANGELOG.md) em [Não lançado] atualizado com mudança real e referência conhecida; incompatibilidades/migrações registradas.
 - [ ] Links relativos sem quebras, com [índice central](../README.md) atualizado.
-- [ ] Termos e RF/RNF consistentes; decisões propostas explicitadas como propostas.
+- [ ] Termos e RF/RNF consistentes; [CX/D01–D08](../BASELINE_ERS_001.md) explicitamente propostos até aprovação; evidências e testes vinculados.
 - [ ] Toda afirmação de entrega corresponde a código, testes ou evidência de CI.
 - [ ] Issues, riscos, documentação e instruções operacionais rastreáveis.
 

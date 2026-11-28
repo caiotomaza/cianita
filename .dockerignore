@@ -14,3 +14,9 @@ tests
 README.md
 docs
 *.log
+
+# Dados e evidências locais: nunca incorporar ao contexto ou imagem
+.artifacts
+backups
+logs
+storage/app/private

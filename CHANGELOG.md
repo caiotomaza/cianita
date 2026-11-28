@@ -1,13 +1,35 @@
 # Changelog — Cianita
 
-Registro de mudanças não lançadas, sem homologação ou release. Conciliar com as PRs #14 e #16 antes da integração, preservando o histórico.
+Registro de mudanças integradas em português brasileiro. A seção [Não lançado] não representa release nem homologação. Novas entregas devem atualizar esta seção no mesmo conjunto lógico de código, testes e documentação. Quando houver incompatibilidade ou migração, descrever seu impacto e recuperação; não atribuir versão ou data de release sem promoção autorizada.
 
 ## [Não lançado]
 
 ### Adicionado
 
+- Baseline candidata CIANITA-ERS-001 rev. 0.1 com rastreabilidade dos requisitos existentes e novos, critérios e decisões pendentes (refs. [#9](https://github.com/caiotomaza/cianita/issues/9)).
+- Histórico verificável de fundação: lockfiles Composer/npm, instalações por lock, auditorias e imagens base pinadas ([#11](https://github.com/caiotomaza/cianita/pull/11), merge `a9736e3c7e7c8ca7b20aaa275d07be096c1150e9)).
+- Smoke autenticado de laboratório com dados sintéticos ([#12](https://github.com/caiotomaza/cianita/pull/12), merge `08f79b9794b71284470f50725c5664927524add5`).
+- Journal experimental, revisões Markdown imutáveis, reconciliação conservadora, restauração pelo backend e ensaio SIGKILL ([#13](https://github.com/caiotomaza/cianita/pull/13), merge `2f639da9611b92c0ec5e5d303b64cc27963a0c90`).
+
+- Prova de conceito isolada do manifesto de inventário de backup: validação de campos, caminhos, tamanho, SHA-256 e completude declarada, com testes unitários. Refs [#4](https://github.com/caiotomaza/cianita/issues/4). Não captura dados nem restaura instâncias; formato candidato, sem compatibilidade de restore publicada.
+
 - Prova de conceito pura de classificação de notas legadas e mapeamento candidato de versão, com validação de escopo, estado, referência e hashes fornecidos; testes unitários e proposta na ADR 0002. Refs [#3](https://github.com/caiotomaza/cianita/issues/3). Não habilita migração, altera esquema ou escreve dados.
 
 ### Alterado
 
-- CI executa os testes unitários da classificação experimental separadamente da integração PostgreSQL, preservando todos os gates existentes.
+- Governança de entregas: changelog obrigatório, rastreabilidade, revisão documental e evidências por SHA; sincronização do estado alpha, riscos e implantação com as PRs integradas.
+
+- CI executa testes unitários do manifesto experimental, sem substituir auditoria ou integração. Refs [#16](https://github.com/caiotomaza/cianita/pull/16).
+
+- CI executa testes unitários da classificação de legado separadamente. Refs [#17](https://github.com/caiotomaza/cianita/pull/17).
+
+### Segurança
+
+- Atualização direcionada de Symfony HTTP Foundation, HTTP Kernel, Mailer e Routing para 8.1.12; corrige os cinco avisos da [#15](https://github.com/caiotomaza/cianita/issues/15), sem alterar composer.json, licença ou schema. Lock gerado pelo Composer e sujeito à CI integral.
+
+- Exclusão de artefatos, backups, logs locais e conteúdo privado do contexto de build Docker. Revisar imagens construídas anteriormente caso tenham recebido dados locais; a exclusão não remove imagens anteriores.
+
+### Compatibilidade e migrações
+
+- A migration aditiva da PR #13 mantém notas legadas legíveis, mas bloqueia sua edição até migração supervisionada. Não apagar originais nem reverter schema com revisões existentes. Backup e restauração comprovados são pré-requisitos; [#3](https://github.com/caiotomaza/cianita/issues/3) e [#4](https://github.com/caiotomaza/cianita/issues/4) permanecem abertas.
+- A baseline documental não muda comportamento funcional, schema, prioridades canônicas ou licença.

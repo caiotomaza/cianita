@@ -347,6 +347,7 @@ class VaultAndNoteTest extends TestCase
         Storage::disk('local')->assertExists(Note::withTrashed()->findOrFail($noteId)->revision->storagePath());
         $this->getJson('/api/vaults/'.$vault->id.'/notes/'.$noteId)->assertNotFound();
     }
+
     public function test_markdown_http_preserves_exact_source_and_prior_revision(): void
     {
         $owner = User::factory()->create();
@@ -378,5 +379,4 @@ class VaultAndNoteTest extends TestCase
             ->assertUnprocessable();
         $this->getJson($url)->assertOk()->assertJsonPath('data.body', '');
     }
-
 }

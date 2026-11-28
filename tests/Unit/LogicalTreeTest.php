@@ -102,12 +102,20 @@ class LogicalTreeTest extends TestCase
         $this->assertNull(LogicalTree::paths(0, $folders, 2, 2, 2, 4));
         $paths = LogicalTree::paths(7, $folders, 2, 2, 2, 4);
         $this->assertSame([1 => 'A', 2 => 'A/é'], $paths);
-        $this->assertTrue(LogicalTree::noteParentCandidate(7, 7, null, $paths));
-        $this->assertTrue(LogicalTree::noteParentCandidate(7, 7, 2, $paths));
-        $this->assertFalse(LogicalTree::noteParentCandidate(7, 8, 2, $paths));
-        $this->assertFalse(LogicalTree::noteParentCandidate(7, 7, 9, $paths));
-        $this->assertFalse(LogicalTree::noteParentCandidate(7, 7, null, null));
-        $this->assertFalse(LogicalTree::noteParentCandidate(7, 7, 0, $paths));
+        $this->assertTrue(LogicalTree::noteParentCandidate(7, 7, null, $folders, 2, 2, 2, 4));
+        $this->assertTrue(LogicalTree::noteParentCandidate(7, 7, 2, $folders, 2, 2, 2, 4));
+        $this->assertFalse(LogicalTree::noteParentCandidate(7, 8, 2, $folders, 2, 2, 2, 4));
+        $this->assertFalse(LogicalTree::noteParentCandidate(7, 7, 9, $folders, 2, 2, 2, 4));
+        $this->assertFalse(LogicalTree::noteParentCandidate(7, 7, null, $folders, 1, 2, 2, 4));
+        $this->assertFalse(LogicalTree::noteParentCandidate(7, 7, 0, $folders, 2, 2, 2, 4));
+    }
+
+    public function test_note_parent_revalidates_folder_scope_even_for_matching_id(): void
+    {
+        $foreignFolders = [self::folder(1, null, 'A', 8)];
+        $this->assertFalse(LogicalTree::noteParentCandidate(7, 7, 1, $foreignFolders, 1, 1, 1, 1));
+        $this->assertFalse(LogicalTree::noteParentCandidate(7, 7, null, $foreignFolders, 1, 1, 1, 1));
+        $this->assertTrue(LogicalTree::noteParentCandidate(7, 7, null, [], 1, 1, 1, 1));
     }
 
     public static function audiences(): array

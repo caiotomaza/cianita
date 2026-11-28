@@ -97,13 +97,18 @@ final class LogicalTree
     }
 
     /**
-     * Testa somente o vínculo fornecido de uma nota com um snapshot já validado.
+     * Valida o snapshot no mesmo cofre antes de verificar o vínculo da nota.
      * A existência do ID não substitui autorização ou revalidação no banco.
      */
-    public static function noteParentCandidate(int $vaultId, int $noteVaultId, ?int $folderId, ?array $paths): bool
+    public static function noteParentCandidate(int $vaultId, int $noteVaultId, ?int $folderId, array $folders, int $maxNodes, int $maxDepth, int $maxSegmentBytes, int $maxPathBytes): bool
     {
-        return $vaultId > 0 && $vaultId === $noteVaultId && $paths !== null
-            && ($folderId === null || ($folderId > 0 && isset($paths[$folderId])));
+        if ($vaultId < 1 || $vaultId !== $noteVaultId) {
+            return false;
+        }
+
+        $paths = self::paths($vaultId, $folders, $maxNodes, $maxDepth, $maxSegmentBytes, $maxPathBytes);
+
+        return $paths !== null && ($folderId === null || ($folderId > 0 && isset($paths[$folderId])));
     }
 
     /**

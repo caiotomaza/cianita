@@ -44,7 +44,7 @@ class PreviewJobCandidateTest extends TestCase
         $this->assertSame($p, $p->complete($lease, $key, 7, 3, true, true, true, $out, true, false, true));
         $this->assertSame('revoked', $p->complete($lease, $key, 7, 4, true, true, true, $out, true, true, true)->failure);
         $this->assertSame('invalid_output', $p->complete($lease, $key, 7, 3, true, true, true, $out, false, true, true)->failure);
-        $v = $p->complete($lease, $key, 7, 3, true, true, true, $out, true, true);
+        $v = $p->complete($lease, $key, 7, 3, true, true, true, $out, true, true, true);
         $this->assertSame('available', $v->state);
         $this->assertTrue($v->readable($key, 7, 3, true, true, true, $out));
         $this->assertFalse($v->readable($key, 8, 3, true, true, true, $out));

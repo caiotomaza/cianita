@@ -21,7 +21,7 @@ class DocumentIndexLabTest extends TestCase
         ];
     }
 
-    private static function output(array $source, array $payload): array
+    private static function envelope(array $source, array $payload): array
     {
         return ['key' => DocumentTextCandidate::key($source), 'source_sha256' => $source['source_sha256'], 'payload' => $payload];
     }
@@ -60,17 +60,17 @@ class DocumentIndexLabTest extends TestCase
                 $lab->fixture($source);
             }
             $outputs = [
-                $pdf['id'] => self::output($pdf, ['Café relatório <script>']),
-                $docx['id'] => self::output($docx, ['Café tabela']),
-                $xlsx['id'] => self::output($xlsx, ['renderer' => 'xlsx-grid-v1', 'sha256' => $xlsx['sha256'], 'sheets' => [
+                $pdf['id'] => self::envelope($pdf, ['Café relatório <script>']),
+                $docx['id'] => self::envelope($docx, ['Café tabela']),
+                $xlsx['id'] => self::envelope($xlsx, ['renderer' => 'xlsx-grid-v1', 'sha256' => $xlsx['sha256'], 'sheets' => [
                     ['name' => 'Visível', 'rows' => 1, 'cols' => 2, 'cells' => [
                         ['row' => 1, 'col' => 1, 'kind' => 'text', 'value' => 'Café planilha', 'cached' => false],
                         ['row' => 1, 'col' => 2, 'kind' => 'text', 'value' => 'cacheprivado', 'cached' => true],
                     ]],
                 ]]),
-                $empty['id'] => self::output($empty, ['']),
+                $empty['id'] => self::envelope($empty, ['']),
             ];
-            $hiddenOutput = self::output($hidden, ['Café sigiloso']);
+            $hiddenOutput = self::envelope($hidden, ['Café sigiloso']);
             $scope = [$vault->id, $other->id];
             $this->assertNull($lab->start($viewer->id, $scope, $hidden['id']));
             $this->assertFalse($lab->publish($viewer->id, $scope, $hidden['id'], $hiddenOutput));
@@ -87,7 +87,7 @@ class DocumentIndexLabTest extends TestCase
             $this->assertNotNull($started);
             DB::transaction(fn () => $vault->members()->detach($viewer->id));
             $this->assertSame(0, DB::connection()->transactionLevel());
-            $this->assertFalse($lab->publish($viewer->id, $scope, $docx['id'], self::output($started, ['Café atrasado'])));
+            $this->assertFalse($lab->publish($viewer->id, $scope, $docx['id'], self::envelope($started, ['Café atrasado'])));
             $this->assertSame(['total' => 0, 'hits' => []], $lab->search($viewer->id, $scope, 'cafe'));
             $this->assertSame(5, (int) $reader->query('SELECT count(*) FROM pg_temp.document_index_lab')->fetchColumn());
             $this->assertSame(3, $lab->search($owner->id, $scope, 'cafe')['total']);
@@ -98,7 +98,7 @@ class DocumentIndexLabTest extends TestCase
             $this->assertSame(2, $lab->search($owner->id, $scope, 'cafe')['total']);
             $this->assertFalse($lab->rebuild($owner->id, [$vault->id], $outputs));
             $this->assertSame(2, $lab->search($owner->id, $scope, 'cafe')['total']);
-            $outputs[$docx['id']] = self::output($new, ['Café atualizado']);
+            $outputs[$docx['id']] = self::envelope($new, ['Café atualizado']);
             $this->assertTrue($lab->rebuild($owner->id, [$vault->id], $outputs));
             $this->assertSame(3, $lab->search($owner->id, $scope, 'cafe')['total']);
             $this->assertSame(1, $lab->search($owner->id, $scope, 'atualizado')['total']);

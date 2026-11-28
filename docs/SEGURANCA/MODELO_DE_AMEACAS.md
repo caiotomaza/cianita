@@ -89,3 +89,6 @@ Job Redis separado não impede egress/SSRF, acesso a segredos, storage global ou
 
 ## Tarefa 14 — leitor PDF candidato
 Não confiar em PDF ativo, parser ou URLs; negar ações, scripting, anexos, formulários e referências externas, CSP restritiva, worker local e Gate em cada Range/preview. Ensaio com PDF.js pinado e Chrome sintético não garante isolamento do navegador real, zero vulnerabilidades ou revogação HTTP. Sem exposição de viewer enquanto ADRs 0007/0008 e D03/D04 pendentes. Ver [ADR 0008](../DECISOES/0008-previews-isolados.md).
+
+## Tarefa 15 — OOXML e conversor
+Rejeitar partes desconhecidas, DTD/XXE, campos/DDE, links externos, macros, arquivos especiais e excesso de expansão antes de conversão; não confiar somente em extensão, MIME ou configurações do LibreOffice. Sandbox de laboratório sem rede e mounts, com perfil exclusivo e limites. Validação de saída, ACL, scanner, TOCTOU, isolamento host e corpus amplo não homologados. Ver [ADR 0008](../DECISOES/0008-previews-isolados.md).

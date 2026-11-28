@@ -37,6 +37,8 @@ Registro de mudanças integradas em português brasileiro. A seção [Não lanç
 
 - PoC isolada de estado de leitura PDF (escopo, navegação, zoom, Range, texto e erros) e ensaio de PDF.js v6.5.438 com distribuição pinada por SHA-256 em CI. Sem leitor ativo, sem novos endpoints/dependências do app; D03/D04 e T05/T08 pendentes (tarefa 14, refs #3/#4/#6).
 
+- PoC DOCX: leitura limitada de ZIP/XML real, comando fixo de conversão, hash/limites de derivado e ensaio LibreOffice headless isolado com corpus sintético; leitor PDF reutilizado no laboratório. Sem ativação, novos endpoints, migrações ou dependências de runtime (tarefa 15, refs #3/#4/#6).
+
 ### Alterado
 
 - Governança de entregas: changelog obrigatório, rastreabilidade, revisão documental e evidências por SHA; sincronização do estado alpha, riscos e implantação com as PRs integradas.

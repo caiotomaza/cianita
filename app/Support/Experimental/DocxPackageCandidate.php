@@ -5,6 +5,7 @@ namespace App\Support\Experimental;
 use DOMDocument;
 use DOMElement;
 use DOMText;
+use finfo;
 use ZipArchive;
 
 /**
@@ -40,6 +41,11 @@ final class DocxPackageCandidate
         }
         $size = filesize($path);
         if ($size === false || $size < 4 || $size > $maxArchive) {
+            return null;
+        }
+        $mime = (new finfo(FILEINFO_MIME_TYPE))->file($path);
+        if (! in_array($mime, ['application/zip', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'], true)
+            || file_get_contents($path, false, null, 0, 4) !== "PK\x03\x04") {
             return null;
         }
         $hash = hash_file('sha256', $path);
@@ -128,7 +134,7 @@ final class DocxPackageCandidate
         $data = preg_replace('/\A\xEF\xBB\xBF/', '', $data);
         $data = preg_replace('/\A<\?xml version="1\.0"(?: encoding="UTF-8")?(?: standalone="(?:yes|no)")?\?>/i', '', $data);
         // Sem DTD, entidades declaradas, CDATA, comentários ou outras PIs.
-        if (str_contains($data, '<!') || str_contains($data, '<?')) {
+        if (trim($data) === '' || str_contains($data, '<!') || str_contains($data, '<?')) {
             return null;
         }
         $dom = new DOMDocument;

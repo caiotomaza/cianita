@@ -81,3 +81,6 @@ PoC de estados, idempotência e staging, ensaio Docker sintético; [ADR 0008](DE
 
 ### Tarefa 14 — leitor PDF
 Estado candidato TS e laboratório de renderização PDF.js real com release pinado; leitor desabilitado. D03/D04, ACL, acervo persistido, sandbox de conversão real, Range e T05/T08 integrais pendentes. Ver [ADR 0008](DECISOES/0008-previews-isolados.md).
+
+### Tarefa 15 — leitor DOCX
+Subconjunto candidato OOXML, contrato de conversão e ensaio LibreOffice/PDF.js em laboratório; sem ativação. D03/D04, acervo/ACL, scanner, fila, publicação e T05/T08 integrais pendentes. Ver [ADR 0008](DECISOES/0008-previews-isolados.md).

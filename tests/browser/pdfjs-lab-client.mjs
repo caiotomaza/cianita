@@ -8,7 +8,7 @@ async function load(name) {
     const response = await fetch('/fixtures/' + name + '.pdf', { cache: 'no-store', credentials: 'omit' });
     check(response.ok);
     const bytes = new Uint8Array(await response.arrayBuffer());
-    check(bytes.length > 0 && bytes.length <= 16384);
+    check(bytes.length > 0 && bytes.length <= (name === 'converted' ? 4 * 1024 * 1024 : 16384));
     return getDocument({
         data: bytes, enableXfa: false, useWasm: false, useSystemFonts: false,
         disableFontFace: true, useWorkerFetch: false, stopAtErrors: true,
@@ -23,7 +23,7 @@ async function rendered(name, expectText, scale) {
         check(doc.numPages === 1);
         const page = await doc.getPage(1);
         const viewport = page.getViewport({ scale });
-        check(viewport.width > 0 && viewport.height > 0 && viewport.width * viewport.height <= 65536);
+        check(viewport.width > 0 && viewport.height > 0 && viewport.width * viewport.height <= (name === 'converted' ? 1048576 : 65536));
         const canvas = document.createElement('canvas');
         canvas.width = Math.ceil(viewport.width);
         canvas.height = Math.ceil(viewport.height);
@@ -32,7 +32,7 @@ async function rendered(name, expectText, scale) {
         check(pixels.some((value, i) => i % 4 !== 3 && value < 240));
         const result = await page.getTextContent();
         const text = result.items.filter(item => typeof item.str === 'string').map(item => item.str).join(' ');
-        check(expectText ? text.includes('Cianita probe') : text.trim() === '');
+        check(name === 'converted' ? ['Cianita DOCX', 'Tabela A', 'Tabela B'].every(value => text.includes(value)) : expectText ? text.includes('Cianita probe') : text.trim() === '');
         // Sem annotation layer, scripting manager, formulário ou links ativos.
         check(document.querySelectorAll('a, iframe, object, embed, form').length === 0);
         canvas.width = 0;
@@ -66,6 +66,10 @@ try {
     await rejected('encrypted', 'PasswordException');
     stage = 'invalid';
     await rejected('invalid', 'InvalidPDFException');
+    if (document.body.dataset.converted === 'yes') {
+        stage = 'converted';
+        await rendered('converted', true, 1);
+    }
     document.body.dataset.result = 'pass';
 } catch (error) {
     document.body.dataset.result = 'fail';

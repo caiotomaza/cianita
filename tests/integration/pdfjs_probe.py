@@ -4,6 +4,7 @@ import os
 import pathlib
 import stat
 import struct
+import sys
 import subprocess
 import tempfile
 import zipfile
@@ -111,6 +112,12 @@ def main():
         if not (root / "build/pdf.mjs").is_file() or not (root / "build/pdf.worker.mjs").is_file():
             raise SystemExit("Distribuição não contém módulos esperados.")
         hashes = fixtures(root)
+        if len(sys.argv) == 2:
+            converted = pathlib.Path(sys.argv[1]).read_bytes()
+            if len(converted) > 4 * 1024 * 1024:
+                raise SystemExit("Derivado excede limite do laboratório.")
+            (root / "fixtures" / "converted.pdf").write_bytes(converted)
+            hashes["converted.pdf"] = hashlib.sha256(converted).hexdigest()
         subprocess.run(["node", "tests/browser/pdfjs-probe.mjs", str(root), VERSION], check=True, timeout=100)
         if hashes != {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in (root / "fixtures").iterdir()}:
             raise SystemExit("Fixture original alterada.")

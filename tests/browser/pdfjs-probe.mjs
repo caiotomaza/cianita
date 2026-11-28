@@ -13,12 +13,13 @@ assert.match(version, /^\d+\.\d+\.\d+$/);
 const csp = "default-src 'none'; script-src 'self'; worker-src 'self' blob:; connect-src 'self'; img-src 'self' blob: data:; style-src 'self'; font-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
 const headers = { 'Content-Security-Policy': csp, 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' };
 const client = await readFile(new URL('./pdfjs-lab-client.mjs', import.meta.url));
+const converted = await readFile(join(root, 'fixtures/converted.pdf')).then(() => true, error => { if (error.code === 'ENOENT') return false; throw error; });
 const server = createServer(async (req, res) => {
     try {
         if (req.method !== 'GET') { res.writeHead(405, headers).end(); return; }
         if (req.url === '/') {
             res.writeHead(200, { ...headers, 'Content-Type': 'text/html; charset=utf-8' });
-            res.end('<!doctype html><html lang="pt-BR"><title>Laboratório PDF</title><body data-version="' + version + '" data-result="pending"><script type="module" src="/lab.mjs"></script></body></html>');
+            res.end('<!doctype html><html lang="pt-BR"><title>Laboratório PDF</title><body data-version="' + version + '" data-converted="' + (converted ? 'yes' : 'no') + '" data-result="pending"><script type="module" src="/lab.mjs"></script></body></html>');
             return;
         }
         if (req.url === '/lab.mjs') {
@@ -26,7 +27,7 @@ const server = createServer(async (req, res) => {
             return;
         }
         const url = req.url ?? '';
-        if (!/^\/(?:build\/[A-Za-z0-9_.-]+\.mjs|standard_fonts\/[A-Za-z0-9_.-]+\.(?:pfb|ttf)|fixtures\/(?:normal|scanned|active|encrypted|invalid)\.pdf)$/.test(url)) {
+        if (!/^\/(?:build\/[A-Za-z0-9_.-]+\.mjs|standard_fonts\/[A-Za-z0-9_.-]+\.(?:pfb|ttf)|fixtures\/(?:normal|scanned|active|encrypted|invalid|converted)\.pdf)$/.test(url)) {
             res.writeHead(404, headers).end(); return;
         }
         const data = await readFile(join(root, url.slice(1)));

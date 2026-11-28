@@ -117,3 +117,6 @@ PreviewJobCandidateTest e PreviewStagingCandidateTest: chave, versão/hash, auto
 
 ## Tarefa 14 — ensaio PDF
 pdf-viewer-candidate.test.mjs: escopo/flags, tickets obsoletos, páginas, zoom/pixels, Range, busca literal, falta de texto/OCR e erros/ações. pdfjs_probe.py gera corpus sintético e valida digest da distribuição; pdfjs-probe.mjs e pdfjs-lab-client.mjs exercitam Chrome real com PDF.js em origem efêmera e CSP, sem endpoint do app. Sem Feature de acervo, Range HTTP autorizado, revogação real, auditoria de acessibilidade, corpus integral ou execução offline do app. Ver [ADR 0008](../DECISOES/0008-previews-isolados.md).
+
+## Tarefa 15 — leitor DOCX
+DocxPackageCandidateTest usa ZIP/XML sintético real com casos positivos, macro, XXE, DDE, links, partes desconhecidas, limites e hash; DocxConversionCandidateTest cobre argv, hash, chave, falha e reautorização candidata. docx_probe.py executa corpus sintético, conversão Docker e verificação amostral Poppler/PDF.js; timeout com processo sintético. Sem integração de acervo, scanner, fila/ACL/Range real, corpus amplo ou auditoria a11y. Ver [ADR 0008](../DECISOES/0008-previews-isolados.md).

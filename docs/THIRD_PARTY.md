@@ -8,3 +8,6 @@ Esta atribuição não substitui a licença AGPL-3.0 já existente na raiz da Ci
 
 ## PDF.js — ensaio não distribuído
 PDF.js v6.5.438, Mozilla Foundation e contribuidores, Apache-2.0 ([licença upstream](https://github.com/mozilla/pdf.js/blob/v6.5.438/LICENSE), [release](https://github.com/mozilla/pdf.js/releases/tag/v6.5.438)). Distribuição oficial fixada por SHA-256 na PoC da CI, não incorporada ao app nem versionada. Preservar avisos/licenças do pacote e dependências quando houver adoção; sem mudança de AGPL-3.0-only. Ver [ADR 0008](DECISOES/0008-previews-isolados.md).
+
+## LibreOffice e fontes — laboratório não distribuído
+LibreOffice Writer, The Document Foundation e contribuidores, [licenças upstream](https://www.libreoffice.org/licenses/) (MPL-2.0, contribuições MPL/LGPLv3+ e componentes de terceiros com termos próprios). Pacotes Debian autenticados no build de CI; fontes Liberation e Poppler usados no ensaio, avisos dos pacotes preservados na imagem descartável. Sem distribuição no runtime Cianita, sem alteração AGPL-3.0-only; antes da adoção conferir versões, licenças transitivas e SBOM. Ver [ADR 0008](DECISOES/0008-previews-isolados.md).

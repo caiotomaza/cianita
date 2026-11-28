@@ -19,7 +19,7 @@ jobs:
           coverage: none
       - name: Resolver somente pacotes afetados
         run: |
-          composer update symfony/http-kernel:8.1.12 symfony/mailer:8.1.12 symfony/routing:8.1.12 --with-dependencies --minimal-changes --no-install --no-scripts --no-plugins --no-interaction
+          composer update symfony/http-foundation:8.1.12 symfony/http-kernel:8.1.12 symfony/mailer:8.1.12 symfony/routing:8.1.12 --with-dependencies --minimal-changes --no-install --no-scripts --no-plugins --no-interaction
           composer validate --strict --no-check-publish
           composer audit --locked
           git diff --stat -- composer.lock

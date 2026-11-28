@@ -41,6 +41,17 @@ class PortableExportCandidateTest extends TestCase
         $this->assertNull(Export::project(1, 'Privado/Partilha', $rows, 8, 1024));
     }
 
+    public function test_snapshot_binds_kind_and_is_order_independent(): void
+    {
+        $file = self::row(1, 'Pasta/a.md', '');
+        $other = self::row(1, 'Pasta/b.md');
+        $projection = Export::project(1, 'Pasta', [$file, $other], 8, 1024);
+        $this->assertNotNull($projection);
+        $this->assertSame($projection, Export::project(1, 'Pasta', [$other, $file], 8, 1024));
+        $file['kind'] = 'directory';
+        $this->assertNotSame($projection['snapshot'], Export::project(1, 'Pasta', [$file, $other], 8, 1024)['snapshot']);
+    }
+
     public function test_expiry_scope_hash_and_revocation_before_and_after_publication(): void
     {
         $snapshot = str_repeat('a', 64);

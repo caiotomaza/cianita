@@ -2,7 +2,6 @@
 
 namespace App\Support\Experimental;
 
-use JsonException;
 use Normalizer;
 use ZipArchive;
 
@@ -195,10 +194,11 @@ final class PortableVaultCandidate
                 $type = $os === ZipArchive::OPSYS_UNIX ? (($attributes >> 16) & 0170000) : 0;
                 if (! in_array($type, $directory ? [0, 0040000] : [0, 0100000], true)
                     || ! in_array($os, [ZipArchive::OPSYS_UNIX, ZipArchive::OPSYS_DOS], true)
-                    || ($os === ZipArchive::OPSYS_DOS && (($attributes & 0x10) !== 0) !== $directory)) {
+                    || ($os === ZipArchive::OPSYS_DOS && ((($attributes & 0x10) !== 0) !== $directory || ($attributes & 0x408) !== 0))) {
                     return null;
                 }
-                if ($stat['size'] < 0 || $stat['comp_size'] < 0 || $stat['size'] > $maxExpanded - $total
+                if ($stat['size'] < 0 || $stat['comp_size'] < 0 || $stat['comp_size'] > $size
+                    || ($stat['size'] > 0 && $stat['comp_size'] === 0) || $stat['size'] > $maxExpanded - $total
                     || $stat['size'] > max(1, $stat['comp_size']) * $maxRatio
                     || ($directory && $stat['size'] !== 0)) {
                     return null;
@@ -216,20 +216,13 @@ final class PortableVaultCandidate
                     if ($directory || $declared !== null || $bytes === '') {
                         return null;
                     }
-                    try {
-                        $declared = json_decode($bytes, true, 32, JSON_THROW_ON_ERROR);
-                    } catch (JsonException) {
-                        return null;
-                    }
-                    if (! is_array($declared)) {
-                        return null;
-                    }
+                    $declared = $bytes;
                 } else {
                     $entries[] = ['path' => $logical, 'kind' => $directory ? 'directory' : 'file', 'bytes' => $bytes];
                 }
             }
             $manifest = self::manifest($entries, $maxEntries, $maxExpanded);
-            if ($manifest === null || ($declared !== null && $declared !== $manifest) || hash_file('sha256', $path) !== $hash) {
+            if ($manifest === null || ($declared !== null && $declared !== self::encode($manifest)) || hash_file('sha256', $path) !== $hash) {
                 return null;
             }
 
@@ -246,7 +239,7 @@ final class PortableVaultCandidate
         if ($manifest === null || $zip->numFiles !== 0) {
             return false;
         }
-        $json = json_encode($manifest, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+        $json = self::encode($manifest);
         $remaining = $maxBytes - strlen($json);
         foreach ($entries as $entry) {
             $remaining -= strlen($entry['bytes']);
@@ -267,6 +260,11 @@ final class PortableVaultCandidate
         }
 
         return $zip->addFromString(self::MANIFEST, $json, ZipArchive::FL_ENC_UTF_8);
+    }
+
+    private static function encode(array $manifest): string
+    {
+        return json_encode($manifest, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
     }
 
     private static function limits(int $count, int $bytes): bool

@@ -53,6 +53,17 @@ class PortableZipCandidateTest extends TestCase
         $this->assertNull($this->inspect($this->fixture(['a.md' => 'Nota', 'b.md' => 'Nota', 'c.md' => 'Nota']), 1));
     }
 
+    public function test_manifest_duplicate_fields_and_noncanonical_bytes_are_rejected(): void
+    {
+        $entries = [['path' => 'a.md', 'kind' => 'file', 'bytes' => 'Nota']];
+        $manifest = json_encode(Vault::manifest($entries, 16, 65536), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+        $this->assertNotNull($this->inspect($this->fixture(['a.md' => 'Nota', Vault::MANIFEST => $manifest])));
+        $duplicate = str_replace('"format_version":1', '"format_version":2,"format_version":1', $manifest);
+        $this->assertNull($this->inspect($this->fixture(['a.md' => 'Nota', Vault::MANIFEST => $duplicate])));
+        $this->assertNull($this->inspect($this->fixture(['a.md' => 'Nota', Vault::MANIFEST => ' '.$manifest])));
+        $this->assertNull($this->inspect($this->fixture(['a.md' => 'Outra', Vault::MANIFEST => $manifest])));
+    }
+
     public function test_real_zip_without_manifest_is_only_a_candidate(): void
     {
         $result = $this->inspect($this->fixture(['Redes/Café.md' => "# Café\r\n[[Outra]]\r\n", 'Outra.md' => '']));

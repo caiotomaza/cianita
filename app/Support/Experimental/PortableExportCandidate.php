@@ -26,19 +26,20 @@ final class PortableExportCandidate
             if ($row['vault_id'] !== $vault || ($scope !== null && ! str_starts_with($row['path'], $scope.'/'))) {
                 continue;
             }
-            if (($row['authorized'] ?? null) !== true || ($row['committed'] ?? null) !== true
+            if (PortableVaultCandidate::pathKey($row['path']) === null || ($row['authorized'] ?? null) !== true || ($row['committed'] ?? null) !== true
                 || ! is_int($row['version'] ?? null) || $row['version'] < 1 || ! is_string($row['bytes'] ?? null)
                 || ! is_string($row['sha256'] ?? null) || hash('sha256', $row['bytes']) !== $row['sha256']) {
                 return null;
             }
             $relative = $scope === null ? $row['path'] : substr($row['path'], strlen($scope) + 1);
             $entries[] = ['path' => $relative, 'kind' => $row['kind'] ?? null, 'bytes' => $row['bytes']];
-            $versions[] = ['path' => $relative, 'version' => $row['version'], 'sha256' => $row['sha256']];
+            $versions[] = ['path' => $relative, 'kind' => $row['kind'] ?? null, 'version' => $row['version'], 'sha256' => $row['sha256']];
         }
         $manifest = PortableVaultCandidate::manifest($entries, $maxEntries, $maxBytes);
         if ($manifest === null) {
             return null;
         }
+        usort($entries, fn (array $a, array $b): int => strcmp($a['path'], $b['path']));
         usort($versions, fn (array $a, array $b): int => strcmp($a['path'], $b['path']));
 
         return ['entries' => $entries, 'snapshot' => hash('sha256', json_encode([$vault, $scope, $versions], JSON_THROW_ON_ERROR))];

@@ -59,3 +59,7 @@ A [baseline candidata CIANITA-ERS-001](BASELINE_ERS_001.md) mapeia RF-01–18 e 
 ### Tarefa 10 — evidência delimitada
 
 RF-05, RF-06 e RF-08 mantêm prioridades e status operacionais: PoC isolada de estado de conflito e preview sem ativação, sem nova interface de restauração. CX-RF-19/20/21 provisórios e T03/T08 não homologados; ver [editor](ARQUITETURA/EDITOR_E_INTEROPERABILIDADE.md).
+
+### Tarefa 11 — evidência delimitada
+
+RF-09 P1 e RF-12 P2 preservados. Análise Markdown/frontmatter restrito, tags, aliases, grafo visível/invalidação e prévia de caminho sem escrita existem somente como PoCs. CX-RF-21/22/23 e CX-RNF-01 provisórios; T01/T06 não homologados, sem busca/índice PostgreSQL, ACL por pasta, movimento ou roundtrip externo. Ver [editor](ARQUITETURA/EDITOR_E_INTEROPERABILIDADE.md).

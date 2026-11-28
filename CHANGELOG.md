@@ -29,6 +29,8 @@ Registro de mudanças integradas em português brasileiro. A seção [Não lanç
 
 - PoC isolada de preview Markdown GFM e rascunho versionado em memória: parser já travado no Composer, projeção de tags sem atributos, links/imagens inertes, comparação explícita de conflito, retenção em erro de protocolo, correção após 422, descarte e rejeição de respostas atrasadas. Testes Unit PHP/Node; sem ativação de UI/API, armazenamento persistente, dependências novas ou migração. Tarefa 10 parcial, refs [#3](https://github.com/caiotomaza/cianita/issues/3) e [#6](https://github.com/caiotomaza/cianita/issues/6).
 
+- PoCs isoladas de análise Markdown, frontmatter limitado, tags, aliases, resolução por caminho e backlinks filtrados por snapshot visível, invalidação por versão/hash e prévia de renomeação sem reescrita. Nenhuma tabela, endpoint, alteração de permissões ou movimento operacional. Tarefa 11 parcial; refs [#5](https://github.com/caiotomaza/cianita/issues/5) e [#6](https://github.com/caiotomaza/cianita/issues/6).
+
 ### Alterado
 
 - Governança de entregas: changelog obrigatório, rastreabilidade, revisão documental e evidências por SHA; sincronização do estado alpha, riscos e implantação com as PRs integradas.

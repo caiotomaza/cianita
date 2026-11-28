@@ -343,6 +343,29 @@ def main():
             revoked.api("GET", path, expected=403)
             owner.api("PUT", path, {"title": "Após restore", "body": "Terceira", "version": 2})
             check(owner.api("GET", path)["body"] == "Terceira", "Escrita após restore")
+            # Mudança de papel confirmada no banco, mantendo a sessão HTTP original.
+            # Não é endpoint de gestão de membros (ainda inexistente).
+            vid = int(path.split("/")[3])
+            own_vault = viewer.api("POST", "/api/vaults", {"name": "Outro cofre sintético"}, expected=201)
+            foreign_path = f"/api/vaults/{own_vault['id']}/notes/{path.rsplit('/', 1)[-1]}"
+            viewer.api("GET", foreign_path, expected=404)
+            viewer.api("PUT", foreign_path, {"title": "Não", "body": "Não", "version": 3}, expected=404)
+            sql("target", f"""UPDATE vault_user SET role='editor' WHERE vault_id={vid}
+                AND user_id=(SELECT id FROM users WHERE email='backup-viewer@example.invalid');""")
+            viewer.api("PUT", path, {"title": "Editor", "body": "Quarta", "version": 3})
+            check(owner.api("GET", path)["body"] == "Quarta", "Edição autorizada")
+            sql("target", f"""UPDATE vault_user SET role='viewer' WHERE vault_id={vid}
+                AND user_id=(SELECT id FROM users WHERE email='backup-viewer@example.invalid');""")
+            viewer.api("PUT", path, {"title": "Não", "body": "Não", "version": 4}, expected=403)
+            viewer.api("DELETE", path, {"version": 4}, expected=403)
+            viewer.api("POST", archive_path + "/restore", {"version": 2}, expected=403)
+            check(viewer.api("GET", path)["body"] == "Quarta", "Leitura após downgrade")
+            sql("target", f"""DELETE FROM vault_user WHERE vault_id={vid}
+                AND user_id=(SELECT id FROM users WHERE email='backup-viewer@example.invalid');""")
+            viewer.api("GET", path, expected=403)
+            viewer.api("PUT", path, {"title": "Não", "body": "Não", "version": 4}, expected=403)
+            check(owner.api("GET", path)["body"] == "Quarta", "Integridade após revogação")
+            print("Papéis reais após restore, UUID cruzado, downgrade e revogação HTTP: OK", flush=True)
             contract(snapshot, core, logical, manifest)
             print(f"Restore, hashes, ACL/revogação, login e escrita: OK; segundos observados={time.monotonic()-restore_start:.3f}", flush=True)
             print(f"Ensaio completo: OK; segundos observados={time.monotonic()-start:.3f}", flush=True)

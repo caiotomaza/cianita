@@ -47,3 +47,6 @@ cianita:ready (exit 0/1) verifica PG/tabelas, Redis PING e diretório privado/es
 
 ## Tarefa 20 — evidência de recuperação
 O ensaio registra somente fases, estado e tempos observados de captura/restore, sem dump, nomes privados, hashes de conteúdo ou chaves em logs. Não mede RPO/RTO nem coleta idade de backup operacional; alertas periódicos e retenção D05/D06 pendentes. Ver [ADR 0012](../DECISOES/0012-backup-pareado-laboratorio.md).
+
+## Tarefa 21 — amostra observacional
+A CI mede 20 requisições sequenciais GET /up (mediana e máximo), CPU/RAM por contêiner, espaço livre no storage, contagem de notas/revisões, fila Redis padrão configurada e jobs falhos, com arquitetura/kernel/CPU/RAM do runner. Somente dados sintéticos e agregados; sem nomes privados. Não representa carga, SLO, RPO/RTO ou meta acordada. [Relatório](../DESENVOLVIMENTO/HOMOLOGACAO_ALPHA.md).

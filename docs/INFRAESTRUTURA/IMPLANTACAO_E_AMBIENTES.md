@@ -80,3 +80,6 @@ Fora de loopback, projetar proxy TLS seguro. Checklist: domínio/URL corretos; c
 Não usar migrações destrutivas, `down -v` ou `volume prune` como “rollback”. Fluxo futuro: registrar versão, verificar cópia/restore, usar imagem imutável, migrar com compatibilidade, smoke test, monitorar e promover. Rollback de código não reverte automaticamente migrações nem alterações Markdown.
 
 Ver [operação](OPERACAO_E_INCIDENTES.md), [release](../DESENVOLVIMENTO/FLUXO_GIT_CI_CD.md) e [backup](BACKUP_E_RESTAURACAO.md).
+
+## Tarefa 21 — limite da homologação
+A instalação limpa em runner Linux amd64 e os ensaios de restore em volumes novos são evidências de laboratório. Host externo/NAS/arm64, upgrade entre builds, proxy remoto e runtime offline integral não foram executados. Não publicar candidata, não apontar para dados reais. Ver [relatório](../DESENVOLVIMENTO/HOMOLOGACAO_ALPHA.md) e [DoD](../DESENVOLVIMENTO/DEFINICAO_DE_PRONTO.md).

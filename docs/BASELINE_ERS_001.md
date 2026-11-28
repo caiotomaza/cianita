@@ -196,3 +196,6 @@ RF-16/17, RNF-02/08/12, CX-RF-05/06, CX-RNF-02/03/04/06/12/13 e T09: [ADR 0011](
 
 ### Tarefa 20 — evidência parcial de recuperação
 RF-13, RNF-07/10, CX-RNF-09–13 e T07: [ADR 0012](DECISOES/0012-backup-pareado-laboratorio.md), ensaio pareado do núcleo atual; não aprova D05/D06, não homologa backup integral do futuro acervo, retenção, off-host, host físico ou upgrade entre builds. #4 aberta.
+
+### Tarefa 21 — auditoria integrada
+A [matriz de homologação](MATRIZ_HOMOLOGACAO_ERS.md) atualiza a evidência da baseline histórica sem substituir RF/RNF ou aprovar os CX. [Relatório](DESENVOLVIMENTO/HOMOLOGACAO_ALPHA.md): gate BLOQUEADO, D01–D08 propostos, T01–T09 parciais. A lacuna da tag PG móvel no job postgres-integrity é tratada pelo digest já usado em Compose.

@@ -6,6 +6,8 @@ Registro de mudanças integradas em português brasileiro. A seção [Não lanç
 
 ### Adicionado
 
+- Tarefa 21 — matriz de homologação de 97 IDs e verificador documental PHPUnit, relatório de evidências/bloqueadores, amostra observacional de recursos/latência e regressão HTTP de papéis após restore. Gate `1.0.0-alpha.1` permanece bloqueado; sem tag, release, deploy ou mudança de escopo. Alinha a imagem PostgreSQL do job de integridade ao digest já usado no Compose, sem atualização de versão principal. Refs [#3](https://github.com/caiotomaza/cianita/issues/3), [#4](https://github.com/caiotomaza/cianita/issues/4), [#5](https://github.com/caiotomaza/cianita/issues/5), [#6](https://github.com/caiotomaza/cianita/issues/6) e [#9](https://github.com/caiotomaza/cianita/issues/9).
+
 - Backup e recuperação (tarefa 20, refs [#4](https://github.com/caiotomaza/cianita/issues/4)): contrato candidato de inventário v2 e ensaio CI de captura offline PostgreSQL/Markdown, restore em volumes novos, validação de ACL e histórico, falhas de dump/arquivo/restore e migration Laravel transacional. Sem novo esquema, dependência, rotina de produção ou política de expurgo; D05/D06 e homologação permanecem pendentes.
 
 - Baseline candidata CIANITA-ERS-001 rev. 0.1 com rastreabilidade dos requisitos existentes e novos, critérios e decisões pendentes (refs. [#9](https://github.com/caiotomaza/cianita/issues/9)).

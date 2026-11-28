@@ -91,3 +91,6 @@ RF-16 parcial (readiness local), RF-17 planejado (PoC isolada), RNF-02/08/12 e C
 
 ### Tarefa 20 — recuperação
 RF-13, RNF-07/10, CX-RNF-09–13 e T07 parcialmente cobertos por ensaio do núcleo atual; requisitos e prioridades originais preservados. Sem aceitação integral, destino off-host, RPO/RTO, política D05/D06 ou acervo persistido. [ADR 0012](DECISOES/0012-backup-pareado-laboratorio.md).
+
+### Tarefa 21 — avaliação integrada
+[Matriz de homologação](MATRIZ_HOMOLOGACAO_ERS.md): todos os 30 RF/RNF canônicos e 50 CX candidatos preservados, sem aceite implícito. T01–T09 parciais; candidata alpha BLOQUEADA. [Relatório](DESENVOLVIMENTO/HOMOLOGACAO_ALPHA.md).

@@ -132,4 +132,16 @@ class ReferenceGraphCandidateTest extends TestCase
         $this->assertSame(['state' => 'ambiguous'], $graph->resolve(self::A, 1));
         $this->assertSame(['state' => 'ambiguous'], $graph->resolve(self::A, 3));
     }
+
+    public function test_fragment_and_unsafe_destinations_are_not_resolved(): void
+    {
+        [$a, $ai] = self::row(self::A, 'Origem.md', '[[Nota#secao]] [fragmento](Nota.md#secao) [query](Nota.md?x) [absoluto](/Nota.md) [encoded](%2e%2e/Nota.md) [normal](./Nota.md)');
+        [$b, $bi] = self::row(self::B, 'Nota.md', '');
+        $graph = ReferenceGraphCandidate::fromSnapshot(7, [$a, $b], [self::A => $ai, self::B => $bi]);
+        $this->assertNotNull($graph);
+        for ($i = 0; $i < 5; $i++) {
+            $this->assertSame(['state' => 'blocked'], $graph->resolve(self::A, $i));
+        }
+        $this->assertSame(['state' => 'resolved', 'id' => self::B], $graph->resolve(self::A, 5));
+    }
 }

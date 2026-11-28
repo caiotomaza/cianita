@@ -11,7 +11,20 @@ use Normalizer;
  */
 final class ReferenceGraphCandidate
 {
-    private function __construct(private readonly array $notes) {}
+    private array $paths = [];
+
+    private array $names = [];
+
+    private function __construct(private readonly array $notes)
+    {
+        foreach ($notes as $id => $note) {
+            $this->paths[self::key($note['path'])][$id] = true;
+            $this->names[self::key(basename($note['path']))][$id] = true;
+            foreach ($note['aliases'] as $alias) {
+                $this->names[self::key($alias.'.md')][$id] = true;
+            }
+        }
+    }
 
     /**
      * visible: somente notas autorizadas e ativas (id, vault_id, version, path,
@@ -76,7 +89,7 @@ final class ReferenceGraphCandidate
 
     private static function path(string $value): ?string
     {
-        if (strlen($value) > 1024 || ! str_ends_with(strtolower($value), '.md')) {
+        if (strlen($value) > 1024 || str_contains($value, '#') || ! str_ends_with(strtolower($value), '.md')) {
             return null;
         }
         $parts = explode('/', $value);
@@ -127,21 +140,7 @@ final class ReferenceGraphCandidate
 
         $bareWiki = $wiki && ! str_contains($path, '/');
         $key = self::key($path);
-        $name = substr($path, 0, -3);
-        $matches = [];
-        foreach ($this->notes as $id => $note) {
-            if (! $bareWiki) {
-                $match = self::key($note['path']) === $key;
-            } else {
-                $match = self::key(basename($note['path'])) === $key;
-                foreach ($note['aliases'] as $alias) {
-                    $match = $match || self::key($alias) === self::key($name);
-                }
-            }
-            if ($match) {
-                $matches[] = $id;
-            }
-        }
+        $matches = array_keys(($bareWiki ? $this->names : $this->paths)[$key] ?? []);
 
         return match (count($matches)) {
             0 => ['state' => 'missing'],

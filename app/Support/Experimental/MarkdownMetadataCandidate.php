@@ -3,6 +3,7 @@
 namespace App\Support\Experimental;
 
 use League\CommonMark\Environment\Environment;
+use League\CommonMark\Extension\CommonMark\CommonMarkCoreExtension;
 use League\CommonMark\Extension\CommonMark\Node\Block\HtmlBlock;
 use League\CommonMark\Extension\CommonMark\Node\Inline\HtmlInline;
 use League\CommonMark\Extension\CommonMark\Node\Inline\Image;
@@ -62,9 +63,8 @@ final class MarkdownMetadataCandidate
         }
 
         $environment = new Environment(['max_nesting_level' => 20, 'max_delimiters_per_line' => 200]);
+        $environment->addExtension(new CommonMarkCoreExtension);
         $environment->addExtension(new GithubFlavoredMarkdownExtension);
-        // GFM sozinho não instala o núcleo CommonMark.
-        $environment->addExtension(new \League\CommonMark\Extension\CommonMark\CommonMarkCoreExtension);
         $environment->addInlineParser(new ReferenceInlineParser, 200);
         $document = (new MarkdownParser($environment))->parse(implode("\n", $lines));
 

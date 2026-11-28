@@ -29,9 +29,11 @@ final class LogicalTree
     }
 
     /**
-     * @return array<int, string>|null Caminhos relativos por ID, ou falha integral.
+     * Caminhos relativos por ID, ou falha integral.
      * Cada linha: id, vault_id, parent_id (null na raiz), name.
      * Incluir inclusive pastas arquivadas; não interpretar ausência como autorização.
+     *
+     * @return array<int, string>|null
      */
     public static function paths(int $vaultId, array $folders, int $maxNodes, int $maxDepth, int $maxSegmentBytes, int $maxPathBytes): ?array
     {

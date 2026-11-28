@@ -178,3 +178,6 @@ CX-RF-27/29–32, CX-RNF-01/03/06/07, T02/T05: PoCs de estado/identidade/staging
 
 ## Atualização de rastreabilidade — tarefa 14
 CX-RF-25/26/28–32, CX-RNF-01/05/06, T05/T08: PoC TS de estado de leitor e ensaio real PDF.js em CI com release fixado por digest; não aprova D03/D04 nem habilita leitor, Range, quarentena ou ACL operacional. RF-10 preservado. Ver [ADR 0008](DECISOES/0008-previews-isolados.md).
+
+## Atualização de rastreabilidade — tarefa 15
+CX-RF-26/27/28–32, CX-RNF-01/06/07, T05/T08: validação limitada DOCX ZIP/XML real, regras de conversão e laboratório LibreOffice/PDF.js; sem aceite integral, D03/D04 pendentes. RF-10 preservado. Ver [ADR 0008](DECISOES/0008-previews-isolados.md).

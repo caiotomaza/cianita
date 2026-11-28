@@ -18,7 +18,7 @@ jobs:
         with:
           php-version: '8.4'
           tools: composer:v2
-          extensions: mbstring, dom, pdo_sqlite, sqlite3, xml, curl, fileinfo
+          extensions: mbstring, dom, pdo_sqlite, sqlite3, xml, curl, fileinfo, zip
           coverage: none
       - name: Validar manifesto e lockfile Composer
         run: composer validate --strict --no-check-publish
@@ -149,7 +149,7 @@ jobs:
         with:
           php-version: '8.4'
           tools: composer:v2
-          extensions: mbstring, dom, pdo_pgsql, xml, curl, fileinfo, pcntl, posix
+          extensions: mbstring, dom, pdo_pgsql, xml, curl, fileinfo, pcntl, posix, zip
           coverage: none
       - name: Instalar dependencias PHP
         run: composer install --no-interaction --prefer-dist --no-progress
@@ -202,3 +202,19 @@ jobs:
           node-version: '22'
       - name: Ensaio PDF.js pinado em navegador descartável
         run: python3 tests/integration/pdfjs_probe.py
+
+  docx-probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, intl, dom, fileinfo, zip
+          coverage: none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validar DOCX e converter fixture em sandbox descartável
+        run: python3 tests/integration/docx_probe.py

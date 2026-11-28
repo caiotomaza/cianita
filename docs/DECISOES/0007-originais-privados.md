@@ -26,3 +26,6 @@ Documentos são itens de primeira classe de cofre/pasta, não apenas anexos de n
 ## Consequências e gates
 
 Sem tabela, migration, storage, rota, scanner, UI ou conversor; integração da PoC não habilita acervo. Sem alterações de dados existentes; reversão por PR de código/documentação. Antes de ativar: aprovar D04 (bytes/cotas/tempo/concorrência/expansão), política de scanner e formatos, D02/ACL e caminhos, D05/retenção, extensão do journal, backup/restauração comprovados; ensaiar corpus benigno/hostil sintético, ZIP real, XML externo/macros, PDF ativo/criptografado, imagens truncadas, quota concorrente PG, disco cheio/FS, SIGKILL durante publicação, revogação/Range e hashes antes/depois. Sem malware real desnecessário. Ver [modelo](../ARQUITETURA/MODELO_DE_DADOS.md), [armazenamento](../ARQUITETURA/ARMAZENAMENTO_E_INTEGRIDADE.md), [contratos](../ARQUITETURA/CONTRATOS_HTTP_E_EVENTOS.md) e [ameaças](../SEGURANCA/MODELO_DE_AMEACAS.md).
+
+## Tarefa 15 — subconjunto DOCX
+DocxPackageCandidate adiciona leitura real limitada de ZIP/XML de cópia privada, sem extração ou publicação; candidato não substitui quarentena/scan, ver [ADR 0008](0008-previews-isolados.md). DOCX não suportado não pode ser convertido; download do original depende de política aprovada e autorização. Derivado PDF nunca substitui bytes originais.

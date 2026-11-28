@@ -46,3 +46,6 @@ Ver [backup](BACKUP_E_RESTAURACAO.md) e [topologia](TOPOLOGIA_DOCKER.md).
 
 ## Tarefa 13 — falhas de preview (proposta)
 Desabilitar conversão se isolamento, quota, autorização ou scanner não comprovados; não executar conversor no worker atual. Confirmar parada do contêiner inteiro antes de retry/limpeza; preservar originais e investigar tentativa opaca. Ensaio somente em runner descartável: python3 tests/integration/preview_sandbox_probe.py. Ver [ADR 0008](../DECISOES/0008-previews-isolados.md).
+
+## Tarefa 15 — ensaio DOCX
+Executar python3 tests/integration/docx_probe.py somente em runner descartável CI com PHP intl/zip/dom e Docker/Chrome. Não passar arquivos reais, não habilitar conversor no worker global. Timeout termina contêiner antes de retry; saída ausente ou inválida nunca publica. Sem stderr privado no log; preservar original. Ver [ADR 0008](../DECISOES/0008-previews-isolados.md).

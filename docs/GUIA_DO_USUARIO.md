@@ -24,3 +24,6 @@ A prova de conceito da tarefa 10 não está habilitada na aplicação. O editor 
 
 ## Acervo PDF — indisponível na aplicação
 O leitor PDF da tarefa 14 permanece experimental e não está disponível na interface. Não enviar documentos reais nem tentar acessar storage diretamente. A proposta prevê navegação, zoom e texto quando disponível; PDF escaneado pode não conter texto, OCR fora do MVP. Ver [roadmap](ROADMAP.md).
+
+## DOCX — indisponível na aplicação
+O leitor de DOCX permanece experimental; futura leitura paginada por PDF derivado, sem edição, com fontes locais e layout aproximado. Não usar arquivos reais no laboratório nem prometer fidelidade absoluta. Arquivos incompatíveis não são convertidos; download depende de autorização/política ainda pendentes.

@@ -67,3 +67,6 @@ Prévia candidata de renomeação/move exige target editável, versão esperada,
 
 ## Tarefa 14 — leitura PDF candidata
 Estado TS isolado por escopo/representação/versão/hash, paginação, zoom com limite de pixels, Range limitado e busca literal em texto fornecido, ações incorporadas negadas. Laboratório PDF.js real fixado por digest, canvas sem annotation layer/scripting, fixture normal/escaneada/ativa/inválida/criptografada. Não é UI operacional, não permite seleção de texto, edição ou OCR; D03/D04 pendentes. Ver [ADR 0008](../DECISOES/0008-previews-isolados.md).
+
+## Tarefa 15 — DOCX
+Leitura candidata via PDF derivado do LibreOffice local; ensaio de parágrafos, tabela, fonte Liberation Sans e imagem, sem edição/Office no cliente. Subconjunto OOXML estreito, sem campos/macros/links e sem fidelidade absoluta; partes comuns não suportadas serão recusadas. Sem leitor operacional; ver [ADR 0008](../DECISOES/0008-previews-isolados.md).

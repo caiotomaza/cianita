@@ -15,6 +15,7 @@ final class PreviewJobCandidate
         private readonly int $generation,
         private readonly ?string $lease = null,
         private readonly ?string $outputHash = null,
+        private readonly array $usedLeases = [],
     ) {}
 
     public static function key(int $vault, string $document, int $version, string $hash, string $renderer, string $policy): ?string
@@ -40,16 +41,16 @@ final class PreviewJobCandidate
     public function start(string $key, int $actor, int $generation, bool $authorized, bool $originalApproved, bool $sandboxVerified, string $lease): self
     {
         if ($this->state !== 'pending' || ! $this->matches($key, $actor, $generation, $authorized, $originalApproved)
-            || ! $sandboxVerified || ! self::hashValid($lease) || $lease === $this->lease || $this->attempt >= $this->maxAttempts) {
+            || ! $sandboxVerified || ! self::hashValid($lease) || in_array($lease, $this->usedLeases, true) || $this->attempt >= $this->maxAttempts) {
             return $this;
         }
 
-        return new self($this->key, 'processing', $this->attempt + 1, null, $this->maxAttempts, $actor, $generation, $lease);
+        return new self($this->key, 'processing', $this->attempt + 1, null, $this->maxAttempts, $actor, $generation, $lease, null, [...$this->usedLeases, $lease]);
     }
 
-    public function complete(string $lease, string $key, int $actor, int $generation, bool $authorized, bool $originalApproved, bool $sandboxVerified, string $outputHash, bool $outputValidated, bool $commitObserved): self
+    public function complete(string $lease, string $key, int $actor, int $generation, bool $authorized, bool $originalApproved, bool $sandboxVerified, string $outputHash, bool $outputValidated, bool $commitObserved, bool $processStopped): self
     {
-        if ($this->state !== 'processing' || $lease !== $this->lease) {
+        if ($this->state !== 'processing' || $lease !== $this->lease || ! $processStopped) {
             return $this;
         }
         if (! $this->matches($key, $actor, $generation, $authorized, $originalApproved)) {
@@ -62,7 +63,7 @@ final class PreviewJobCandidate
             return $this;
         }
 
-        return new self($this->key, 'available', $this->attempt, null, $this->maxAttempts, $actor, $generation, null, $outputHash);
+        return new self($this->key, 'available', $this->attempt, null, $this->maxAttempts, $actor, $generation, null, $outputHash, $this->usedLeases);
     }
 
     /** Não aceita stderr, exceções ou caminhos como mensagem. */
@@ -74,7 +75,7 @@ final class PreviewJobCandidate
         $reason = in_array($reason, ['timeout', 'unavailable', 'unsupported', 'invalid_output', 'revoked', 'limit', 'crash'], true) ? $reason : 'internal';
         $state = $reason === 'unsupported' ? 'unsupported' : 'failed';
 
-        return new self($this->key, $state, $this->attempt, $reason, $this->maxAttempts, $this->actor, $this->generation, $this->lease);
+        return new self($this->key, $state, $this->attempt, $reason, $this->maxAttempts, $this->actor, $this->generation, $this->lease, null, $this->usedLeases);
     }
 
     public function retry(string $key, int $actor, int $generation, bool $authorized, bool $originalApproved): self
@@ -84,7 +85,7 @@ final class PreviewJobCandidate
             return $this;
         }
 
-        return new self($this->key, 'pending', $this->attempt, null, $this->maxAttempts, $actor, $generation, $this->lease);
+        return new self($this->key, 'pending', $this->attempt, null, $this->maxAttempts, $actor, $generation, $this->lease, null, $this->usedLeases);
     }
 
     /** Leitura exige autorização atual do solicitante; nunca por chave isolada. */

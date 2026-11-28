@@ -38,11 +38,12 @@ class PreviewJobCandidateTest extends TestCase
         $this->assertSame($q, $q->start($key, 7, 4, true, true, true, $lease));
         $p = $q->start($key, 7, 3, true, true, true, $lease);
         $this->assertSame('processing', $p->state);
+        $this->assertSame($p, $p->complete($lease, $key, 7, 3, true, true, true, $out, true, true, false));
         $this->assertSame($p, $p->start($key, 7, 3, true, true, true, $lease));
         $this->assertFalse($p->readable($key, 7, 3, true, true, true, $out));
-        $this->assertSame($p, $p->complete($lease, $key, 7, 3, true, true, true, $out, true, false));
-        $this->assertSame('revoked', $p->complete($lease, $key, 7, 4, true, true, true, $out, true, true)->failure);
-        $this->assertSame('invalid_output', $p->complete($lease, $key, 7, 3, true, true, true, $out, false, true)->failure);
+        $this->assertSame($p, $p->complete($lease, $key, 7, 3, true, true, true, $out, true, false, true));
+        $this->assertSame('revoked', $p->complete($lease, $key, 7, 4, true, true, true, $out, true, true, true)->failure);
+        $this->assertSame('invalid_output', $p->complete($lease, $key, 7, 3, true, true, true, $out, false, true, true)->failure);
         $v = $p->complete($lease, $key, 7, 3, true, true, true, $out, true, true);
         $this->assertSame('available', $v->state);
         $this->assertTrue($v->readable($key, 7, 3, true, true, true, $out));
@@ -50,6 +51,20 @@ class PreviewJobCandidateTest extends TestCase
         $this->assertFalse($v->readable($key, 7, 3, false, true, true, $out));
         $this->assertFalse($v->readable($this->key(1, 2), 7, 3, true, true, true, $out));
         $this->assertFalse($v->readable($key, 7, 3, true, true, true, str_repeat('e', 64)));
+    }
+
+    public function test_lease_cannot_be_reused_after_multiple_retries(): void
+    {
+        $key = $this->key();
+        $a = str_repeat('a', 64);
+        $b = str_repeat('b', 64);
+        $p = PreviewJobCandidate::pending($key, 7, 3, 3)->start($key, 7, 3, true, true, true, $a);
+        $q = $p->fail($a, 'timeout', true)->retry($key, 7, 3, true, true);
+        $p2 = $q->start($key, 7, 3, true, true, true, $b);
+        $q2 = $p2->fail($b, 'timeout', true)->retry($key, 7, 3, true, true);
+        $this->assertSame($q2, $q2->start($key, 7, 3, true, true, true, $a));
+        $this->assertSame($q2, $q2->start($key, 7, 3, true, true, true, $b));
+        $this->assertSame('processing', $q2->start($key, 7, 3, true, true, true, str_repeat('c', 64))->state);
     }
 
     public function test_retry_is_bounded_requires_process_stop_and_rejects_stale_lease(): void
@@ -68,7 +83,7 @@ class PreviewJobCandidateTest extends TestCase
         $p2 = $q->start($key, 7, 3, true, true, true, $b);
         $this->assertSame(2, $p2->attempt);
         $this->assertSame($p2, $p2->fail($a, 'timeout', true));
-        $this->assertSame($p2, $p2->complete($a, $key, 7, 3, true, true, true, $a, true, true));
+        $this->assertSame($p2, $p2->complete($a, $key, 7, 3, true, true, true, $a, true, true, true));
         $f2 = $p2->fail($b, 'crash', true);
         $this->assertSame($f2, $f2->retry($key, 7, 3, true, true));
         $unsupported = $p->fail($a, 'unsupported', true);

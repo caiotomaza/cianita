@@ -101,3 +101,7 @@ Modelo candidato: groups, spaces (um por grupo), group_members (unicidade por gr
 ### Árvore lógica — proposta (tarefa 06)
 
 Ver [ADR 0005](../DECISOES/0005-caminhos-logicos.md). Candidata: folders com ID, vault_id, parent_id nulo para raiz lógica, nome e chave de colisão; notes.folder_id opcional. FKs compostas de cofre/pasta e unicidade por raiz/irmãos exigem ensaio PostgreSQL; evitar NULL distinto na unicidade da raiz. Não alterar esquema atual. Títulos não são nomes de arquivo; namespace de notas/anexos e colisões de exportação permanecem abertos.
+
+### ACL aditiva — proposta D02
+
+Concessões candidatas vinculam principal usuário/grupo, cofre, pasta opcional, papel e capacidades delegadas explícitas. FKs compostas de escopo, unicidade, estado ativo e geração de autorização precisam de decisão e ensaios reais. Não existem tabelas ACL; nenhuma migração de vault_user foi efetuada. Ver [ADR 0006](../DECISOES/0006-acl-cofres-pastas.md).

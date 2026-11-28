@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Models\Vault;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class VaultAndNoteTest extends TestCase
@@ -166,6 +167,79 @@ class VaultAndNoteTest extends TestCase
         $this->actingAs($owner);
         $this->getJson('/api/vaults')->assertOk()->assertJsonPath('data.0.can_edit', true);
         $this->postJson('/api/vaults/'.$vault->id.'/notes', ['title' => 'Sintetico'])->assertCreated();
+    }
+
+    public function test_note_lookup_does_not_disclose_existence_before_vault_authorization(): void
+    {
+        config(['app.debug' => false]);
+        $owner = User::factory()->create();
+        $outsider = User::factory()->create();
+        $vault = Vault::query()->create(['name' => 'Privado', 'owner_id' => $owner->id]);
+        $otherVault = Vault::query()->create(['name' => 'Outro', 'owner_id' => $outsider->id]);
+        $base = '/api/vaults/'.$vault->id.'/notes';
+        $otherBase = '/api/vaults/'.$otherVault->id.'/notes';
+        $this->actingAs($owner);
+        $id = $this->postJson($base, ['title' => 'Sintetico', 'body' => 'Corpo'])
+            ->assertCreated()->json('data.id');
+        $record = Note::findOrFail($id);
+        $path = $record->revision->storagePath();
+        $hash = hash('sha256', Storage::disk('local')->get($path));
+        $missing = (string) Str::uuid();
+
+        $this->actingAs($outsider);
+        foreach ([$id, $missing, 'uuid-invalido'] as $reference) {
+            $url = $base.'/'.$reference;
+            $this->getJson($url)->assertForbidden();
+            $this->putJson($url, ['title' => 'Nao', 'version' => 1])->assertForbidden();
+            $this->deleteJson($url, ['version' => 1])->assertForbidden();
+            $this->postJson($url.'/restore', ['version' => 1])->assertForbidden();
+        }
+
+        foreach ([$id, $missing, 'uuid-invalido'] as $reference) {
+            $url = $otherBase.'/'.$reference;
+            $this->getJson($url)->assertNotFound();
+            $this->putJson($url, ['title' => 'Nao', 'version' => 1])->assertNotFound();
+            $this->deleteJson($url, ['version' => 1])->assertNotFound();
+            $this->postJson($url.'/restore', ['version' => 1])->assertNotFound();
+        }
+
+        $this->assertSame(1, Note::findOrFail($id)->version);
+        $this->assertSame($hash, hash('sha256', Storage::disk('local')->get($path)));
+    }
+
+    public function test_viewer_cannot_probe_mutation_endpoints_and_archived_note_stays_private(): void
+    {
+        $owner = User::factory()->create();
+        $viewer = User::factory()->create();
+        $vault = Vault::query()->create(['name' => 'Privado', 'owner_id' => $owner->id]);
+        $vault->members()->attach($viewer->id, ['role' => 'viewer']);
+        $base = '/api/vaults/'.$vault->id.'/notes';
+
+        $this->actingAs($owner);
+        $id = $this->postJson($base, ['title' => 'Sintetico', 'body' => 'Corpo'])
+            ->assertCreated()->json('data.id');
+        $url = $base.'/'.$id;
+        $this->actingAs($viewer);
+        $this->getJson($url)->assertOk();
+        foreach ([$id, (string) Str::uuid()] as $reference) {
+            $target = $base.'/'.$reference;
+            $this->putJson($target, ['title' => 'Nao', 'version' => 1])->assertForbidden();
+            $this->deleteJson($target, ['version' => 1])->assertForbidden();
+            $this->postJson($target.'/restore', ['version' => 1])->assertForbidden();
+        }
+
+        $this->actingAs($owner);
+        $this->deleteJson($url, ['version' => 1])->assertOk();
+        $this->actingAs($viewer);
+        $this->getJson($url)->assertNotFound();
+        $this->postJson($url.'/restore', ['version' => 2])->assertForbidden();
+        $vault->members()->detach($viewer->id);
+        $this->getJson($url)->assertForbidden();
+        $this->assertSoftDeleted('notes', ['id' => $id]);
+
+        $this->actingAs($owner);
+        $this->postJson($url.'/restore', ['version' => 2])->assertOk()->assertJsonPath('data.version', 3);
+        $this->getJson($url)->assertOk()->assertJsonPath('data.body', 'Corpo');
     }
 
     public function test_stale_version_is_rejected_without_overwriting_file(): void

@@ -7,7 +7,7 @@
 - Cadastro público inexistente; contas criadas via `php artisan cianita:user:create <email>`, com senha digitada de forma oculta.
 - Rotas `/api/*` **internas ao navegador**, protegidas por `auth` do grupo `web` e token CSRF; respostas da API têm cabeçalhos `Cache-Control: private, no-store`.
 - `VaultPolicy`: proprietário (`vaults.owner_id`) pode ler/escrever; `editor` pode ler/escrever; `viewer` pode ler; demais são negados inclusive na listagem (correção candidata na tarefa 04). O papel é uma lista explícita, não a mera existência de vínculo.
-- Controller de notas verifica `note.vault_id === vault.id` antes de ler ou modificar conteúdo.
+- Controller autoriza a ação no cofre antes de resolver o UUID da nota e consulta pela relação do cofre, com UUID canônico validado; restauração inclui arquivadas somente no cofre. Não resolver nota globalmente nem expor existência a quem não possui capacidade.
 
 **Não existe atualmente:** 2FA, login externo/OIDC, reset de senha por interface, convite de usuários, painel de administração, token Sanctum para API, papéis de administrador por cofre, gestão de sessões e auditoria.
 
@@ -47,3 +47,7 @@ Tokens de serviço futuros devem ter hash em repouso, escopo explícito por cofr
 ## Grupos e convites — proposta experimental
 
 A PoC da [ADR 0004](../DECISOES/0004-identidade-e-espacos.md) avalia regras isoladas de grupos; não é uma Policy, nem está ligada às rotas, jobs ou autenticação. Convite aceito não equivale a vínculo efetivo; papéis owner/manager/member de grupo não concedem autorização de cofre. Estado de conta e ACL por grupo ainda não implementados. Negar escopos não suportados.
+
+## ACL candidata D02
+
+A [ADR 0006](../DECISOES/0006-acl-cofres-pastas.md) registra matriz e resolver experimental puro. Não é Policy e não está ligado a rotas, jobs ou cache. A revogação concorrente na publicação do journal continua pendente; não habilitar compartilhamento de subárvore ou automações com base na PoC.

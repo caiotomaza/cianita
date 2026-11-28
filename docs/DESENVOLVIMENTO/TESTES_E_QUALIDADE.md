@@ -76,6 +76,10 @@ Guardar logs **saneados**, resultados de CI e testes de recovery por commit/tag.
 
 `tests/Unit/LogicalTreeTest.php` verifica normalização NFC, caracteres/segmentos rejeitados, colisão por case fold na raiz e entre irmãos, ciclos, ancestrais ausentes, limites, vínculo de nota e comparação de mapas de audiência fornecidos. Executa como Unit separado também no job postgres-integrity; não é integração de árvore no PostgreSQL. Sem migration, corrida de nomes/moves, UI ou roundtrip T06; testes HTTP e hashes existentes são regressões do núcleo, não prova de operação de pasta. Ver [ADR 0005](../DECISOES/0005-caminhos-logicos.md).
 
+## ACL (tarefa 07)
+
+`NoteReferenceTest` cobre UUID canônico/malformado; `AclCandidateTest` testa matriz P/A/E/L/I (I sem concessão), grants diretos/herdados/grupo, escopo, invalidez, união sem poderes administrativos implícitos, revogação no snapshot e audiência. São Unit, não autorização operacional de pasta. `VaultAndNoteTest` amplia regressões HTTP existentes no PostgreSQL: UUID existente/ausente/malformado, outro cofre, leitor, revogação, arquivamento/restauração e hash. Sem ACL persistida, corrida revogação/journal/job, migração de grants, breadcrumbs ou moves; T01/T02 parciais. Ver [ADR 0006](../DECISOES/0006-acl-cofres-pastas.md).
+
 ## Verificação adicional da issue #3
 
 A suíte de integração cobre versões imutáveis, 409, cofre incorreto, 503 quando arquivo/hash falham, interrupção antes/depois de escrita e commit, repetição da reconciliação e arquivamento/restore. Exigir resultado do job PostgreSQL 17 no **commit exato**, além da suíte SQLite e lint/Pint. A segunda camada inicia processos PHP independentes: envia SIGKILL em checkpoints e disputa a edição entre dois escritores com conexões PostgreSQL separadas, exigindo uma vitória e um 409. As guardas restringem execução à CI e ao banco descartável. Mesmo SIGKILL não prova falha física, persistência pós-energia ou restauração independente. Esses riscos permanecem bloqueadores de homologação.

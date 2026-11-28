@@ -49,3 +49,7 @@ Critério de pronto: comportamento no servidor + testes automatizados; não conf
 ## Separação candidata de papéis de grupo
 
 Na [ADR 0004](../DECISOES/0004-identidade-e-espacos.md), owner/manager/member referem-se à gestão do grupo, não à leitura de notas. O papel de grupo sozinho não é concessão de conteúdo. O modelo em memória exige vínculo efetivo ativo para visibilidade do grupo e proprietário ativo para alteração de outro membro; delegação a gestores ainda depende de decisão. Nenhum grupo/convite é operacional. A regressão HTTP verifica que owner/manager/member no pivot de cofre não concedem leitura ou edição.
+
+## Tarefa 07 — autorização e D02 candidata
+
+Na alpha, a autorização do cofre precede a resolução da nota em leitura, edição, arquivamento e restauração. Sem capacidade na ação: 403 sem consultar a nota. Com capacidade: UUID inválido, nota ausente ou de outro cofre recebem 404; nota arquivada só é localizada para restauração. Ver [ADR 0006](../DECISOES/0006-acl-cofres-pastas.md). A matriz alvo P/A/E/L/I da ERS (p. 8) permanece proposta; a PoC não substitui VaultPolicy nem concede acesso de administrador/grupo/pasta.

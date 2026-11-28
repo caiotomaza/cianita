@@ -63,3 +63,7 @@ A [ADR 0004](../DECISOES/0004-identidade-e-espacos.md) registra regras candidata
 ## Árvore lógica e nomes (proposta)
 
 Colisões de Unicode/case, segmentos especiais, ciclos, ancestrais de outro cofre e mudança de audiência são riscos de integridade e autorização. A [ADR 0005](../DECISOES/0005-caminhos-logicos.md) registra validação candidata e necessidade de constraints, locks, revalidação de autorização, versão e prévia de links. Igualdade de mapas fornecidos não autoriza movimento; nomes lógicos nunca alimentam diretamente APIs de filesystem. Nenhum novo endpoint ou acesso foi habilitado.
+
+## Enumeração de notas e ACL candidata
+
+A resolução global de UUID antes da autorização distinguia nota existente no cofre privado de nota ausente (403/404). Agora Gate precede a busca limitada ao cofre, com UUID validado antes da consulta; regressões HTTP verificam inexistência/escopo/estado e hashes. Isso não oculta a existência do cofre (403/404 ainda dependem do cofre), nem prova resistência temporal. A [ADR 0006](../DECISOES/0006-acl-cofres-pastas.md) propõe revalidação serializada de ACL na publicação e quarentena de operações revogadas; o journal ainda não registra ator, e reconciliação pode publicar prepared sem revalidar usuário. Bloqueador P0 mantido; sem novas rotas ACL.

@@ -73,6 +73,7 @@ O índice abaixo continua sendo a navegação canônica. Não criar uma segunda 
 - [ADR 0003 — API e integração](DECISOES/0003-api-e-eventos.md) — proposta.
 - [ADR 0004 — identidade, espaço pessoal e titularidade](DECISOES/0004-identidade-e-espacos.md) — proposta D01, não aprovada.
 - [ADR 0005 — caminhos lógicos e árvore](DECISOES/0005-caminhos-logicos.md) — proposta, não aprovada.
+- [ADR 0006 — ACL de cofre e pasta](DECISOES/0006-acl-cofres-pastas.md) — proposta D02, não aprovada.
 - [Atribuições e licenças de terceiros](THIRD_PARTY.md).
 
 ## Fonte da verdade e manutenção

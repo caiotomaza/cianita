@@ -40,7 +40,7 @@ Campos extras, como timestamps, podem aparecer por serialização Eloquent. Não
 
 - `401`: requisição JSON sem sessão válida.
 - `403`: usuário autenticado sem autorização de cofre.
-- `404`: nota não encontrada ou vínculo com o cofre solicitado inválido.
+- `404`: após autorização da ação no cofre, UUID de nota inválido, nota não encontrada no cofre (inclusive em outro cofre) ou arquivada fora de restauração. Sem autorização da ação, `403` antecede a resolução da nota.
 - `409`: versão desatualizada, gravação pendente ou estado de arquivamento divergente. O cliente preserva o rascunho.
 - `422`: validação da entrada falhou.
 - `503`: arquivo Markdown esperado ausente/corrompido ou nota legada sem migração para escrita.

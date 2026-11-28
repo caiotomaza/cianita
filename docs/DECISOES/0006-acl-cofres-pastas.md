@@ -1,0 +1,31 @@
+# ADR 0006 — Autorização aditiva de cofre e pasta (D02)
+
+**Status: PROPOSTA, não aprovada.** Tarefa 07, F2a/P0; ERS rev. 0.1 pp. 7–8, 18, 20. RF-04/07, RNF-01/12, CX-RF-10–14, CX-RNF-01/13 (provisórios), T01/T02, [#6](https://github.com/caiotomaza/cianita/issues/6). [ADR 0004](0004-identidade-e-espacos.md) e [ADR 0005](0005-caminhos-logicos.md) propostas, grupos/pastas não operacionais; #3/#4 bloqueiam migração e homologação.
+
+## Modelo candidato
+
+Concessão aditiva a usuário identificado ou grupo com vínculo ativo; cofre inteiro ou pasta com herança a descendentes. Ausência de concessão nega. Sem deny por pasta no MVP: uma pasta não oculta conteúdo de quem já tem acesso ao cofre. Proprietário vem de owner_id, nunca de grant; administrador de instância sem concessão não recebe conteúdo. A administração da instância é um domínio separado. Sem acesso anônimo.
+
+| Capacidade no escopo | P | A | E | L | I sem grant |
+| --- | --- | --- | --- | --- | --- |
+| Listar/ler/pesquisar/baixar | Sim | Sim | Sim | Sim | Não |
+| Criar/editar/arquivar/restaurar | Sim | Sim | Sim | Não | Não |
+| Importar / exportar cofre em lote | Sim | Explícita | Não | Não | Não |
+| Conceder/revogar | Sim | Explícita e limitada | Não | Não | Não |
+| Transferir/excluir cofre | Sim | Não | Não | Não | Não |
+
+PoC AclCandidate: resolve capacidades de conteúdo fornecidas por snapshot (cadeia raiz→alvo com escopo, ator ativo, IDs de grupos ativos, grants). Null entrada inválida; lista vazia sem capacidades. Escopos de grant fora da cadeia não dão acesso; grant de outro cofre invalida snapshot. Admin candidato tem base de edição; import/export/share exigem delegação explícita; export em lote só para cofre inteiro, transfer/delete-vault somente proprietário no cofre. Escopo null representa cofre inteiro na avaliação, não tipo de recurso nem autorização de nota raiz. União não cria poder administrativo ausente; capacidade share **não autoriza** emitir grants. Emissão futura deve validar um único grant delegante que cubra escopo e todas as capacidades concedidas (sem combinar grants para escalada); proibir autoconcessão e delegação de poderes superiores, definir expiração, revogação em cadeia, admins de grupo e auditoria antes de ativar. Comparação candidata de audiência recebe mapas user_id→capacidades e exige igualdade canônica e mesmo cofre; não calcula ACL efetiva do banco, não confirma origem/completude/frescor nem autoriza movimentos. Não usar classe como Policy.
+
+## Correção independente do modelo atual
+
+Gate da ação antes de resolver nota; UUID canônico validado, consulta pela relação de cofre, inclusão de arquivadas apenas em restore. 403 sem capacidade independentemente de UUID; 404 neutro para UUID inválido ou ausente no cofre autorizado. Não muda papéis, conteúdo ou schema. Não promete ocultação do cofre, proteção contra análise temporal ou revalidação concorrente.
+
+## Operação futura e bloqueadores
+
+- FKs compostas por escopo; snapshot íntegro e restore comprovado antes de migração; mapear owner_id e pivot viewer/editor sem ampliação, negar papéis inválidos, inventariar e comparar audiência antes/depois. Nenhuma migração executada.
+- Resolver no servidor, filtrar consultas antes de contagens, breadcrumbs, busca e download; entrada compartilhada virtual sem nomes/IDs de ancestrais privados. Revalidar estado de conta, grupo, recurso e concessão em todo ponto de entrada; cache não é autoridade.
+- Serializar alterações de ACL, árvore e publicação do journal com ordem de locks definida; persistir ator, ação e geração de autorização no prepared. Antes de publicar, revalidar sob lock; após revogação, operação preparada não deve ser confirmada automaticamente pelo reconciliador. Preservar objeto, versão anterior e evidência opaca; decisão de recuperação auditada sem exclusão. Hoje o journal não possui ator e finalize/reconcile não revalidam a concessão. Não alterar protocolo por suposição: definir estado terminal/recuperação com ADR 0002 e #3/#4. Jobs futuros revalidam início, publicação e download; não é possível retirar bytes já entregues.
+- Movimentos continuam bloqueados. Exigir autorização na origem/destino, prévia de audiência e confirmação explícita quando mudança for admitida, sem transportar ACL implicitamente. Não habilitar movimento entre cofres sem protocolo de UUID/storage e recuperação separado.
+- Testes reais exigidos: constraints, migração sem expansão, concorrência de revogação na publicação, job/download, corrida de move, matriz completa em endpoints, árvore e não divulgação de metadados. A PoC e os testes de núcleo não comprovam esses gates. Sem uso com dados reais ou próxima feature dependente de ACL.
+
+Ver [matriz](../SEGURANCA/MATRIZ_DE_ACESSO.md), [ameaças](../SEGURANCA/MODELO_DE_AMEACAS.md), [contratos](../ARQUITETURA/CONTRATOS_HTTP_E_EVENTOS.md) e [ADR 0002](0002-consistencia-de-notas.md).

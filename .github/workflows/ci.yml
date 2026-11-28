@@ -157,6 +157,8 @@ jobs:
         run: vendor/bin/phpunit --testsuite Unit --filter GroupGovernanceTest
       - name: Testes unitários da árvore lógica candidata
         run: vendor/bin/phpunit --testsuite Unit --filter LogicalTreeTest
+      - name: Testes unitários de referência e capacidades candidatas
+        run: vendor/bin/phpunit --testsuite Unit --filter '(NoteReferenceTest|AclCandidateTest)'
       - name: Testes de revisoes, falhas e autorizacao em PostgreSQL 17
         run: |
           cp .env.example .env

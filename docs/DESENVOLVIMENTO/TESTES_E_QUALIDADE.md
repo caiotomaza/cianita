@@ -52,6 +52,10 @@ O `phpunit.xml` usa SQLite em memória; não substituir por ele a validação de
 
 Guardar logs **saneados**, resultados de CI e testes de recovery por commit/tag. Nunca anexar notas, cookies, senhas ou tokens a bugs públicos. Falhas críticas de autorização, integridade e restore bloqueiam promoção à `main` mesmo se build e testes comuns passarem.
 
+## PoC de classificação de legado (tarefa 02)
+
+`tests/Unit/LegacyMigrationPlannerTest.php` testa classificação em memória, versão lógica/arquivamento, hashes de corpus sintético (Unicode, CRLF, vazio e bytes arbitrários), reexecução determinística, referências inválidas, journal pendente, escopo e relatório restrito. Step Unit explícito no job postgres-integrity, independente dos testes de integração; não substitui a auditoria Composer nem prova cópia de bytes. Não há migrador, dry-run operacional, lock, validação de snapshot real, cópia ou publicação. Testes PostgreSQL/FS reais de migração, concorrência, falha entre fases, restore anterior e edição pós-migração permanecem pendentes. Ver [ADR 0002](../DECISOES/0002-consistencia-de-notas.md).
+
 ## Verificação adicional da issue #3
 
 A suíte de integração cobre versões imutáveis, 409, cofre incorreto, 503 quando arquivo/hash falham, interrupção antes/depois de escrita e commit, repetição da reconciliação e arquivamento/restore. Exigir resultado do job PostgreSQL 17 no **commit exato**, além da suíte SQLite e lint/Pint. A segunda camada inicia processos PHP independentes: envia SIGKILL em checkpoints e disputa a edição entre dois escritores com conexões PostgreSQL separadas, exigindo uma vitória e um 409. As guardas restringem execução à CI e ao banco descartável. Mesmo SIGKILL não prova falha física, persistência pós-energia ou restauração independente. Esses riscos permanecem bloqueadores de homologação.

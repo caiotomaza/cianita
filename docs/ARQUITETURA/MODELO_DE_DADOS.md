@@ -85,3 +85,7 @@ A migration 2026_11_15_000002_create_note_revisions.php adiciona **notes.revisio
 A revisão preparada é confirmada junto com o apontador atual numa transação. Status apenas **prepared** ou **committed** no protocolo inicial. Arquivamento e restore incrementam **notes.version** sem criar novo corpo; por isso a versão lógica pode exceder a versão de conteúdo da revisão referenciada.
 
 Notas antigas apresentam revision_id nulo e version >= 1; continuam legíveis sem checksum histórico, mas não editáveis até migração supervisionada. Notas recém-preparadas têm version 0 e não aparecem na listagem. Não executar migração automática de conteúdo. Ver [ADR 0002](../DECISOES/0002-consistencia-de-notas.md).
+
+### Baseline de conteúdo legado — proposta
+
+A PoC `LegacyMigrationPlanner` classifica apenas metadados fornecidos em memória. Propõe uma baseline na versão lógica existente, sem incremento nem fabricação de autoria ou histórico; o esquema não registra autor de nota/revisão. O mapeamento de operation/base_version ainda não foi decidido. Não há novo esquema ou mudança de persistência nesta tarefa. Consulte a [ADR 0002](../DECISOES/0002-consistencia-de-notas.md); migração segue bloqueada pelo restore da issue #4.

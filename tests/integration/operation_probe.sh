@@ -16,16 +16,16 @@ test "$(docker network inspect -f '{{.Internal}}' cianita_backend)" = true
 docker compose exec -T app php artisan cianita:ready
 # Verificação de headers reais sem imprimir cookies ou conteúdo.
 curl --silent --show-error --fail -o /dev/null -D - http://127.0.0.1:8080/login | awk '
-  BEGIN { IGNORECASE=1 }
-  /^Cache-Control:/ && /no-store/ {cache=1}
-  /^Content-Security-Policy:/ && /frame-ancestors/ && !/unsafe-inline|unsafe-eval/ {csp=1}
-  /^Set-Cookie: cianita-session=/ && /httponly/ && /samesite=lax/ && !/; secure/ {session=1}
+  { line=tolower($0) }
+  line ~ /^cache-control:/ && line ~ /no-store/ {cache=1}
+  line ~ /^content-security-policy:/ && line ~ /frame-ancestors/ && line !~ /unsafe-inline|unsafe-eval/ {csp=1}
+  line ~ /^set-cookie: cianita-session=/ && line ~ /httponly/ && line ~ /samesite=lax/ && line !~ /; secure/ {session=1}
   END {exit !(cache && csp && session)}
 '
 test "$(curl --silent --show-error -o /dev/null -w '%{http_code}' -H 'Host: remote.example.invalid' -H 'X-Forwarded-Proto: https' http://127.0.0.1:8080/login)" = 403
 curl --silent --show-error --fail -o /dev/null -D - -H 'X-Forwarded-Proto: https' http://127.0.0.1:8080/login | awk '
-  BEGIN { IGNORECASE=1 }
-  /^Set-Cookie: cianita-session=/ && !/; secure/ {session=1}
+  { line=tolower($0) }
+  line ~ /^set-cookie: cianita-session=/ && line !~ /; secure/ {session=1}
   END {exit !session}
 '
 

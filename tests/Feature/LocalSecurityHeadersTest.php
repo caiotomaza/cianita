@@ -27,9 +27,10 @@ class LocalSecurityHeadersTest extends TestCase
 
     public function test_remote_host_and_cross_origin_are_not_enabled(): void
     {
-        $this->withHeaders(['Host' => 'remote.example.invalid', 'X-Forwarded-Proto' => 'https'])
-            ->get('/login')->assertForbidden()->assertHeader('X-Content-Type-Options', 'nosniff');
-        $this->flushHeaders();
+        $this->withoutVite();
+        $this->get('http://remote.example.invalid/login', ['X-Forwarded-Proto' => 'https'])
+            ->assertForbidden()->assertHeader('X-Content-Type-Options', 'nosniff');
+        $this->get('https://remote.example.invalid/login')->assertForbidden();
         $response = $this->withHeaders(['Origin' => 'https://remote.example.invalid', 'Access-Control-Request-Method' => 'POST'])->options('/api/vaults');
         $response->assertHeaderMissing('Access-Control-Allow-Origin')->assertHeaderMissing('Access-Control-Allow-Credentials');
     }

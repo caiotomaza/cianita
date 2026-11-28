@@ -28,6 +28,28 @@ class VaultMembershipTest extends TestCase
         ];
     }
 
+    public static function accessCases(): array
+    {
+        return [
+            'owner' => [1, 1, null, ['access_origin' => 'owned', 'access_role' => 'owner', 'can_edit' => true]],
+            'owner invalid pivot' => [1, 1, 'admin', ['access_origin' => 'owned', 'access_role' => 'owner', 'can_edit' => true]],
+            'editor' => [1, 2, 'editor', ['access_origin' => 'direct', 'access_role' => 'editor', 'can_edit' => true]],
+            'viewer' => [1, 2, 'viewer', ['access_origin' => 'direct', 'access_role' => 'viewer', 'can_edit' => false]],
+            'no membership' => [1, 2, null, null],
+            'fake owner' => [1, 2, 'owner', null],
+            'admin' => [1, 2, 'admin', null],
+            'case variant' => [1, 2, 'EDITOR', null],
+            'zero actor' => [1, 0, 'editor', null],
+            'zero owner' => [0, 2, 'editor', null],
+        ];
+    }
+
+    #[DataProvider('accessCases')]
+    public function test_visible_access_only_describes_valid_membership(int $owner, int $actor, ?string $role, ?array $expected): void
+    {
+        $this->assertSame($expected, VaultMembership::visibleAccess($owner, $actor, $role));
+    }
+
     #[DataProvider('membershipCases')]
     public function test_membership_permissions_deny_by_default(string $ability, string $role, bool $expected): void
     {

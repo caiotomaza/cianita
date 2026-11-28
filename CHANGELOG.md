@@ -23,6 +23,8 @@ Registro de mudanças integradas em português brasileiro. A seção [Não lanç
 
 - PoC de caminhos lógicos e validação de árvore (RF-09): Unicode NFC, colisões por case fold, raiz/irmãos, ciclos, vínculos e comparação conservadora de audiência, com testes unitários. Sem migration, rota, UI, alteração de título ou movimento de bytes. Política candidata na ADR 0005.
 
+- Listagem de cofres próprios e compartilhados comigo, com papel direto efetivo e atualização manual de acessos. Interface serializa operações e fecha contexto após 401/403/404; rascunho sujo oculto até descarte confirmado, sem recuperação automática. Sem convites, gestão de ACL ou links públicos. Testes Node nativos, sem novas dependências. Refs [#6](https://github.com/caiotomaza/cianita/issues/6).
+
 ### Alterado
 
 - Governança de entregas: changelog obrigatório, rastreabilidade, revisão documental e evidências por SHA; sincronização do estado alpha, riscos e implantação com as PRs integradas.

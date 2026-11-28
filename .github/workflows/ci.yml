@@ -48,6 +48,8 @@ jobs:
         run: npm ci --no-audit --no-fund
       - name: Auditar dependências JS
         run: npm audit --audit-level=high
+      - name: Testes unitários de frontend
+        run: npm test
       - name: Verificar tipos
         run: npm run typecheck
       - name: Build de frontend

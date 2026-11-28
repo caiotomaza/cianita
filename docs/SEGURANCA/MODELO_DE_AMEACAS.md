@@ -71,3 +71,7 @@ A resolução global de UUID antes da autorização distinguia nota existente no
 ## Interface e acesso obsoleto
 
 A apresentação usa apenas metadados do próprio vínculo retornados pelo servidor. Operações da interface são serializadas para não misturar respostas de cofres/notas; 401/403/404 encerram contexto privado observado, sem promessa de revogação instantânea em abas inativas. Rascunho sujo fica oculto em memória, sem recuperação implementada; recarregar acessos exige confirmação de descarte. Não criar autocomplete de usuários, grant ou link público enquanto D02 não for aprovada; prevenir enumeração e revalidar no backend a cada mutação. Risco de perda do rascunho ao fechar a página permanece.
+
+## Tarefa 10 — controles candidatos de preview e rascunho
+
+A PoC não é exposta a tráfego: Markdown intermediário jamais entregue; projeção de tags fixas sem atributos ativos, nenhum href/src, mídia externa ou HTML cru executável; caminhos candidatos não equivalem a autorização. A proteção ainda requer ensaio de navegador contra XSS/mXSS, CSP efetiva, ausência de tráfego externo, limites/DoS e validação de links/imagens pelo servidor após ACL. Não ativar por pressuposição. Rascunho em memória por contexto não é backup; perda de acesso observada elimina referências internas, não garante revogação instantânea ou apagamento físico. Não armazenar conteúdo em storage persistente, logs ou telemetria. Ver [editor](../ARQUITETURA/EDITOR_E_INTEROPERABILIDADE.md).

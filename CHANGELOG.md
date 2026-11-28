@@ -27,6 +27,8 @@ Registro de mudanças integradas em português brasileiro. A seção [Não lanç
 
 - Interface de laboratório modular em Vue, temas claro/escuro/sistema com preferência local por conta, abas de notas do cofre atual, filtro de títulos já autorizados, mensagens e datas PT-BR, foco visível e layout móvel. Revalidação da conta nas respostas privadas e proteção de página autenticada contra cache; sem novas permissões, schema ou dependências. D08 continua proposta, RF-18 permanece P3.
 
+- PoC isolada de preview Markdown GFM e rascunho versionado em memória: parser já travado no Composer, projeção de tags sem atributos, links/imagens inertes, comparação explícita de conflito, retenção em erro de protocolo, correção após 422, descarte e rejeição de respostas atrasadas. Testes Unit PHP/Node; sem ativação de UI/API, armazenamento persistente, dependências novas ou migração. Tarefa 10 parcial, refs [#3](https://github.com/caiotomaza/cianita/issues/3) e [#6](https://github.com/caiotomaza/cianita/issues/6).
+
 ### Alterado
 
 - Governança de entregas: changelog obrigatório, rastreabilidade, revisão documental e evidências por SHA; sincronização do estado alpha, riscos e implantação com as PRs integradas.
@@ -38,6 +40,8 @@ Registro de mudanças integradas em português brasileiro. A seção [Não lanç
 - Registra propostas de integridade de escopo, resolução auditada e idempotência de criação na ADR 0002; CI mantém provas separadas. Refs [#18](https://github.com/caiotomaza/cianita/pull/18).
 
 ### Corrigido
+
+- Preserva espaços, tabulações, CRLF/LF, Unicode e quebras finais do corpo Markdown nas rotas HTTP existentes, excluindo `body` de TrimStrings. Mantém normalização de títulos e revisões anteriores; regressão Feature de criação, edição, corpo vazio e hashes. Sem migração ou reconstrução de bytes já perdidos. Ref [#26](https://github.com/caiotomaza/cianita/pull/26).
 
 - Nega leitura, listagem e edição por vínculos com papel desconhecido, mantendo titularidade por owner_id e papéis viewer/editor. Refs [#6](https://github.com/caiotomaza/cianita/issues/6). Registros inválidos existentes deixam de conceder leitura; não são removidos nem promovidos.
 

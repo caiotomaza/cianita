@@ -116,3 +116,6 @@ PoC de análise e grafo em memória; não há tabela de tags, links ou proprieda
 
 ## Tarefa 17 — índice de busca candidato
 [ADR 0009](../DECISOES/0009-busca-autorizada.md): tabela temporária de laboratório com UUID nota, cofre, versão lógica, revisão, hash, título, título normalizado, trecho e tsvector ponderado; GIN e Btree. Nenhum schema persistente, ACL duplicada ou autoridade de acesso no índice. Rebuild por savepoint, versão/hash atuais cruzados nas consultas. Caminho, ACL por pasta/grupo, geração persistente, acervo e publicação concorrente pendentes.
+
+## Tarefa 18 — portabilidade
+Sem schema novo. Candidato de lote futuro: operação, ator, cofre, pasta, geração ACL/árvore, manifesto/hash, versões esperadas, quota/reserva e journal; estado não visível até commit verificado. Exportação: snapshot de versões, artefato privado, hash, expiração e geração ACL; não persistir ACL de terceiros no ZIP. Ver [ADR 0010](../DECISOES/0010-portabilidade-cofres.md).

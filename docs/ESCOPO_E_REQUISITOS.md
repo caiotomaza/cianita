@@ -82,3 +82,6 @@ RF-10 preservado; CX-RF-26/27/28–32, CX-RNF-01/05/07, T05/T08 provisórios/par
 
 ### Tarefa 17 — evidência delimitada
 RF-12 permanece P2; CX-RF-33 P1, CX-RNF-01/07/08, T01/T02 e D08 provisórios. PoC de FTS em índice temporário PostgreSQL, ACL direta, revisão/hash, rebuild, consulta e estado cliente candidato. Sem busca operacional, caminhos, grupos/pastas, acervo ou texto documental. Ver [ADR 0009](DECISOES/0009-busca-autorizada.md).
+
+### Tarefa 18 — portabilidade
+RF-11 e RNF-06 permanecem planejados/parciais. CX-RF-35–37, CX-RNF-01/07, T02/T05/T06 provisórios: manifesto, ZIP real, colisões, escopo e ticket candidatos; sem importação/exportação operacional, roundtrip em instância limpa ou ACL granular. [ADR 0010](DECISOES/0010-portabilidade-cofres.md); #5 aberta.

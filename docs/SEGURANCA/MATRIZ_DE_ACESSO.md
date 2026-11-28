@@ -68,3 +68,6 @@ Leitura/listagem/download e Range de documento ativo e committed somente com lei
 
 ## Tarefa 17 — busca candidata
 Laboratório cruza titularidade e papéis diretos viewer/editor atuais com escopo e versão/revisão/hash de nota ativa antes de retornar resultados, total e sugestões. Papel de grupo/gestão no pivot não concede leitura, não há ACL de grupo/pasta real. Busca ainda não é operação disponível; [ADR 0009](../DECISOES/0009-busca-autorizada.md).
+
+## Tarefa 18 — portabilidade em lote (proposta)
+Proprietário ativo ou admin delegado com capacidade específica e escopo verificado; editor/leitor/admin de instância sem concessão negados, embora a proposta permita download individual autorizado. Subárvore ainda não aceita na ADR 0006. PoC de projeção e ticket não altera VaultPolicy; revogação e expiração modeladas, sem operação ativa. Ver [ADR 0010](../DECISOES/0010-portabilidade-cofres.md).

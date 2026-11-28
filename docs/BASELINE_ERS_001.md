@@ -138,3 +138,7 @@ A sequência proposta não muda o [roadmap vigente](ROADMAP.md): F0 baseline/gov
 ## Registro de governança
 
 Consulta 28/11/2026: main default, develop integração, ambas sem proteção, rulesets vazios, exclusão automática desabilitada. PRs #11–13 mescladas em develop, heads ainda presentes; nenhuma PR aberta no início. A [issue #9](https://github.com/caiotomaza/cianita/issues/9) permanece aberta até configuração e limpeza verificadas; o acesso de integração ao endpoint de proteção retornou 403. A alteração documental não ativa regras. Ver [fluxo Git](DESENVOLVIMENTO/FLUXO_GIT_CI_CD.md), [DoD](DESENVOLVIMENTO/DEFINICAO_DE_PRONTO.md), [changelog](../CHANGELOG.md).
+
+## Atualização de rastreabilidade — tarefa 05 (PoC)
+
+CX-RF-02/07/08/09, CX-RNF-01/13 e T01/T02: proposta de invariantes de grupo/convite na [ADR 0004](DECISOES/0004-identidade-e-espacos.md), classe experimental pura e regressão de papéis inválidos por cofre. Não altera os IDs/prioridades da matriz histórica, não aprova D01/D02/D05, não implementa fluxo de convite, grupo/espaço, desativação, auditoria ou ACL; #6 permanece aberta.

@@ -46,3 +46,16 @@ flowchart LR
 ## Gatilhos de revisão
 
 Alterações em autenticação, papéis, notas, anexos, importação, backup, integração e rede exigem atualizar o modelo de ameaças e critérios de teste no mesmo PR. Documento vinculado à [matriz](MATRIZ_DE_ACESSO.md), [dados](DADOS_E_PRIVACIDADE.md) e [registro de riscos](../REGISTRO_DE_RISCOS.md).
+
+## Ameaças de grupos e convites (proposta)
+
+| Ameaça | Controle candidato ainda não operacional |
+| --- | --- |
+| IDOR de convite / outro destinatário | Vincular grupo e destinatário autenticado; releitura sob lock |
+| Replay / expiração concorrente | Transição condicional de pending e vínculo único na mesma transação |
+| Último proprietário / corrida de transferência | Serializar mutações do grupo, verificar estado final e conta ativa |
+| Escalada por gestor / acesso implícito | Papéis de gestão separados de ACL, negar escopo não suportado |
+| Revogação / job antigo | Revalidar conta, vínculo e concessão antes de operar/publicar |
+| Auditoria com dados privados | Alvos opacos, sem tokens ou conteúdo; D05 pendente |
+
+A [ADR 0004](../DECISOES/0004-identidade-e-espacos.md) registra regras candidatas; testes em memória não comprovam exclusividade, atomicidade, autorização HTTP ou auditoria de grupos. A regressão de cofre cobre somente ausência de concessão por papéis de grupo no pivot existente.

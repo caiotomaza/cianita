@@ -19,6 +19,8 @@ Registro de mudanças integradas em português brasileiro. A seção [Não lanç
 
 - Testes unitários e HTTP/PostgreSQL de papéis e revogação; smoke HTTP real de sessão pré-login, logout/CSRF, replay, resposta neutra e throttle. ADR 0004 proposta de identidade/espaço pessoal; sem administração web, recuperação de senha ou mudança de schema.
 
+- PoC de regras de grupos e convites (D01 não aprovada): transições temporais e por destinatário, proteção do último proprietário ativo, transferência candidata e separação de papéis de cofre. Testes unitários e ampliação da regressão HTTP de papéis inválidos. Refs [#6](https://github.com/caiotomaza/cianita/issues/6). Sem schema, endpoints, UI, concessões ou migração.
+
 ### Alterado
 
 - Governança de entregas: changelog obrigatório, rastreabilidade, revisão documental e evidências por SHA; sincronização do estado alpha, riscos e implantação com as PRs integradas.

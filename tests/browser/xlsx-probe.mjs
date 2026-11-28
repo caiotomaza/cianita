@@ -101,6 +101,8 @@ try {
         }
     });
     await send('Page.enable');
+    await send('Page.bringToFront');
+    await send('Emulation.setFocusEmulationEnabled', { enabled: true });
     await send('Network.enable');
     await send('Fetch.enable', { patterns: [{ urlPattern: 'http*' }] });
     await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
@@ -115,9 +117,9 @@ try {
     assert.equal(await evaluate('document.querySelector("[role=region]").clientWidth <= 390'), true);
     assert.equal(await evaluate('document.querySelector("th[scope=row]").textContent'), '1');
     async function activate(name) {
-        await evaluate('document.querySelector("[data-control='+name+']").focus();true');
-        await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
-        await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
+        assert.equal(await evaluate('document.querySelector("[data-control='+name+']").focus();document.activeElement.dataset.control'), name);
+        await send('Input.dispatchKeyEvent', { type: 'keyDown', key: ' ', code: 'Space', text: ' ', unmodifiedText: ' ', windowsVirtualKeyCode: 32, nativeVirtualKeyCode: 32 });
+        await send('Input.dispatchKeyEvent', { type: 'keyUp', key: ' ', code: 'Space', windowsVirtualKeyCode: 32, nativeVirtualKeyCode: 32 });
     }
     await activate('next-row');
     await until(() => evaluate('document.querySelector("th[scope=row]").textContent==="26"'), 'página 2');

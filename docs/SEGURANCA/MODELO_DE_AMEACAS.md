@@ -59,3 +59,7 @@ Alterações em autenticação, papéis, notas, anexos, importação, backup, in
 | Auditoria com dados privados | Alvos opacos, sem tokens ou conteúdo; D05 pendente |
 
 A [ADR 0004](../DECISOES/0004-identidade-e-espacos.md) registra regras candidatas; testes em memória não comprovam exclusividade, atomicidade, autorização HTTP ou auditoria de grupos. A regressão de cofre cobre somente ausência de concessão por papéis de grupo no pivot existente.
+
+## Árvore lógica e nomes (proposta)
+
+Colisões de Unicode/case, segmentos especiais, ciclos, ancestrais de outro cofre e mudança de audiência são riscos de integridade e autorização. A [ADR 0005](../DECISOES/0005-caminhos-logicos.md) registra validação candidata e necessidade de constraints, locks, revalidação de autorização, versão e prévia de links. Igualdade de mapas fornecidos não autoriza movimento; nomes lógicos nunca alimentam diretamente APIs de filesystem. Nenhum novo endpoint ou acesso foi habilitado.

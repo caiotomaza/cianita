@@ -36,7 +36,7 @@ Identidade e espaço pessoal (Tarefa 04) dependem dos gates de F0–F1 e aprova�
 
 - [ ] [#6](https://github.com/caiotomaza/cianita/issues/6): convites, gestão de membros e revogação imediata. Tarefa 05: PoC pura de regras de grupos; operação bloqueada por Tarefa 04, D01 e governança de grupos. Não equivale a grupos implementados.
 - [ ] Editor CodeMirror com preview Markdown sanitizado e acessível.
-- [ ] Pastas, links `[[...]]`, backlinks, tags e frontmatter sem conversão destrutiva.
+- [ ] Pastas, links `[[...]]`, backlinks, tags e frontmatter sem conversão destrutiva. Tarefa 06: PoC de árvore; D01, política de caminhos e dependências operacionais pendentes (ADR 0005).
 - [ ] Anexos com upload seguro, autorização e cotas.
 - [ ] [#5](https://github.com/caiotomaza/cianita/issues/5): importação/exportação interoperável e testes roundtrip.
 - [ ] Restauração de notas arquivadas na interface.

@@ -21,6 +21,8 @@ Registro de mudanças integradas em português brasileiro. A seção [Não lanç
 
 - PoC de regras de grupos e convites (D01 não aprovada): transições temporais e por destinatário, proteção do último proprietário ativo, transferência candidata e separação de papéis de cofre. Testes unitários e ampliação da regressão HTTP de papéis inválidos. Refs [#6](https://github.com/caiotomaza/cianita/issues/6). Sem schema, endpoints, UI, concessões ou migração.
 
+- PoC de caminhos lógicos e validação de árvore (RF-09): Unicode NFC, colisões por case fold, raiz/irmãos, ciclos, vínculos e comparação conservadora de audiência, com testes unitários. Sem migration, rota, UI, alteração de título ou movimento de bytes. Política candidata na ADR 0005.
+
 ### Alterado
 
 - Governança de entregas: changelog obrigatório, rastreabilidade, revisão documental e evidências por SHA; sincronização do estado alpha, riscos e implantação com as PRs integradas.

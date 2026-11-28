@@ -26,3 +26,7 @@ A PoC de laboratório da [ADR 0002](../DECISOES/0002-consistencia-de-notas.md) t
 Não há atomicidade entre banco e filesystem, nem garantia comprovada de fsync/queda de energia. Reconciliação nunca inventa bytes perdidos: integridade inválida exige investigação e backup pareado. Revisões legadas ainda não podem ser migradas pela aplicação. Não prometer recuperação de dados sem execução de testes PostgreSQL e crash real.
 
 Veja [ADR 0002](../DECISOES/0002-consistencia-de-notas.md), [modelo de dados](MODELO_DE_DADOS.md) e [runbook](../RUNBOOK.md).
+
+## Caminhos lógicos (proposta)
+
+A [ADR 0005](../DECISOES/0005-caminhos-logicos.md) separa nome e caminho lógico de UUID de nota/revisão. A PoC valida somente metadados fornecidos em memória, não lê nem move Markdown, não altera journal e não comprova integridade de disco. Associação futura à raiz exige snapshot pareado restaurado, inventário e verificação de hashes e referências; não renomear, excluir ou sobrescrever arquivos físicos.

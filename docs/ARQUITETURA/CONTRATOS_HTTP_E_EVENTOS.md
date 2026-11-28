@@ -74,3 +74,7 @@ Este JSON é **conceitual**; não há publicador hoje. Incluir corpo de nota som
 ## Política de evolução
 
 Somente publicar contrato público depois de ADR aceita, testes de segurança e exemplos em execução. Mudanças incompatíveis exigem nova versão, janela de transição e documentação de migração. Ver [ADR 0003](../DECISOES/0003-api-e-eventos.md) e [integrações](INTEGRACOES_E_AUTOMACOES.md).
+
+## Árvore lógica — contrato candidato (não publicado)
+
+A [ADR 0005](../DECISOES/0005-caminhos-logicos.md) propõe rotas internas por cofre, ID opaco da pasta, listagem paginada de filhos e operações de criação/renomeação/arquivamento/restauração com controle de versão. Não existem rotas de pastas nem contrato de resposta efetivo. Não retornar IDs/nomes fora da autorização; verificar origem/destino e audiência sob lock. Movimento não está habilitado; códigos candidatos 404/403 conforme política de ocultação, 409 para colisão/versão, 422 para nome inválido. Não usar nome lógico como caminho físico ou URL de arquivo.

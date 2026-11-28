@@ -14,7 +14,7 @@ Este é o registro **normativo do comportamento desejado**. Status reconciliados
 | RF-06 | Arquivar nota sem apagar arquivo; oferecer restauração pela interface | P1 | Arquivar e restaurar pelo backend implementados (#13); restauração na interface planejada |
 | RF-07 | Gestão de membros por convite, edição, remoção e revogação | P1 | Planejado; regras candidatas em PoC (sem fluxo operacional) — [#6](https://github.com/caiotomaza/cianita/issues/6) |
 | RF-08 | Editor Markdown com sintaxe, preview seguro, atalhos e acessibilidade | P1 | Texto simples implementado; editor avançado planejado |
-| RF-09 | Pastas, links `[[nota]]`, backlinks, tags e frontmatter preservados | P1 | Planejado |
+| RF-09 | Pastas, links `[[nota]]`, backlinks, tags e frontmatter preservados | P1 | Planejado; PoC de invariantes de árvore, sem pastas operacionais |
 | RF-10 | Upload/download de anexos privados com validação, cotas e políticas | P1 | Planejado |
 | RF-11 | Importar cofres Markdown/Obsidian e exportar ZIP/Markdown com verificação de roundtrip | P1 | Planejado — [#5](https://github.com/caiotomaza/cianita/issues/5) |
 | RF-12 | Busca textual autorizada e indexação reconstruível | P2 | Planejado |

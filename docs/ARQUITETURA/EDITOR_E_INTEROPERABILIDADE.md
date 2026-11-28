@@ -36,3 +36,7 @@ O formato interno atual `vaults/{id}/notes/{uuid}.md` **não equivale** à árvo
 Antes de importar arquivos compactados: controlar tamanho descompactado e contagem de entradas; rejeitar paths absolutos, `..`, links simbólicos que escapem do cofre, arquivos especiais e nomes conflitantes; verificar hashes/MIME/limites. A importação deve ser transacional ou recuperável, com preview e logs sem conteúdo privado. Exportações privadas exigem autorização atual no momento do download e expiração curta do artefato.
 
 **Critério de aceite:** roundtrip com fixtures de teste (pastas, links, Unicode, imagens, frontmatter, colisões, arquivo malicioso). Registrar incompatibilidades conhecidas em vez de declarar paridade com Obsidian. Ver [#5](https://github.com/caiotomaza/cianita/issues/5).
+
+## Política candidata de nomes e links
+
+Ver [ADR 0005](../DECISOES/0005-caminhos-logicos.md). NFC e case fold são proposta de chaves de colisão entre pastas, não transformação de título, conteúdo ou nome original importado. Colisões, nomes não representáveis e links ambíguos devem gerar relatório/prévia sem descarte ou renomeação automática. A PoC não resolve links, tags/frontmatter nem executa roundtrip; T06 permanece pendente.

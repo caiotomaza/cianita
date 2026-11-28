@@ -106,3 +106,6 @@ O ensaio de backup/restore do núcleo roda exclusivamente em CI descartável, co
 
 ## Tarefa 21 — homologação bloqueada
 Ver [relatório](DESENVOLVIMENTO/HOMOLOGACAO_ALPHA.md) e [matriz](MATRIZ_HOMOLOGACAO_ERS.md). Usar somente o [laboratório descartável](INFRAESTRUTURA/IMPLANTACAO_E_AMBIENTES.md); não instalar sobre dados importantes. O ensaio observacional `tests/integration/homologation_probe.py` exige CI/GITHUB_ACTIONS=true e CIANITA_HOMOLOGATION_LAB=1, app/db/redis saudáveis após smokes, porta local 8080 e dados sintéticos. Não mede metas de produção. Host externo não executado; backup_probe continua exclusivo de CI. Não abrir proxy remoto ou promover main.
+
+## Tarefa 22 — busca documental de laboratório
+CI=true, CIANITA_SEARCH_LAB=1 e banco descartável cianita_test: `vendor/bin/phpunit tests/Integration/DocumentIndexLabTest.php` após migrations de CI. Os probes PDF.js/DOCX/XLSX verificam corpus e projeção; `CIANITA_DOCUMENT_LAB=1 python3 tests/integration/document_queue_probe.py` exclusivamente CI/GITHUB_ACTIONS=true, Redis descartável sem rede. Não executar sobre instância real nem registrar texto/termos. Sem comando operacional de indexação. [ADR 0009](DECISOES/0009-busca-autorizada.md).

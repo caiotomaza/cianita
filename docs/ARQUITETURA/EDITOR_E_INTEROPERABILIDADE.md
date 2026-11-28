@@ -79,3 +79,6 @@ PoC de busca por título, tags/propriedades candidatas e texto de revisão Markd
 
 ## Tarefa 18 — portabilidade candidata
 PoC de inventário ZIP real, nomes/colisões NFC e case fold, prévia abort/skip, manifesto v1 e roundtrip de bytes sintéticos com verificação externa Python. Markdown e referências literais, PNG/JPEG/WebP em triagem; diretórios explícitos, sem .obsidian/plugins/scripts. Não há importação de pasta/ZIP operacional, resolução de referências, publicação ou exportação ativa; não é compatibilidade integral. Ver [ADR 0010](../DECISOES/0010-portabilidade-cofres.md).
+
+## Tarefa 22 — texto documental P2
+PoC isolada reaproveita texto PDF.js (PDF e PDF derivado DOCX) e projeção XLSX visível sem caches de fórmula, nomes de abas ou OCR. Documento rejeitado não fornece índice; texto simples para snippet. Sem busca operacional, arquivo real ou nova UI. [ADR 0009](../DECISOES/0009-busca-autorizada.md).

@@ -199,3 +199,6 @@ RF-13, RNF-07/10, CX-RNF-09–13 e T07: [ADR 0012](DECISOES/0012-backup-pareado-
 
 ### Tarefa 21 — auditoria integrada
 A [matriz de homologação](MATRIZ_HOMOLOGACAO_ERS.md) atualiza a evidência da baseline histórica sem substituir RF/RNF ou aprovar os CX. [Relatório](DESENVOLVIMENTO/HOMOLOGACAO_ALPHA.md): gate BLOQUEADO, D01–D08 propostos, T01–T09 parciais. A lacuna da tag PG móvel no job postgres-integrity é tratada pelo digest já usado em Compose.
+
+### Tarefa 22 — evidência candidata de texto documental
+CX-RF-34 P2, CX-RNF-01/03/07 e T02/T05: projeção PDF/DOCX/XLSX, FTS temporária, revogação direta e reserva Redis de laboratório conforme [ADR 0009](DECISOES/0009-busca-autorizada.md). Sem aprovação D02/D03/D04/D05/D06/D08, acervo persistente, scanner, fila/worker, ACL granular ou busca ativa.

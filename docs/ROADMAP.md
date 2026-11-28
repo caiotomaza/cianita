@@ -102,3 +102,6 @@ F3/P0 parcial: ensaio candidato de backup/restore do núcleo atual (também aten
 
 ### Tarefa 21 — gate integrado
 **BLOQUEADO:** [matriz](MATRIZ_HOMOLOGACAO_ERS.md) e [relatório](DESENVOLVIMENTO/HOMOLOGACAO_ALPHA.md). Integração 00–20 não representa implementação integral; preservar gates P0/P1, #3/#4/#5/#6/#9 e D01–D08. Meta `1.0.0-alpha.1` não homologada; nenhuma release/deploy.
+
+### Tarefa 22 — texto documental (F4/P2)
+PoC reversível e ensaios separados de extração, FTS e saturação de reservas; indexação operacional permanece diferida. [ADR 0009](DECISOES/0009-busca-autorizada.md). Nenhum P0/P1 ou gate de homologação desbloqueado.

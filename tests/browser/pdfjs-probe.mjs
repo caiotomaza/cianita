@@ -1,5 +1,6 @@
 // Chrome real, origem efêmera sem dados da aplicação; somente fixtures sintéticas.
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { spawn, spawnSync } from 'node:child_process';
 import { createServer } from 'node:http';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
@@ -123,6 +124,21 @@ try {
     assert.equal(external, 0, 'Tentativa de rede externa detectada');
     assert.equal(dialogs, 0, 'Ação JavaScript executada');
     assert.equal(protocolError, false);
+    const extracted = await evaluate('globalThis.documentTextLab');
+    for (const name of ['normal', 'scanned', 'active', ...(converted ? ['converted'] : [])]) {
+        const sourceHash = createHash('sha256').update(await readFile(join(root, 'fixtures/' + name + '.pdf'))).digest('hex');
+        const originalHash = name === 'converted' ? process.env.CIANITA_DOCUMENT_ORIGINAL_SHA256 : sourceHash;
+        assert.match(originalHash ?? '', /^[0-9a-f]{64}$/);
+        const input = {
+            format: name === 'converted' ? 'docx' : 'pdf', original_hash: originalHash, source_hash: sourceHash,
+            payload: extracted[name], approved: name !== 'active', expected: name === 'scanned' ? 'no_text' : 'ready',
+            contains: name === 'converted' ? ['cianita docx', 'tabela a', 'tabela b'] : name === 'normal' ? ['cianita probe'] : [],
+            excludes: [],
+        };
+        const probe = spawnSync('php', ['tests/integration/document_text_probe.php'], { input: JSON.stringify(input), timeout: 15000, maxBuffer: 4096 });
+        assert.equal(probe.status, 0, 'Projeção de texto sintético recusada');
+    }
+    console.log('APROVADO: projeção de texto PDF/DOCX quando presente, imagem sem OCR e fixture ativa sem indexação.');
     console.log('APROVADO: PDF.js real em Chrome, texto, zoom, imagem sem OCR, ações inertes, criptografado/inválido recusados e zero requisições externas observadas.');
 } finally {
     ws?.close();

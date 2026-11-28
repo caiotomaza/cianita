@@ -141,7 +141,8 @@ def main():
             timed_out = container(image_id, ["/bin/sh", "-c", "sleep 60 & wait"], data, 5)
             assert timed_out is None, "Timeout não observado"
             print("APROVADO: timeout encerra contêiner descartável e descendentes.", flush=True)
-            subprocess.run(["python3", "tests/integration/pdfjs_probe.py", str(derived)], check=True, timeout=180)
+            subprocess.run(["python3", "tests/integration/pdfjs_probe.py", str(derived)], check=True, timeout=180,
+                           env={**os.environ, "CIANITA_DOCUMENT_ORIGINAL_SHA256": initial})
         finally:
             run(["docker", "image", "rm", image])
 

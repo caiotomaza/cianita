@@ -76,3 +76,6 @@ RF-10 permanece parcial/planejado. CX-RF-25/26/28–32, CX-RNF-01/05/06, T05/T08
 
 ### Tarefa 15 — evidência delimitada
 RF-10 preservado. CX-RF-26/27/28–32, CX-RNF-01/06/07 e T05/T08 provisórios/parciais: validador candidato DOCX real, comando fixo, derivado e ensaio isolado. Sem upload, leitor operacional, reautorização HTTP/PG/Redis ou D03/D04 aprovadas. Ver [ADR 0008](DECISOES/0008-previews-isolados.md).
+
+### Tarefa 16 — evidência delimitada
+RF-10 preservado; CX-RF-26/27/28–32, CX-RNF-01/05/07, T05/T08 provisórios/parciais: parser XLSX limitado, valores armazenados, abas visíveis, chave/hash e paginação candidata, grade experimental e ensaio CI. Sem leitor operacional, upload, scanner, ACL/PG/Redis ou D03/D04 aprovadas. Ver [ADR 0008](DECISOES/0008-previews-isolados.md).

@@ -92,3 +92,6 @@ Não confiar em PDF ativo, parser ou URLs; negar ações, scripting, anexos, for
 
 ## Tarefa 15 — OOXML e conversor
 Rejeitar partes desconhecidas, DTD/XXE, campos/DDE, links externos, macros, arquivos especiais e excesso de expansão antes de conversão; não confiar somente em extensão, MIME ou configurações do LibreOffice. Sandbox de laboratório sem rede e mounts, com perfil exclusivo e limites. Validação de saída, ACL, scanner, TOCTOU, isolamento host e corpus amplo não homologados. Ver [ADR 0008](../DECISOES/0008-previews-isolados.md).
+
+## Tarefa 16 — XLSX
+Negar partes e relações desconhecidas, DTD/XXE, macros, DDE, links, fórmulas externas, expansão e células acima do limite; sem motor de cálculo, HTML, URL ou exportação Office. Visibilidade de aba não equivale a ACL; cache visível pode conter informação previamente calculada e original autorizado contém ocultas. Revalidar acesso e versão/hash por página, nunca confiar em projeção do cliente. Sandbox e grade de laboratório sem ativação; ver [ADR 0008](../DECISOES/0008-previews-isolados.md).

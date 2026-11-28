@@ -120,3 +120,6 @@ pdf-viewer-candidate.test.mjs: escopo/flags, tickets obsoletos, páginas, zoom/p
 
 ## Tarefa 15 — leitor DOCX
 DocxPackageCandidateTest usa ZIP/XML sintético real com casos positivos, macro, XXE, DDE, links, partes desconhecidas, limites e hash; DocxConversionCandidateTest cobre argv, hash, chave, falha e reautorização candidata. docx_probe.py executa corpus sintético, conversão Docker e verificação amostral Poppler/PDF.js; timeout com processo sintético. Sem integração de acervo, scanner, fila/ACL/Range real, corpus amplo ou auditoria a11y. Ver [ADR 0008](../DECISOES/0008-previews-isolados.md).
+
+## Tarefa 16 — XLSX
+XlsxPackageCandidateTest e XlsxGridCandidateTest: ZIP/XML real sintético, cache/ausência, tipos, datas, texto, ocultas, conteúdo hostil, limites e autorização candidata por página. xlsx-grid-candidate.test.mjs: texto literal, tipos, serial e rótulos. xlsx_probe.py executa parser em contêiner isolado por fixture; xlsx-probe.mjs testa grade real em Chrome com viewport 390px, teclado, zoom, abas, revogação sintética e ausência de requisições externas observadas. Sem E2E operacional de ACL/HTTP/PG/Redis, teste real de timeout do parser ou auditoria a11y integral. Ver [ADR 0008](../DECISOES/0008-previews-isolados.md).

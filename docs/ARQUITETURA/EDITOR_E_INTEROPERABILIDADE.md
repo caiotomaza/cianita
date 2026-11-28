@@ -70,3 +70,6 @@ Estado TS isolado por escopo/representação/versão/hash, paginação, zoom com
 
 ## Tarefa 15 — DOCX
 Leitura candidata via PDF derivado do LibreOffice local; ensaio de parágrafos, tabela, fonte Liberation Sans e imagem, sem edição/Office no cliente. Subconjunto OOXML estreito, sem campos/macros/links e sem fidelidade absoluta; partes comuns não suportadas serão recusadas. Sem leitor operacional; ver [ADR 0008](../DECISOES/0008-previews-isolados.md).
+
+## Tarefa 16 — XLSX
+Grade de laboratório paginada somente leitura de abas visíveis e valores armazenados; fórmulas não avaliadas, cache ausente indicado, valores numéricos lexicais, datas ISO e seriais com época. Não há fidelidade de layout Office, edição/exportação ou integração na UI. Subconjunto e limites em [ADR 0008](../DECISOES/0008-previews-isolados.md).

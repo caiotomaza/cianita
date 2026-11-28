@@ -108,3 +108,6 @@ pending/processing/available/failed/unsupported; chave de derivado vinculada ao 
 
 ## Tarefa 14 — leitor PDF (contrato candidato)
 Sem endpoint novo. Representação aprovada (original ou derivada) vinculada a escopo, versão, hash e geração de ACL; revalidar Range/download no servidor, sem URL pública/cache compartilhado. Estado frontend não autoriza. PDF criptografado/inválido/limites/indisponibilidade com mensagens fixas PT-BR, nunca stack trace. Revogação invalida contexto; bytes entregues não são recuperáveis. Ver [ADR 0008](../DECISOES/0008-previews-isolados.md).
+
+## Tarefa 16 — grade XLSX (contrato candidato)
+Nenhum endpoint novo. Projeção vinculada por chave de documento/cofre/versão/hash/renderizador/política e hash do derivado, apenas estado disponível e autorização atual em cada consulta de abas/página. Índices densos de abas visíveis, páginas limitadas, células {row,col,kind,value,cached}, valor literal ou nulo; ausência de cache distinta de vazio. Não retornar IDs, nomes, contagens, SST ou células exclusivas das ocultas; texto renderizado sem HTML. Revogação invalida próxima leitura, não recupera bytes já enviados. Fonte em memória do laboratório não é Gate. Ver [ADR 0008](../DECISOES/0008-previews-isolados.md).

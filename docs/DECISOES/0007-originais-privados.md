@@ -29,3 +29,6 @@ Sem tabela, migration, storage, rota, scanner, UI ou conversor; integração da 
 
 ## Tarefa 15 — subconjunto DOCX
 DocxPackageCandidate adiciona leitura real limitada de ZIP/XML de cópia privada, sem extração ou publicação; candidato não substitui quarentena/scan, ver [ADR 0008](0008-previews-isolados.md). DOCX não suportado não pode ser convertido; download do original depende de política aprovada e autorização. Derivado PDF nunca substitui bytes originais.
+
+## Tarefa 16 — XLSX candidato
+Parser limitado lê ZIP/XML real de cópia privada no sandbox e preserva hash do original. Projeção somente de abas visíveis sem expressão de fórmula; abas ocultas não são controle de autorização do arquivo original. Original não é alterado, download depende de política aprovada e Gate; ver [ADR 0008](0008-previews-isolados.md).

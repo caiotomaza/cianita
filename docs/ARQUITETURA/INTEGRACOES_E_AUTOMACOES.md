@@ -1,6 +1,6 @@
 # Integrações e automações — n8n
 
-**Estado:** planejamento. Não existe API com tokens de serviço nem webhooks na base alpha. Redis e worker no Docker são infraestrutura disponível, **não integração pronta**.
+**Estado:** planejamento com PoC isolada (tarefa 24). Não existe API com tokens de serviço nem webhooks na base alpha. Redis e worker no Docker são infraestrutura disponível, **não integração pronta**.
 
 ## Cenários de uso
 
@@ -50,3 +50,10 @@ Uma falha de n8n não pode bloquear nem reverter gravação de nota já confirma
 - Testes adversariais de escopo, replay, assinatura inválida, timeout e falhas de fila.
 
 Rastreabilidade: [#7](https://github.com/caiotomaza/cianita/issues/7), [ADR 0003](../DECISOES/0003-api-e-eventos.md), [ameaças](../SEGURANCA/MODELO_DE_AMEACAS.md).
+
+## Workflow sintético — exemplo conceitual, não executável na alpha
+
+1. Webhook n8n local recebe fixture de evento com IDs fictícios e versão; acesso de rede não equivale a autorização. Preservar corpo bruto, verificar HMAC e timestamp no receptor antes de interpretar JSON; reservar chave de deduplicação em armazenamento durável junto ao efeito. Não confiar em dados do evento para escolher URL ou cofre.
+2. Se evento novo, HTTP Request com credencial Bearer restrita de leitura (armazenamento de credenciais n8n, nunca no workflow exportado) consulta GET /api/v1/vaults/123/notes/00000000-0000-4000-8000-000000000002, somente após API autorizada. Não executar agora.
+3. Transformar dados sintéticos localmente. Para fluxo separado de escrita, exigir escopo create/write, versão esperada e chave de idempotência; não reenviar conflito/commit incerto automaticamente. 401/403/404 interrompem; 429 e falhas transitórias exigem política limitada. Desabilitar armazenamento de execuções com conteúdo/segredos e limitar acesso administrativo.
+4. Revogação, expiração ou perda de ACL interrompem novas consultas e entregas; não desfazem cópias anteriores. Sem n8n obrigatório, sem implantação, importação de workflow ou transmissão real. Ver [ADR 0003](../DECISOES/0003-api-e-eventos.md).

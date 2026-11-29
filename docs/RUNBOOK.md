@@ -109,3 +109,7 @@ Ver [relatório](DESENVOLVIMENTO/HOMOLOGACAO_ALPHA.md) e [matriz](MATRIZ_HOMOLOG
 
 ## Tarefa 22 — busca documental de laboratório
 CI=true, CIANITA_SEARCH_LAB=1 e banco descartável cianita_test: `vendor/bin/phpunit tests/Integration/DocumentIndexLabTest.php` após migrations de CI. Os probes PDF.js/DOCX/XLSX verificam corpus e projeção; `CIANITA_DOCUMENT_LAB=1 python3 tests/integration/document_queue_probe.py` exclusivamente CI/GITHUB_ACTIONS=true, Redis descartável sem rede. Não executar sobre instância real nem registrar texto/termos. Sem comando operacional de indexação. [ADR 0009](DECISOES/0009-busca-autorizada.md).
+
+## Tarefa 24 — automação não operacional
+
+Não cadastrar tokens ou destinos reais nem abrir egress/proxy. Unit: `vendor/bin/phpunit --testsuite Unit --filter '(ApiTokenCandidateTest|WebhookCandidateTest)'`; somente fixtures. Em incidente futuro, suspender worker/envios e revogar token/assinatura, preservar metadados saneados de auditoria, verificar ACL, rotação e cópias no n8n; não apagar outbox nem restaurar tokens revogados por snapshot. Procedimento operacional depende de implementação e ensaio. [ADR 0003](DECISOES/0003-api-e-eventos.md).

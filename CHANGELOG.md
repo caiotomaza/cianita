@@ -6,6 +6,8 @@ Registro de mudanças integradas em português brasileiro. A seção [Não lanç
 
 ### Adicionado
 
+- Tarefa 24 (F3/F4/P2): PoC desativada de escopos e validade de tokens, interseção com ACL atual, assinatura HMAC, classificação de duplicatas, destino HTTPS restrito e backoff. Sem rotas, credenciais reais, migrations, envio ou integração n8n. Refs [#7](https://github.com/caiotomaza/cianita/issues/7).
+
 - Tarefa 23 (F4/P2, CX-RF-24): PoC reversível de grafo por relações visíveis, outline Markdown por AST e favoritos por conta/cofre, com limites, invalidação por revogação observada e interface de laboratório por teclado. Sem dependências, schema, rotas, persistência ou ativação; RF-18 P3 e gate alpha preservados. Refs [#3](https://github.com/caiotomaza/cianita/issues/3), [#4](https://github.com/caiotomaza/cianita/issues/4) e [#6](https://github.com/caiotomaza/cianita/issues/6).
 
 - Tarefa 22 (F4/P2, CX-RF-34): PoC reversível de projeção textual PDF/DOCX/XLSX, FTS PostgreSQL temporária com autorização atual, rebuild por escopo e ensaio Redis de reservas concorrentes; sem OCR, caches de fórmulas, busca/worker ativos, migrations ou alteração de dependências. Gate alpha continua bloqueado; escopo e limites dependem de aprovação. Refs [#3](https://github.com/caiotomaza/cianita/issues/3), [#4](https://github.com/caiotomaza/cianita/issues/4) e [#6](https://github.com/caiotomaza/cianita/issues/6).

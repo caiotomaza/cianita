@@ -110,3 +110,7 @@ Texto extraído é conteúdo privado; não registrar texto, termos, trechos ou n
 
 ## Tarefa 23 — grafo e preferências
 Filtrar antes de resolver e serializar; sem grau, contagem, nomes ou arestas do universo privado, sem aliases/caminhos brutos. Preferências de outro ator/cofre negadas; revogação observada limpa cliente, resposta tardia recusada. Risco residual de corrida em voo, timing, origem incompleta e retenção de preferências; D01/D02/D05/D08 pendentes. [ADR 0005](../DECISOES/0005-caminhos-logicos.md).
+
+## Tarefa 24 — automação (PoC)
+
+Token roubado, escopo lateral, revogação após enqueue, replay, duplicação, DNS rebinding e redirecionamento são ameaças. Candidato restringe ação/cofre/pasta, interseção de ACL fornecida, expiração e hash, HMAC/janela, classificação de duplicatas e destinos HTTPS exatos com IP global. Sem transporte, não comprova bloqueio de egress, reserva atômica ou consistência de revogação concorrente. Não registrar headers, corpo, URL privada, segredo ou hash de token; auditoria futura apenas ator/alvo opaco, ação, resultado e instante. [ADR 0003](../DECISOES/0003-api-e-eventos.md).

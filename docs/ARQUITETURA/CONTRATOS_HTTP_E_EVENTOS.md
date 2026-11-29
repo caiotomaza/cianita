@@ -120,3 +120,9 @@ Nenhuma rota publicada. Futuras prévias/importações exigem sessão/CSRF, capa
 
 ## Tarefa 19 — hardening HTTP local
 Host não-loopback recebe 403 neutro antes de rotas; sem novo endpoint. No-store e CSP de mesma origem em respostas Laravel; sem CORS. A readiness é CLI, não expõe dependências em HTTP. MFA e trilha de auditoria não publicadas. Ver [ADR 0011](../DECISOES/0011-hardening-operacional.md).
+
+## Tarefa 24 — contrato candidato de automação (não publicado)
+
+Nenhuma rota nova; `/api/v1/vaults/{vault}/notes` continua proposta. Bearer com segredo de 256 bits, escopos read/create/write, expiração exclusiva, ACL atual por ação e objeto; pasta exata na PoC. Paginação limitada antes de serializar, rate limit por token/ator e IP (política pendente). Proposta de erros 401 credencial inválida, 403 ação negada, 404 objeto fora do escopo, 409 conflito/idempotência divergente, 429 limite, 503 indisponível, no-store; não são contrato ativo. Sem token em URL ou resposta após emissão inicial. 
+
+Cabeçalhos candidatos: X-Cianita-Subscription, X-Cianita-Event, X-Cianita-Timestamp (segundos UTC), X-Cianita-Signature (hex HMAC-SHA256). Mensagem exata: v1 + LF + subscription UUID + LF + event UUID + LF + timestamp decimal + LF + bytes brutos do JSON. Corpo limitado a 4096 bytes no ensaio, sem título/texto/caminho. Verificar assinatura e janela antes da reserva única durável por subscription/event; corpo divergente é conflito, repetição idêntica não reaplica efeito. Sem endpoint/receptor ativo. [ADR 0003](../DECISOES/0003-api-e-eventos.md).

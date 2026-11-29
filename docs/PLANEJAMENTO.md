@@ -115,3 +115,5 @@ A [ERS CIANITA-ERS-001 rev. 0.1](BASELINE_ERS_001.md) propõe decomposição de 
 **Tarefa 22 (F4/P2):** PoC e ensaios isolados de texto documental; escopo de operação permanece diferido, condicionado à aprovação formal e aos bloqueadores #3/#4/#6. [ADR 0009](DECISOES/0009-busca-autorizada.md).
 
 **Tarefa 23 (F4/P2):** navegação candidata por lista de adjacência, outline e favoritos; operação diferida, sem promoção de RF-18 ou gate alpha. [ADR 0005](DECISOES/0005-caminhos-logicos.md).
+
+**Tarefa 24 (F3/F4/P2):** regras candidatas de API/eventos sem ativação. Completar #3/#4/#6 e gate operacional antes de expor automações; #7 permanece aberta. [ADR 0003](DECISOES/0003-api-e-eventos.md).

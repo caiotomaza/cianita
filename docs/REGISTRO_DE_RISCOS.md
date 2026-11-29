@@ -35,3 +35,5 @@ Cada risco deve ter issue/controle verificável, status e evidência de encerram
 **Tarefa 22:** R-03/R-06 permanecem abertos; projeção isolada, filtro atual e limites de laboratório reduzem incerteza, não homologam scanner, ACL concorrente, fila real ou parser em produção. Índice e derivados são privados; risco de logs, corrupção, saturação e revogação em voo permanece. [ADR 0009](DECISOES/0009-busca-autorizada.md).
 
 **Tarefa 23:** R-03 e R-08 continuam abertos. A projeção de relações só usa notas visíveis; evitar inferência por grau/contagens globais, preferências de outra conta, cache e resposta tardia. Faltam ACL granular operacional, concorrência, retenção de favoritos e auditoria de acessibilidade. [ADR 0005](DECISOES/0005-caminhos-logicos.md).
+
+**Tarefa 24:** R-07 permanece crítico e aberto. Regras candidatas sem transporte ou persistência; risco de replay concorrente, DNS rebinding, vazamento no n8n, restore de credencial revogada e corrida de autorização não encerrado. [ADR 0003](DECISOES/0003-api-e-eventos.md).

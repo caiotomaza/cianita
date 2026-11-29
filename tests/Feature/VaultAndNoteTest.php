@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Models\Vault;
 use App\Policies\VaultPolicy;
 use App\Support\Experimental\ApiTokenCandidate;
+use App\Support\Experimental\WebhookCandidate;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -381,6 +382,7 @@ class VaultAndNoteTest extends TestCase
             ->assertUnprocessable();
         $this->getJson($url)->assertOk()->assertJsonPath('data.body', '');
     }
+
     public function test_candidate_token_cannot_override_current_vault_policy_after_revocation(): void
     {
         $owner = User::factory()->create();
@@ -399,7 +401,9 @@ class VaultAndNoteTest extends TestCase
         $vault->members()->updateExistingPivot($actor->id, ['role' => 'viewer']);
         $this->assertFalse($token->permits($raw, $actor->id, $vault->id, null, 'write', 150, true, false, $capabilities($vault)));
         $this->assertTrue($token->permits($raw, $actor->id, $vault->id, null, 'read', 150, true, false, $capabilities($vault)));
+        $this->assertSame(10, WebhookCandidate::retryDelay(1, 3, 10, 30, $policy->view($actor, $vault), true));
         $vault->members()->detach($actor->id);
+        $this->assertNull(WebhookCandidate::retryDelay(1, 3, 10, 30, $policy->view($actor, $vault), true));
         $this->assertFalse($token->permits($raw, $actor->id, $vault->id, null, 'read', 150, true, false, $capabilities($vault)));
         $this->actingAs($actor)->getJson('/api/v1/vaults/'.$vault->id.'/notes')->assertNotFound();
     }

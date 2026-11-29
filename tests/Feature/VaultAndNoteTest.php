@@ -5,6 +5,9 @@ namespace Tests\Feature;
 use App\Models\Note;
 use App\Models\User;
 use App\Models\Vault;
+use App\Policies\VaultPolicy;
+use App\Support\Experimental\ApiTokenCandidate;
+use App\Support\Experimental\WebhookCandidate;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -378,5 +381,30 @@ class VaultAndNoteTest extends TestCase
         $this->putJson($url, ['title' => '   ', 'body' => 'Nao gravar', 'version' => 3])
             ->assertUnprocessable();
         $this->getJson($url)->assertOk()->assertJsonPath('data.body', '');
+    }
+
+    public function test_candidate_token_cannot_override_current_vault_policy_after_revocation(): void
+    {
+        $owner = User::factory()->create();
+        $actor = User::factory()->create();
+        $vault = Vault::query()->create(['name' => 'Sintetico', 'owner_id' => $owner->id]);
+        $other = Vault::query()->create(['name' => 'Outro', 'owner_id' => $owner->id]);
+        $vault->members()->attach($actor->id, ['role' => 'editor']);
+        $raw = str_repeat('a', 64);
+        $token = ApiTokenCandidate::fromRecord(ApiTokenCandidate::digest($raw), $actor->id, $vault->id, null, ['read', 'write'], 100, 200);
+        $policy = new VaultPolicy;
+        $capabilities = static function (Vault $target) use ($actor, $policy): array {
+            return array_merge($policy->view($actor, $target) ? ['read'] : [], $policy->update($actor, $target) ? ['write'] : []);
+        };
+        $this->assertTrue($token->permits($raw, $actor->id, $vault->id, null, 'write', 150, true, false, $capabilities($vault)));
+        $this->assertFalse($token->permits($raw, $actor->id, $other->id, null, 'read', 150, true, false, $capabilities($other)));
+        $vault->members()->updateExistingPivot($actor->id, ['role' => 'viewer']);
+        $this->assertFalse($token->permits($raw, $actor->id, $vault->id, null, 'write', 150, true, false, $capabilities($vault)));
+        $this->assertTrue($token->permits($raw, $actor->id, $vault->id, null, 'read', 150, true, false, $capabilities($vault)));
+        $this->assertSame(10, WebhookCandidate::retryDelay(1, 3, 10, 30, $policy->view($actor, $vault), true));
+        $vault->members()->detach($actor->id);
+        $this->assertNull(WebhookCandidate::retryDelay(1, 3, 10, 30, $policy->view($actor, $vault), true));
+        $this->assertFalse($token->permits($raw, $actor->id, $vault->id, null, 'read', 150, true, false, $capabilities($vault)));
+        $this->actingAs($actor)->getJson('/api/v1/vaults/'.$vault->id.'/notes')->assertNotFound();
     }
 }

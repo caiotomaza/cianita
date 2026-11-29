@@ -97,3 +97,6 @@ RF-13, RNF-07/10, CX-RNF-09–13 e T07 parcialmente cobertos por ensaio do núcl
 
 ### Tarefa 22 — texto documental opcional
 RF-12 P2 preservado; CX-RF-34 P2 e CX-RNF-01/03/07, T02/T05 provisórios/parciais. PoC de extração, índice temporário e reservas isoladas; busca documental operacional diferida e D08 não aprovada. Sem efeito sobre gate alpha. [ADR 0009](DECISOES/0009-busca-autorizada.md).
+
+### Tarefa 24 — API e automações
+RF-14/15 permanecem P2 planejados, com PoC pura de token/assinatura/destino/deduplicação/retry. RNF-01/02, CX-RF-13, CX-RNF-01/03/13 provisórios e parciais; sem API, tokens emitidos, outbox, auditoria ou n8n ativo. #7 aberta. [ADR 0003](DECISOES/0003-api-e-eventos.md).

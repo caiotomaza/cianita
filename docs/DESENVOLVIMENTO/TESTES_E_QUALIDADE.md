@@ -146,3 +146,7 @@ DocumentTextCandidateTest verifica texto/no_text, autorização, hash/versão, c
 
 ## Tarefa 23 — navegação opcional
 NavigationCandidateTest e navigation-candidate.test.mjs: isolamento, arestas deduplicadas, outline, favoritos, limites e estado. NavigationPostgresLabTest: ACL direta atual, outra conexão READ COMMITTED, hashes e nova leitura após revogação; grupo/pasta e preferências apenas fixtures. navigation-probe.mjs: Chrome real, corpus 64 nós, teclado/foco, texto literal, revogação simulada. Não é homologação de UI ativa ou ACL granular. [ADR 0005](../DECISOES/0005-caminhos-logicos.md).
+
+## Tarefa 24 — automação experimental
+
+ApiTokenCandidateTest e WebhookCandidateTest (Unit PHP) cobrem escopos, ACL atual fornecida, conta/cofre/pasta cruzados, validade/revogação, assinatura, janela, alteração de bytes, destinos inválidos/IPs mistos, duplicação e backoff. VaultAndNoteTest acrescenta ensaio com Policy real e vínculo reavaliado após downgrade/revogação, em SQLite e job PostgreSQL existente. Sem HTTP externo, Redis de dedup/rate limit, outbox concorrente, egress efetivo ou workflow n8n em execução; estes continuam critérios da #7, não homologados. [ADR 0003](../DECISOES/0003-api-e-eventos.md).

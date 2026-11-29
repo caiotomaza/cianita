@@ -108,3 +108,6 @@ PoC reversível e ensaios separados de extração, FTS e saturação de reservas
 
 ### Tarefa 23 — grafo, outline e favoritos (F4/P2)
 PoC reversível de navegação por relações visíveis, outline da AST e preferências por conta/cofre; sem ativação, D08 não aprovada e bloqueadores #3/#4/#6 mantidos. [ADR 0005](DECISOES/0005-caminhos-logicos.md).
+
+### Tarefa 24 — API e n8n (F3/F4/P2)
+PoC reversível de regras de token e webhook; API externa e automações permanecem diferidas. #7 aberta, decisão específica, ACL, recuperação, auditoria e gate alpha bloqueados. [ADR 0003](DECISOES/0003-api-e-eventos.md).

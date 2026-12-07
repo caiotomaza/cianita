@@ -12,6 +12,11 @@ Estas regras orientam contribuições humanas e agentes de desenvolvimento.
 - **Após merge confirmado em `develop`:** verificar integração e checks no SHA correto, então excluir a branch curta local/remota. Preferir a opção nativa do GitHub **Automatically delete head branches**; sua configuração e a limpeza das branches antigas estão pendentes na [issue #9](https://github.com/caiotomaza/cianita/issues/9). Não excluir a branch em caso de PR apenas fechada ou merge pendente.
 - Commits no padrão Conventional Commits, **descrições em português**: `feat: adiciona criação de cofres`, `fix: valida acesso por cofre`.
 
+## Identidade e pesquisa de produto
+
+- Apresentar a Cianita como plataforma independente de gestão de conhecimento e acervos Markdown self-hosted. Não descrevê-la como clone, versão web ou derivação de produto de terceiros. Preservar referências técnicas de interoperabilidade, fontes de pesquisa, atribuições, licenças e histórico.
+- Usar [pesquisa comparativa](docs/PESQUISA/ESTUDO_OBSIDIAN.md) e [proposta de UX](docs/PESQUISA/PROPOSTA_UX_CIANITA.md) como referências não normativas. Não copiar código, ativos, marcas ou identidade visual de terceiros; não presumir paridade de funções ou aprovação de requisitos/ADRs. Toda adoção deve seguir requisitos, permissões, recuperação e testes do projeto.
+
 ## Arquitetura e regras
 
 - Monólito modular Laravel com apresentação Vue/TypeScript. Não criar microsserviços antes de haver necessidade real.

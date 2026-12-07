@@ -57,6 +57,8 @@ Registro de mudanças integradas em português brasileiro. A seção [Não lanç
 
 ### Alterado
 
+- Documentação de produto: posicionamento independente da Cianita, pesquisa pública comparativa de experiências de gestão de conhecimento e proposta própria de UX com fluxos, componentes, limites de autorização e critérios de teste. Referências técnicas de interoperabilidade e atribuições preservadas; nenhuma funcionalidade, prioridade, ADR ou licença alterada.
+
 - Governança de entregas: changelog obrigatório, rastreabilidade, revisão documental e evidências por SHA; sincronização do estado alpha, riscos e implantação com as PRs integradas.
 
 - CI executa testes unitários do manifesto experimental, sem substituir auditoria ou integração. Refs [#16](https://github.com/caiotomaza/cianita/pull/16).

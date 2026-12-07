@@ -12,6 +12,10 @@
 - **Engenharia:** [convenções de código](DESENVOLVIMENTO/PADROES_DE_CODIGO.md), [testes](DESENVOLVIMENTO/TESTES_E_QUALIDADE.md) e [Git/CI/CD](DESENVOLVIMENTO/FLUXO_GIT_CI_CD.md).
 - **Operação:** [runbook](RUNBOOK.md), [Docker](INFRAESTRUTURA/TOPOLOGIA_DOCKER.md), [configuração/segredos](INFRAESTRUTURA/CONFIGURACAO_E_SEGREDOS.md) e [backup/restauração](INFRAESTRUTURA/BACKUP_E_RESTAURACAO.md).
 
+## Pesquisa de produto e UX
+
+Consultar [estudo comparativo](PESQUISA/ESTUDO_OBSIDIAN.md) e [proposta de experiência própria](PESQUISA/PROPOSTA_UX_CIANITA.md) para desenvolver editor, navegação, acervo e fluxos de recuperação. São referências não normativas, subordinadas à ERS, às ADRs e aos gates de integridade/autorização. Não transformar padrões de terceiros em dependência ou copiar identidade visual.
+
 ## Estrutura real e limites entre camadas
 
 | Local | Responsabilidade no código atual | Evolução permitida |

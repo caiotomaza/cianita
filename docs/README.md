@@ -38,6 +38,13 @@ O índice abaixo continua sendo a navegação canônica. Não criar uma segunda 
 6. [Glossário](GLOSSARIO.md) — terminologia usada nos documentos.
 7. [Guia do usuário — cofres e compartilhamentos atuais](GUIA_DO_USUARIO.md).
 
+### Pesquisa e experiência de uso (referência não normativa)
+
+- [Estudo comparativo do Obsidian](PESQUISA/ESTUDO_OBSIDIAN.md) — comportamento documentado, interface, jornadas, limitações, referências públicas e distinção de arquitetura.
+- [Proposta de UX da Cianita](PESQUISA/PROPOSTA_UX_CIANITA.md) — arquitetura de informação, wireframes próprios, design system candidato, fluxos, estados, acessibilidade e plano de validação.
+
+A pesquisa não é especificação de requisitos, aprovação de D01–D08, obrigação de paridade, nem evidência de implementação. Consulte [visão do produto](VISAO_DO_PRODUTO.md) e [requisitos](ESCOPO_E_REQUISITOS.md) antes de qualquer adoção.
+
 ### Arquitetura e dados
 
 - [Visão de arquitetura](ARCHITECTURE.md) — componentes, fluxos e limites técnicos.

@@ -61,3 +61,7 @@ Não definir metas de desempenho numéricas sem carga representativa e máquina 
 ## Ampliação de escopo em revisão
 
 A [baseline candidata CIANITA-ERS-001](BASELINE_ERS_001.md) propõe espaços pessoais e coletivos, grupos, ACL por pasta, acervo de originais privados com leitores PDF/DOCX/XLSX somente leitura, temas e busca básica. Não é aprovação de D01–D08 nem substituição do MVP vigente. Sem SaaS, edição Office, nuvem obrigatória ou compatibilidade com plugins. Preservar AGPL-3.0-only.
+
+## Compromissos obrigatórios de evolução
+
+Os objetivos aprovados estão em [regras de produto](REGRAS_DO_PRODUTO.md): gestão completa de identidades/grupos e permissões de cofre/pasta; workspace web ágil e responsivo, com experiência próxima a padrões de interação de ferramentas maduras de Markdown e identidade própria; importação/exportação por usuário/cofre/pasta; engenharia sustentável e runtime exclusivamente Docker/Compose, com HTTPS e protocolos atuais. [Guia de design](DESIGN/PADROES_DE_INTERFACE.md). Não representam recursos disponíveis nem aprovação de detalhes pendentes.

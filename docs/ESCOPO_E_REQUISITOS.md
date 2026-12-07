@@ -100,3 +100,7 @@ RF-12 P2 preservado; CX-RF-34 P2 e CX-RNF-01/03/07, T02/T05 provisórios/parciai
 
 ### Tarefa 24 — API e automações
 RF-14/15 permanecem P2 planejados, com PoC pura de token/assinatura/destino/deduplicação/retry. RNF-01/02, CX-RF-13, CX-RNF-01/03/13 provisórios e parciais; sem API, tokens emitidos, outbox, auditoria ou n8n ativo. #7 aberta. [ADR 0003](DECISOES/0003-api-e-eventos.md).
+
+## Regras transversais aprovadas em 07/12/2026
+
+O [contrato RP-01–06](REGRAS_DO_PRODUTO.md) é obrigatório para evolução e aceite do produto inicial. Aprova gestão de usuários/grupos/ACL de pasta, UX responsiva e temas básicos, portabilidade em escopos usuário/cofre/pasta, engenharia DevOps e runtime exclusivamente Docker com HTTPS/protocolos modernos. RP mapeia RF/RNF/CX e testes sem substituir IDs, evidência ou prioridades históricas; decisões técnicas e demais itens D01–D08 seguem abertos conforme baseline. A matriz anterior permanece um snapshot histórico; sua revisão de aceite deve contemplar os RP antes da homologação. Não marcar implementação ou P0/P1 como concluídos por atualização documental.

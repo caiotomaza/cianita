@@ -54,3 +54,11 @@ Ver [qualidade](TESTES_E_QUALIDADE.md), [roadmap](../ROADMAP.md) e [riscos](../R
 
 ## Gate integrado da tarefa 21
 A [matriz de 97 IDs](../MATRIZ_HOMOLOGACAO_ERS.md) e o [relatório](HOMOLOGACAO_ALPHA.md) registram BLOQUEADA. Verificador documental aprovado não é gate de produto aprovado. Exigir ausência de P0/P1 do escopo aceito, D01–D08 formalmente conciliadas, host alvo/upgrade/restore e T01–T09 completos antes de declarar candidata alpha executável. Nenhuma versão publicada.
+
+## Gate adicional de regras de produto (RP-01–06)
+
+- [ ] PR cita [RP aplicáveis](../REGRAS_DO_PRODUTO.md), RF/RNF/CX e critérios afetados; explicita lacunas e decisões técnicas pendentes.
+- [ ] Alteração de UI cumpre [guia de design](../DESIGN/PADROES_DE_INTERFACE.md), com evidências proporcionais de responsividade, a11y, estados, segurança e desempenho.
+- [ ] Mudança de portabilidade verifica escopo usuário/cofre/pasta conforme impacto, reautorização, roundtrip, original e falhas; exportação não é backup.
+- [ ] Mudança operacional preserva Docker como único runtime suportado, redes privadas, HTTPS e verificação dos protocolos no ponto de entrada.
+- [ ] Release de produto inicial exige RP completos, aceitos e rastreados na matriz de homologação além dos gates anteriores; PoC ou CI verde não satisfaz o contrato. P0/P1 aplicáveis permanecem bloqueadores.

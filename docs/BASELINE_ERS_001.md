@@ -205,3 +205,7 @@ CX-RF-34 P2, CX-RNF-01/03/07 e T02/T05: projeção PDF/DOCX/XLSX, FTS temporári
 
 ### Tarefa 23 — navegação opcional
 CX-RF-24 P2 e CX-RNF-01/05, T01/T08 parciais: grafo/outline/favoritos em snapshot candidato, ensaios de ACL direta, regras de grupos/pastas e interface descartável. RF-18 P3 preservado; D08 e ACL granular não aprovadas, sem persistência/ativação. [ADR 0005](DECISOES/0005-caminhos-logicos.md).
+
+## Adendo de decisão de objetivos — 07/12/2026
+
+O mantenedor definiu os [RP-01–06](REGRAS_DO_PRODUTO.md) como regras obrigatórias de evolução. Gestão de grupos/pastas, portabilidade por usuário/cofre/pasta, temas básicos e UX responsiva são objetivos aceitos; o restante do escopo e modelos técnicos D01–D08 não recebem aprovação automática. A matriz acima continua registrando a baseline candidata e suas prioridades históricas; nenhuma evidência foi promovida. Conciliar individualmente os CX/ADRs e atualizar matriz de homologação em trabalho de aceite.

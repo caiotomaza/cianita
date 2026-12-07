@@ -43,3 +43,7 @@
 5. Abrir PR para `develop`, validar checks do SHA correto, integrar e confirmar o resultado antes de excluir a branch.
 
 A licença permanece **AGPL-3.0-only**. Uma aprovação de CI isolada não comprova integridade dos dados, segurança de produção ou restauração.
+
+## Contratos obrigatórios de evolução
+
+Toda tarefa deve confrontar [RP-01–06](REGRAS_DO_PRODUTO.md) com RF/RNF e ADRs pertinentes. O [guia normativo de design](DESIGN/PADROES_DE_INTERFACE.md) orienta frontend, enquanto [padrões de código](DESENVOLVIMENTO/PADROES_DE_CODIGO.md) e [DoD](DESENVOLVIMENTO/DEFINICAO_DE_PRONTO.md) governam manutenção, validação e entrega.

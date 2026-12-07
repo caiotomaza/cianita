@@ -1,0 +1,12 @@
+# Testes visuais e evidências
+
+## Ensaios da fundação
+
+- npm test: [design-tokens.test.mjs](../../tests/frontend/design-tokens.test.mjs) verifica paletas, fallback CSS, fórmula sRGB e papéis de texto/controle/foco, além de [workspace-ui.test.mjs](../../tests/frontend/workspace-ui.test.mjs) para tema, painéis, precedência de estados e regressões existentes.
+- npm run typecheck e npm run build: Vue/TS e bundle real.
+- python3 scripts/smoke_browser.py: Chrome/CDP em CI com duas contas descartáveis, login, temas, contraste de tokens e elementos visíveis, foco por teclado, abertura/recolhimento, largura ajustável, filtro, abas, salvar nota sintética e isolamento de preferência. Viewports 320/375/768/1024/1440, orientação geométrica retrato/paisagem, reflow 640/320 e fonte 200%, alvo tátil por dimensão, reduced-motion e recursos HTTP locais.
+- CI integral: preservar PHP, PostgreSQL, Docker/Redis e probes de documentos; mudanças de UI não dispensam validação de regressões do núcleo.
+
+O navegador gera PNGs próprios de login vazio e workspace com dados sintéticos em temas e larguras selecionadas; arquivos e manifesto de SHA-256/medidas ficam em .artifacts/evidencias/design-system no runner, fora do Git. Consultar o job Docker do run para hashes e resultados; não capturar credenciais, notas reais, cookies, tokens, URLs de recursos privados ou HTML. A CI pode disponibilizar apenas esse conjunto sintético como artefato de retenção curta. Comparação automatizada de layout/contraste é regressão estrutural, não pixel-diff nem revisão visual humana completa.
+
+Os resultados só valem quando o run no commit exato estiver aprovado. Se qualquer teste falhar, registrar o erro e bloquear merge. Amostra não é certificação WCAG, não substitui leitor de tela ou teste de zoom real do navegador. Dimensões de alvo não provam interação touch real. Auditoria integrada 19/24 e medidas comparáveis de carga permanecem obrigatórias. Consultar [qualidade](../DESENVOLVIMENTO/TESTES_E_QUALIDADE.md) e [matriz](../MATRIZ_HOMOLOGACAO_ERS.md).

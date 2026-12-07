@@ -30,7 +30,7 @@ As prioridades RP são gates do contrato de produto inicial, sem reescrever retr
 
 ## RP-02/RP-03 — experiência e desempenho
 
-Aplicar [padrões de interface](DESIGN/PADROES_DE_INTERFACE.md). Abrir, navegar, pesquisar, editar e salvar com feedback imediato de estado e confirmação real de persistência; paginação/virtualização quando medida, processamento pesado em fila autorizada e UI responsiva. Sem confundir velocidade percebida com sucesso de gravação. Definir host, corpus e rede de referência antes de homologar metas de latência; medir p50/p95, erros, CPU/RAM e concorrência com dados sintéticos. Referências Web Vitals e método no guia de design; sem alegar metas alcançadas ou telemetria externa obrigatória.
+Aplicar [padrões de interface](DESIGN/PADROES_DE_INTERFACE.md) e [Design System](DESIGN/README.md). Abrir, navegar, pesquisar, editar e salvar com feedback imediato de estado e confirmação real de persistência; paginação/virtualização quando medida, processamento pesado em fila autorizada e UI responsiva. Sem confundir velocidade percebida com sucesso de gravação. Definir host, corpus e rede de referência antes de homologar metas de latência; medir p50/p95, erros, CPU/RAM e concorrência com dados sintéticos. Referências Web Vitals e método no guia de design; sem alegar metas alcançadas ou telemetria externa obrigatória.
 
 ## RP-04 — portabilidade completa
 

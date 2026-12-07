@@ -18,6 +18,8 @@ No desktop, permitir recolher/redimensionar painéis sem esconder ações essenc
 
 ## 2. Design system
 
+A [fundação 00A](README.md) e [ADR 0014](../DECISOES/0014-fundacao-design-system.md) consolidam tokens, componentes e critérios próprios. As regras abaixo continuam normativas; valores e contratos específicos estão nas notas vinculadas, não na pesquisa. Implementação da fundação não equivale a auditoria integral ou ativação das jornadas futuras.
+
 - Usar CSS custom properties semânticas e componentes Vue reutilizáveis. Separar tokens de superfície primária/secundária, texto primário/secundário, borda, acento, foco, perigo, sucesso e aviso. Evitar cores fixas nos componentes; garantir contrastes em todos os temas. A paleta final e fontes são decisões de design próprias, sujeitas a teste; não importar temas Obsidian.
 - Temas claro, escuro e sistema, sem piscar na inicialização quando tecnicamente possível. Preferência por conta, sem dados de conteúdo em storage local. Respeitar preferências de contraste e movimento reduzido. Fonte de UI local ou do sistema; monospace no código e fonte legível no editor. Sem CDN, fontes remotas ou telemetria obrigatória.
 - Escala de espaçamento consistente (base sugerida de 4 px, múltiplos de 4), raios e bordas reutilizáveis, hierarquia de títulos e tamanhos relativos. Layout compacto no desktop e alvos confortáveis para toque. Valores de tokens são ponto de partida, não métrica de uso comprovada.

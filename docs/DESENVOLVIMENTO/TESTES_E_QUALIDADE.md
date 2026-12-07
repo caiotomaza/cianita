@@ -160,3 +160,7 @@ ApiTokenCandidateTest e WebhookCandidateTest (Unit PHP) cobrem escopos, ACL atua
 ## Verificação estrutural
 
 `python3 scripts/check_repository_structure.py` valida caminhos Git sem colisões por capitalização e namespaces PHP PSR-4 nas camadas da aplicação e suites PHP. `python3 -m unittest discover -s tests/probes -p test_repository_structure.py` valida a ferramenta com casos positivos e negativos. Probes de integração ficam em tests/probes, separados de tests/Integration (PHPUnit); npm test continua em tests/frontend. Smoke HTTP e navegador em scripts/smoke_http.py e scripts/smoke_browser.py. A remoção de ExampleTest unitário tautológico não remove cobertura de domínio; o teste Feature de rotas passou a ApplicationRoutesTest, mantendo as duas verificações reais.
+
+## Gate documental atualizado (tarefa 00)
+
+A [matriz](../MATRIZ_HOMOLOGACAO_ERS.md) e HomologationMatrix preservam 97 IDs, aceitam estado de direção DECIDIDA/PARCIAL sem inferir implementação e verificam 12 RP/MOB com seis gates WEB bloqueados e seis MOBILE planejados. [ADR 0013](../DECISOES/0013-baseline-e-politica-alpha.md) separa T01–T09/P0/P1 de laboratório do gate físico; restore independente obrigatório, resultados no mesmo runner parciais. Validação no SHA exato, sem testes em máquina do operador.

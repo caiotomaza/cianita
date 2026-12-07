@@ -12,7 +12,7 @@
 
 ## Limitações
 
-A gestão de membros, concessões herdadas, transferência, grupos, pastas, auditoria e revogação concorrente ainda não estão disponíveis. Não editar banco manualmente como fluxo de compartilhamento; D02 permanece [proposta](DECISOES/0006-acl-cofres-pastas.md). A [issue #6](https://github.com/caiotomaza/cianita/issues/6) continua aberta.
+A gestão de membros, concessões herdadas, transferência, grupos, pastas, auditoria e revogação concorrente ainda não estão disponíveis. Não editar banco manualmente como fluxo de compartilhamento; A direção D02 foi decidida na [ADR 0013](DECISOES/0013-baseline-e-politica-alpha.md); [implementação granular](DECISOES/0006-acl-cofres-pastas.md) permanece pendente. A [issue #6](https://github.com/caiotomaza/cianita/issues/6) continua aberta.
 
 ## Temas e navegação de notas
 

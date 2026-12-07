@@ -11,7 +11,8 @@
 - [x] CI PHP, build de frontend e smoke test Docker no GitHub Actions.
 - [x] Documentação arquitetural e guias de contribuição.
 - [x] Registrar baseline candidata e changelog.
-- [ ] Conciliar D01–D08 antes das funcionalidades dependentes.
+- [x] Conciliar direção D01–D08 conforme ADR 0013 (não implica aceite técnico).
+- [ ] Resolver condições técnicas e parâmetros D03–D06 antes das funcionalidades dependentes.
 - [ ] Proteção efetiva das branches, configuração de exclusão automática e limpeza das refs já integradas ([#9](https://github.com/caiotomaza/cianita/issues/9)); documentar ≠ configurar.
 - [ ] Validar implantação em host limpo fora da CI.
 

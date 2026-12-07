@@ -56,7 +56,7 @@ Priorizar leitura e escrita, navegação orientada a tarefas, contexto de acesso
 
 - **Qualidade:** suíte de isolamento entre cofres executada em cada PR; falhas críticas abertas impedem release.
 - **Portabilidade:** testes de ida-e-volta entre importação/exportação preservam bytes de notas quando não há conversão declarada, e referências/anexos segundo matriz de compatibilidade.
-- **Recuperação:** teste de restauração em ambiente limpo sem perda além do RPO aceito; definir RPO/RTO mensurados antes da release.
+- **Recuperação:** teste de restauração em ambiente limpo sem perda além do RPO aceito; medir recuperação no laboratório antes da alpha; definir e medir RPO/RTO físicos antes da release estável.
 - **Operação:** healthchecks, alertas e auditoria não revelam conteúdos privados.
 - **Uso:** tarefas centrais (criar, abrir, editar, organizar e exportar) passam por testes de ponta a ponta e de acessibilidade.
 
@@ -64,7 +64,7 @@ Não definir metas de desempenho numéricas sem carga representativa e máquina 
 
 ## Ampliação de escopo em revisão
 
-A [baseline candidata CIANITA-ERS-001](BASELINE_ERS_001.md) propõe espaços pessoais e coletivos, grupos, ACL por pasta, acervo de originais privados com leitores PDF/DOCX/XLSX somente leitura, temas e busca básica. Não é aprovação de D01–D08 nem substituição do MVP vigente. Sem SaaS, edição Office, nuvem obrigatória ou compatibilidade com plugins. Preservar AGPL-3.0-only.
+A [baseline CIANITA-ERS-001](BASELINE_ERS_001.md), conciliada pela [ADR 0013](DECISOES/0013-baseline-e-politica-alpha.md), define a direção para espaços pessoais e coletivos, grupos, ACL por pasta, acervo de originais privados com leitores PDF/DOCX/XLSX somente leitura, temas e busca básica no produto inicial. Não constitui aceite técnico nem aprovação integral da ERS; a disponibilidade permanece condicionada aos gates. Sem SaaS, edição Office, nuvem obrigatória ou compatibilidade com plugins. Preservar AGPL-3.0-only.
 
 ## Compromissos obrigatórios de evolução
 

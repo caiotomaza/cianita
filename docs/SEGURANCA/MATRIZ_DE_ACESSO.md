@@ -50,13 +50,13 @@ Critério de pronto: comportamento no servidor + testes automatizados; não conf
 
 Na [ADR 0004](../DECISOES/0004-identidade-e-espacos.md), owner/manager/member referem-se à gestão do grupo, não à leitura de notas. O papel de grupo sozinho não é concessão de conteúdo. O modelo em memória exige vínculo efetivo ativo para visibilidade do grupo e proprietário ativo para alteração de outro membro; delegação a gestores ainda depende de decisão. Nenhum grupo/convite é operacional. A regressão HTTP verifica que owner/manager/member no pivot de cofre não concedem leitura ou edição.
 
-## Tarefa 07 — autorização e D02 candidata
+## Tarefa 07 — evidência histórica de autorização e D02 candidata
 
 Na alpha, a autorização do cofre precede a resolução da nota em leitura, edição, arquivamento e restauração. Sem capacidade na ação: 403 sem consultar a nota. Com capacidade: UUID inválido, nota ausente ou de outro cofre recebem 404; nota arquivada só é localizada para restauração. Ver [ADR 0006](../DECISOES/0006-acl-cofres-pastas.md). A matriz alvo P/A/E/L/I da ERS (p. 8) permanece proposta; a PoC não substitui VaultPolicy nem concede acesso de administrador/grupo/pasta.
 
 ## Tarefa 08 — apresentação dos vínculos existentes
 
-A listagem autorizada descreve somente o próprio acesso efetivo: proprietário (owned/owner), editor ou leitor por vínculo direto (direct/editor ou direct/viewer). Nenhuma relação de membros, herança, identidade de destinatário ou gestão de grants é retornada. A interface separa Meus cofres de Compartilhados comigo e permite atualizar os acessos; não é autoridade de autorização. D02 e emissão/revogação/transferência permanecem pendentes. Ver [guia](../GUIA_DO_USUARIO.md).
+A listagem autorizada descreve somente o próprio acesso efetivo: proprietário (owned/owner), editor ou leitor por vínculo direto (direct/editor ou direct/viewer). Nenhuma relação de membros, herança, identidade de destinatário ou gestão de grants é retornada. A interface separa Meus cofres de Compartilhados comigo e permite atualizar os acessos; não é autoridade de autorização. A direção D02 foi decidida pela [ADR 0013](../DECISOES/0013-baseline-e-politica-alpha.md); emissão/revogação/transferência e ACL persistida permanecem pendentes. Ver [guia](../GUIA_DO_USUARIO.md).
 
 ## Referências e propriedades (tarefa 11, proposta)
 
@@ -77,3 +77,7 @@ Leitura da trilha exige operador de instância ativo, capacidade explícita, rea
 
 ## Tarefa 23 — grafo, outline e favoritos (proposta)
 Leitura de nós/arestas e outline exige read atual por nota; favorito próprio admite proprietário/editor/leitor autorizados, nunca outro usuário ou cofre. Sem permissão pela preferência, sem divulgação de destino privado, grau global ou título de nota invisível. Revogação torna preferência invisível sem apagar registro interno. Grupo/pasta apenas AclCandidate de laboratório; ACL direta em PG real, não nova Policy/HTTP. [ADR 0005](../DECISOES/0005-caminhos-logicos.md).
+
+## Matriz-alvo decidida (D02)
+
+[ADR 0013](../DECISOES/0013-baseline-e-politica-alpha.md) formaliza concessões aditivas e ausência de deny por pasta; a matriz-alvo P/A/E/L/I da [ADR 0006](../DECISOES/0006-acl-cofres-pastas.md) orienta implementação, sem promover capacidades da matriz ativa. Reautorização transacional, delegação limitada e testes negativos são gates 08–09; administrador de instância não recebe conteúdo por seu papel.

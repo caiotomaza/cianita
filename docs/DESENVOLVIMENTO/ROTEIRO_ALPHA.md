@@ -1,10 +1,10 @@
 # Roteiro de integração operacional — Alpha (v2)
 
-**Planejamento**, não aprovação das decisões, nem release. Adaptação condensada do plano de 31 prompts v2 (29/11/2026) entregue ao mantenedor. Baseline histórica 0d9aaf247c1768771466603b42be729bbc912907; revalidar a cada tarefa. [Continuidade](CONTEXTO_E_CONTINUIDADE.md), [requisitos](../ESCOPO_E_REQUISITOS.md), [ERS candidata](../BASELINE_ERS_001.md), [roadmap](../ROADMAP.md), [matriz](../MATRIZ_HOMOLOGACAO_ERS.md). O roteiro não substitui critérios detalhados dos requisitos e não incorpora o arquivo externo de 333 KB na íntegra.
+**Planejamento operacional**, decisões delimitadas na ADR 0013; não é release nem aceite técnico. Adaptação condensada do plano de 31 prompts v2 (29/11/2026) entregue ao mantenedor. Baseline histórica 0d9aaf247c1768771466603b42be729bbc912907; revalidar a cada tarefa. [Continuidade](CONTEXTO_E_CONTINUIDADE.md), [requisitos](../ESCOPO_E_REQUISITOS.md), [ERS candidata](../BASELINE_ERS_001.md), [roadmap](../ROADMAP.md), [matriz](../MATRIZ_HOMOLOGACAO_ERS.md). O roteiro não substitui critérios detalhados dos requisitos e não incorpora o arquivo externo de 333 KB na íntegra.
 
 ## Política de execução
 
-O [contrato RP-01–07](../REGRAS_DO_PRODUTO.md) e [design normativo](../DESIGN/PADROES_DE_INTERFACE.md) integrados no #42 prevalecem sobre propostas de UX e ampliam critérios de aceite: gestão granular (05–09), portabilidade usuário/cofre/pasta (18), workspace responsivo e acessível (19), runtime exclusivamente Compose e HTTPS/protocolos (21), gates RP completos para produto inicial (24–26). Tarefa 00 concilia rastreabilidade e política de pré-release sem aprovar em bloco D01–D08. [Android Kotlin/APK](../MOBILE/CLIENTE_ANDROID.md) é evolução posterior com gate próprio; não depende de n8n nem bloqueia MVP web.
+O [contrato RP-01–07](../REGRAS_DO_PRODUTO.md) e [design normativo](../DESIGN/PADROES_DE_INTERFACE.md) integrados no #42 prevalecem sobre propostas de UX e ampliam critérios de aceite: gestão granular (05–09), portabilidade usuário/cofre/pasta (18), workspace responsivo e acessível (19), runtime exclusivamente Compose e HTTPS/protocolos (21), gates RP completos para produto inicial (24–26). Tarefa 00 concilia rastreabilidade e política de pré-release conforme ADR 0013, sem aprovar em bloco a ERS. [Android Kotlin/APK](../MOBILE/CLIENTE_ANDROID.md) é evolução posterior com gate próprio; não depende de n8n nem bloqueia MVP web.
 
 Uma tarefa por novo chat/execução, branches curtas desde develop atualizado, PR para develop, changelog/documentação/testes obrigatórios. Usar componentes candidatos existentes quando seguros; não entregar outra PoC como conclusão. Dividir tarefas grandes em PRs revisáveis; não executar dependências críticas em paralelo. Só avançar quando gate anterior atendido. Prioridade transversal: corrigir falha atual de segurança antes de integrar documentação e seguir o roteiro. D01–D08 seguem direção delimitada da [ADR 0013](../DECISOES/0013-baseline-e-politica-alpha.md); não assumir valores de retenção, cotas, RPO/RTO ou host.
 
@@ -39,7 +39,7 @@ Uma tarefa por novo chat/execução, branches curtas desde develop atualizado, P
 | 23 | ci/gates-alpha-reproduziveis | 01–22; auditorias, pinning, SBOM, licenças, gates de CI e artefato rastreável |
 | 24 | test/aceite-alpha-controlado | 00–23; T01–T09 no escopo aceito em laboratório; evidências reais, sem lacunas críticas aplicáveis |
 | 25 | chore/prepara-candidata-alpha | 24 aprovado; preparar candidata, limitações e notas sem publicar |
-| 26 | docs/release-alpha-laboratorio | 25 aprovado e autorização separada; pré-release de laboratório, tag develop somente se política formalizada; main intacta |
+| 26 | docs/release-alpha-laboratorio | 25 aprovado e autorização separada; pré-release de laboratório, tag develop somente conforme política ADR 0013 e autorização específica; main intacta |
 | 27 | test/validacao-host-pos-alpha | 26 publicada e acesso/autorização do operador; primeiro teste físico com dados fictícios, não produção |
 | 28 | feat/indexacao-documental-operacional | 17,20–27 e decisão pós-alpha; indexação extraível, autorizada |
 | 29 | feat/grafo-favoritos-operacionais | 11,17,19,27 e decisão pós-alpha; grafo/outline/favoritos |

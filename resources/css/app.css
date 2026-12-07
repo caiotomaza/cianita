@@ -99,7 +99,7 @@ h6 { font-size: var(--type-h6); line-height: var(--line-h6); }
     border: 1px solid var(--border); border-radius: var(--radius-6);
     padding: var(--space-4) var(--space-12); font-weight: 600;
     font-size: var(--type-ui); overflow-wrap: anywhere;
-    transition: background-color var(--duration-fast);
+    /* Tema e estados mudam cor e fundo simultaneamente, sem contraste transitório. */
 }
 .button-subtle { color: var(--text); background: transparent; }
 .button-subtle:hover:not(:disabled), .button-subtle[aria-expanded="true"] { background: var(--active); color: var(--active-text); }

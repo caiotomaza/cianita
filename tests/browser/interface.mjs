@@ -119,10 +119,10 @@ async function contrast(label) {
         };
         const visible=el=>el.getClientRects().length>0;
         const actual=[...document.querySelectorAll('button,input:not([type=hidden]),textarea,select,.section-heading,.helper,.breadcrumb,.editor-subtitle,.status-bar span,.login-card h1,.login-card p,.brand')]
-            .filter(visible).map(el=>ratio(getComputedStyle(el).color,background(el)));
+            .filter(visible).map(el=>({tag:el.tagName,classes:el.className,ratio:ratio(getComputedStyle(el).color,background(el))}));
         const borders=[...document.querySelectorAll('.login-form input,.theme-control select,.filter-label input,.layout-control select,.button-subtle')]
             .filter(visible).map(el=>ratio(getComputedStyle(el).borderTopColor,background(el.parentElement)));
-        return {text:Math.min(...text),nontext:Math.min(...nontext),actual:Math.min(...actual),border:borders.length?Math.min(...borders):null};
+        return {text:Math.min(...text),nontext:Math.min(...nontext),actual:Math.min(...actual.map(x=>x.ratio)),worst:actual.sort((a,b)=>a.ratio-b.ratio)[0]??null,border:borders.length?Math.min(...borders):null};
     })()`);
     assert.ok(results.text >= 4.5 && results.nontext >= 3, 'contraste dos tokens: ' + label);
     assert.ok(results.actual >= 4.5 && (results.border === null || results.border >= 3), 'contraste renderizado: ' + label + ' ' + JSON.stringify(results));

@@ -5,7 +5,7 @@ Registro de mudanças integradas em português brasileiro. A seção [Não lanç
 ## [Não lançado]
 
 ### Adicionado
-- Fundação do Design System próprio: tokens semânticos, controles compartilhados, painéis recolhíveis e ajustes de largura, temas do núcleo, status de edição e testes de contraste/responsividade com capturas sintéticas; sem ativar funções futuras ou afirmar homologação (00A).
+- Fundação do Design System próprio: tokens semânticos, controles compartilhados, painéis recolhíveis e ajustes de largura, temas do núcleo, status de edição e testes de contraste/responsividade, ativação por teclado e toque emulado com capturas sintéticas; sem ativar funções futuras ou afirmar homologação (00A).
 
 - Tarefa 00 operacional: concilia D01–D08, RF-12 P1 para busca básica, temas P1 por CX-RF-17/RP-03, 97 IDs e gates RP/MOB; separa alpha controlada de homologação física/estável e formaliza exceção de tag develop sem publicação. Preserva AGPL-3.0-only, bloqueios e #9 (ADR 0013).
 

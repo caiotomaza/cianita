@@ -159,15 +159,32 @@ async function keyboardDisclosure() {
     await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 });
     await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 });
     assert.ok(await evaluate('document.activeElement.matches(' + JSON.stringify(selector) + ') && getComputedStyle(document.activeElement).outlineStyle==="solid" && parseFloat(getComputedStyle(document.activeElement).outlineWidth)>=2'), 'foco visível no controle');
-    await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
-    await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
+    await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, nativeVirtualKeyCode: 13, text: '\r', unmodifiedText: '\r' });
+    await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, nativeVirtualKeyCode: 13 });
     await until(() => evaluate('document.querySelector(' + JSON.stringify(selector) + ').getAttribute("aria-expanded")==="false" && !document.querySelector("#vault-panel").getClientRects().length'), 'recolhido por teclado');
     assert.ok(await evaluate('document.activeElement.matches(' + JSON.stringify(selector) + ')'), 'foco permanece no acionador');
-    await panel('vault', true);
+    // Espaço reabre o mesmo botão pela ativação nativa, sem .click() programático.
+    await send('Input.dispatchKeyEvent', { type: 'keyDown', key: ' ', code: 'Space', windowsVirtualKeyCode: 32, nativeVirtualKeyCode: 32, text: ' ', unmodifiedText: ' ' });
+    await send('Input.dispatchKeyEvent', { type: 'keyUp', key: ' ', code: 'Space', windowsVirtualKeyCode: 32, nativeVirtualKeyCode: 32 });
+    await until(() => evaluate('document.querySelector(' + JSON.stringify(selector) + ').getAttribute("aria-expanded")==="true" && !!document.querySelector("#vault-panel").getClientRects().length'), 'reaberto por Espaço');
+    assert.ok(await evaluate('document.activeElement.matches(' + JSON.stringify(selector) + ')'), 'foco após Espaço');
+}
+async function touchPanel(name, open) {
+    const selector = 'button[aria-controls="' + name + '-panel"]';
+    const point = await evaluate('(()=>{const el=document.querySelector(' + JSON.stringify(selector) + ');el.scrollIntoView({block:"center"});const r=el.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2}})()');
+    await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 1 });
+    try {
+        await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] });
+        await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+        const expected = String(open);
+        await until(() => evaluate('document.querySelector(' + JSON.stringify(selector) + ').getAttribute("aria-expanded")===' + JSON.stringify(expected) + ' && Boolean(document.getElementById(' + JSON.stringify(name + '-panel') + ').getClientRects().length)===' + expected), 'acionamento por toque ' + name);
+    } finally {
+        await send('Emulation.setTouchEmulationEnabled', { enabled: false });
+    }
 }
 
 try {
-    const devtools = await until(async () => (await readFile(join(profile, 'DevToolsActivePort'), 'utf8')).trim().split('\n'), 'Chrome inicializado');
+    const devtools = await until(async () => (await readFile(join(profile, 'DevToolsActivePort'), 'utf8')).trim().split('\n'), 'Chrome inicializado', 30000);
     const list = await (await fetch('http://127.0.0.1:' + devtools[0] + '/json/list')).json();
     ws = new WebSocket(list.find(t => t.type === 'page').webSocketDebuggerUrl);
     await new Promise((resolve, reject) => {
@@ -267,10 +284,10 @@ try {
     assert.ok(await evaluate('document.querySelector("textarea").getBoundingClientRect().width>300 && document.querySelector("button[aria-controls=vault-panel]").getBoundingClientRect().height>=44'), 'editor e alvo tátil em mobile');
     await evaluate('window.scrollTo(0,0);true');
     await capture('workspace-escuro-375');
-    await panel('vault',true);
+    await touchPanel('vault',true);
     await panel('notes',true);
     assert.ok(await evaluate('!document.querySelector("#vault-panel").getClientRects().length'), 'um painel por vez em mobile');
-    await panel('notes',false);
+    await touchPanel('notes',false);
     await viewport(320,640,true);
     await capture('workspace-escuro-320');
     // Reflow em 320/640 CSS px: equivalente geométrico; não é zoom real da interface do navegador.

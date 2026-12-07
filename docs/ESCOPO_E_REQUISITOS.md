@@ -17,13 +17,13 @@ Este é o registro **normativo do comportamento desejado**. Status reconciliados
 | RF-09 | Pastas, links `[[nota]]`, backlinks, tags e frontmatter preservados | P1 | Planejado; PoC de invariantes de árvore, sem pastas operacionais |
 | RF-10 | Upload/download de anexos privados com validação, cotas e políticas | P1 | Planejado |
 | RF-11 | Importar cofres Markdown/Obsidian e exportar ZIP/Markdown com verificação de roundtrip | P1 | Planejado — [#5](https://github.com/caiotomaza/cianita/issues/5) |
-| RF-12 | Busca textual autorizada e indexação reconstruível | P2 | Planejado; PoC PostgreSQL em laboratório, sem ativação |
+| RF-12 | Busca básica autorizada e índice reconstruível (CX-RF-33); texto documental P2 (CX-RF-34) | P1 | Planejado; PoC PostgreSQL sem ativação; promoção P2 → P1 delimitada por D08 |
 | RF-13 | Gerar backup consistente, restaurar em host limpo e verificar integridade | P0 | Planejado — [#4](https://github.com/caiotomaza/cianita/issues/4) |
 | RF-14 | API externa com tokens por cofre e rate limiting | P2 | Planejado — [#7](https://github.com/caiotomaza/cianita/issues/7) |
 | RF-15 | Webhooks assinados, retries e idempotência para n8n | P2 | Planejado — [#7](https://github.com/caiotomaza/cianita/issues/7) |
 | RF-16 | Auditoria, monitoramento de aplicação, filas e backup | P1 | Healthcheck e readiness local implementados; auditoria/monitoramento completo planejados |
 | RF-17 | 2FA e gerenciamento de sessões/tokens | P1 | Planejado; PoC isolada de segundo fator, sem ativação |
-| RF-18 | Grafo de relações, temas e funcionalidades offline | P3 | Temas básicos e grafo/outline/favoritos candidatos em laboratório; operação/offline pendentes, D08 não aprovada |
+| RF-18 | Grafo, temas e offline; temas P1 via CX-RF-17/RP-03, grafo/outline/favoritos P2 via CX-RF-24, offline P3 | P3 | Temas e grafo candidatos em laboratório; operação/offline pendentes; D08 delimita escopo |
 
 ## Não funcionais
 
@@ -44,7 +44,7 @@ Este é o registro **normativo do comportamento desejado**. Status reconciliados
 
 ## Critério para classificar como MVP
 
-Um conjunto de telas não basta. O MVP requer RF-01 a RF-11 com estados claramente documentados, RNF-01/02/03/04/05/06/08/09 e testes correspondentes. **Uso com dados importantes ou release para produção** exige adicionalmente RF-13, RNF-07 e RNF-10, mesmo que essas entregas apareçam em fase operacional posterior.
+Alpha de laboratório exige todos P0/P1 aplicáveis, incluindo RF-13, RNF-07/10, busca básica RF-12, CX-RF-17/26/33, RP-01–06 e T01–T09. Restore independente e integridade obrigatórios; RPO/RTO físicos, capacidade e host alvo são gates pós-publicação/estáveis. Ver [ADR 0013](DECISOES/0013-baseline-e-politica-alpha.md).
 
 ## Contratos ainda abertos
 
@@ -54,7 +54,7 @@ As decisões de formato de manifesto, escopos de tokens, política de versioname
 
 IDs devem aparecer em issues, critérios de aceite, testes e PRs. Referências: [fluxos e qualidade](DESENVOLVIMENTO/TESTES_E_QUALIDADE.md), [permissões](SEGURANCA/MATRIZ_DE_ACESSO.md), [roadmap](ROADMAP.md).
 
-A [baseline candidata CIANITA-ERS-001](BASELINE_ERS_001.md) mapeia RF-01–18 e RNF-01–12 aos novos CX e aos testes. RF-12 continua P2 e RF-18 P3; prioridades novas só entram após decisão formal. A CI histórica não equivale a aceite integral dos RNFs.
+A [baseline candidata CIANITA-ERS-001](BASELINE_ERS_001.md) mapeia RF-01–18 e RNF-01–12 aos novos CX e aos testes. RF-12 histórico P2 passa a P1 para busca básica por D08; RF-18 P3 permanece para exploração. A CI histórica não equivale a aceite integral dos RNFs.
 
 ### Tarefa 10 — evidência delimitada
 
@@ -103,8 +103,12 @@ RF-14/15 permanecem P2 planejados, com PoC pura de token/assinatura/destino/dedu
 
 ## Regras transversais aprovadas em 07/12/2026
 
-O [contrato RP-01–06](REGRAS_DO_PRODUTO.md) é obrigatório para evolução e aceite do produto inicial. Aprova gestão de usuários/grupos/ACL de pasta, UX responsiva e temas básicos, portabilidade em escopos usuário/cofre/pasta, engenharia DevOps e runtime exclusivamente Docker com HTTPS/protocolos modernos. RP mapeia RF/RNF/CX e testes sem substituir IDs, evidência ou prioridades históricas; decisões técnicas e demais itens D01–D08 seguem abertos conforme baseline. A matriz anterior permanece um snapshot histórico; sua revisão de aceite deve contemplar os RP antes da homologação. Não marcar implementação ou P0/P1 como concluídos por atualização documental.
+O [contrato RP-01–06](REGRAS_DO_PRODUTO.md) é obrigatório para evolução e aceite do produto inicial. Aprova gestão de usuários/grupos/ACL de pasta, UX responsiva e temas básicos, portabilidade em escopos usuário/cofre/pasta, engenharia DevOps e runtime exclusivamente Docker com HTTPS/protocolos modernos. RP mapeia RF/RNF/CX e testes sem substituir IDs, evidência ou prioridades históricas; decisões técnicas não deliberadas e parâmetros seguem pendentes conforme ADR 0013. A matriz anterior permanece um snapshot histórico; sua revisão de aceite deve contemplar os RP antes da homologação. Não marcar implementação ou P0/P1 como concluídos por atualização documental.
 
 ## Evolução Android
 
 [MOB-01–05](MOBILE/CLIENTE_ANDROID.md) documentam RP-07 (Kotlin/APK nativo). Dependências RF-01/04/05/07/17 e RNF-01/02/03/05/08/09/12, API versionada aprovada. Administração da instância sem leitura implícita de conteúdo. RP-01–06 são objetivos web; RP-07 gate posterior. Nenhum CX histórico ou status operacional promovido.
+
+## Deliberação vigente — tarefa 00
+
+[ADR 0013](DECISOES/0013-baseline-e-politica-alpha.md) prevalece sobre propostas e prioridades históricas acima apenas nos pontos expressos. Todos P0/P1 aplicáveis e RP-01–06 são gates web; RP-07/MOB-01–05 gate próprio. Nenhuma promoção de implementação.

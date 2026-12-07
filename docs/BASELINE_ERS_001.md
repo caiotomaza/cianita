@@ -1,6 +1,6 @@
 # CIANITA-ERS-001 — baseline candidata e rastreabilidade
 
-**Revisão:** 0.1, proposta de 28/11/2026. **Estado:** PROPOSTO; não substitui [requisitos canônicos](ESCOPO_E_REQUISITOS.md), não aprova D01–D08 e não homologa produção. Fonte: PDF `Cianita_Especificacao_de_Requisitos_v0.1.pdf`, 21 páginas, SHA-256 `cfb44f1e436647e4c4cb5924620526ff8c6f2af94e2ddceab8cdaeb4b26bd2f7` (conferido no arquivo de origem). Esta nota é síntese rastreável; preservar o PDF original no acervo de engenharia. Não incluir anexos privados no Git.
+**Revisão:** 0.1, proposta de 28/11/2026. **Estado:** baseline histórica candidata, direção conciliada pela [ADR 0013](DECISOES/0013-baseline-e-politica-alpha.md); não substitui [requisitos canônicos](ESCOPO_E_REQUISITOS.md), não homologa produção. Fonte: PDF `Cianita_Especificacao_de_Requisitos_v0.1.pdf`, 21 páginas, SHA-256 `cfb44f1e436647e4c4cb5924620526ff8c6f2af94e2ddceab8cdaeb4b26bd2f7` (conferido no arquivo de origem). Esta nota é síntese rastreável; preservar o PDF original no acervo de engenharia. Não incluir anexos privados no Git.
 
 ## Baseline verificada
 
@@ -8,7 +8,9 @@ Referência consultada: [develop 2f639da9611b92c0ec5e5d303b64cc27963a0c90](https
 
 Manifestos: PHP ^8.3, Laravel ^13.17, runtime/CI PHP 8.4, Vue ^3.5, TypeScript ^5.9, Vite ^7, CI Node 22; Compose PostgreSQL 17/Redis 7 por digest, FrankenPHP. Lockfiles presentes: Laravel 13.42.0, PHPUnit 12.5.44, Pint 1.32.3, Vue 3.5.45, Vite 7.3.8, TypeScript 5.9.3, vue-tsc 3.3.14 (versões resolvidas consultadas no SHA inicial). Ressalva: serviço PostgreSQL do job postgres-integrity usa tag 17-alpine sem digest; alinhar em mudança CI controlada, sem atualização indiscriminada. Reprodutibilidade das entradas não equivale a identidade bit a bit. Sem alteração de AGPL-3.0-only.
 
-## Decisões pendentes (p. 20)
+## Decisões originalmente pendentes (p. 20)
+
+Registro histórico; vigência delimitada na [ADR 0013](DECISOES/0013-baseline-e-politica-alpha.md).
 
 | ID | Proposta / conflito | Condição de aceite |
 | --- | --- | --- |
@@ -213,3 +215,7 @@ O mantenedor definiu os [RP-01–06](REGRAS_DO_PRODUTO.md) como regras obrigató
 ## Complemento posterior à baseline
 
 A visão de 07/12/2026 inclui [RP-07/MOB-01–05](MOBILE/CLIENTE_ANDROID.md), cliente Android posterior aos gates do núcleo. Preservar ERS histórica, MVP web e decisões D01–D08 pendentes. AGPL-3.0-only vigente.
+
+## Conciliação vigente — tarefa 00
+
+[ADR 0013](DECISOES/0013-baseline-e-politica-alpha.md) formaliza D01/D02/D07/D08 quanto à direção, D03–D06 parciais. Tabelas e evidências anteriores são históricas. RF-12 P2 → P1 para busca básica; RF-18 P3 para exploração, temas P1 via CX-RF-17/RP-03, grafo/outline/favoritos P2 via CX-RF-24. Todos CX P0/P1 aplicáveis integram laboratório, sem promoção de evidência. T07 restore independente controlado antes da alpha; validação física após publicação. RP-01–06 e RP-07/MOB-01–05 rastreados separadamente na [matriz](MATRIZ_HOMOLOGACAO_ERS.md).

@@ -26,7 +26,7 @@ O checklist distingue feature compilada, MVP demonstrável e produção segura. 
 
 ## Ambiente pré-alpha e política de publicação
 
-Por orientação do mantenedor, até a primeira pré-release os ensaios são exclusivamente em CI, Docker e VMs descartáveis, com dados sintéticos. Restore independente em segundo ambiente controlado continua obrigatório para o escopo. Testes em NAS/máquina física de destino só após publicação e autorização; não declarar seus resultados antecipadamente. O alvo 1.0.0-alpha.1 é pré-release de laboratório, não produção. A política de tag/publicação e a conciliação formal do gate histórico da tarefa 21 são parte da tarefa 00 do [roteiro](ROTEIRO_ALPHA.md); esta instrução não aprova D01–D08, não autoriza publicação nem rebaixa gates críticos. O gate abaixo permanece integralmente aplicável à versão estável.
+Por orientação do mantenedor, até a primeira pré-release os ensaios são exclusivamente em CI, Docker e VMs descartáveis, com dados sintéticos. Restore independente em segundo ambiente controlado continua obrigatório para o escopo. Testes em NAS/máquina física de destino só após publicação e autorização; não declarar seus resultados antecipadamente. O alvo 1.0.0-alpha.1 é pré-release de laboratório, não produção. A [ADR 0013](../DECISOES/0013-baseline-e-politica-alpha.md) formaliza exceção de tag em develop somente com autorização separada na tarefa 26; não autoriza publicação agora nem rebaixa gates críticos. O gate abaixo permanece integralmente aplicável à versão estável.
 
 ## Gate de release estável de produção
 
@@ -48,7 +48,7 @@ Por orientação do mantenedor, até a primeira pré-release os ensaios são exc
 
 - [ ] [Changelog](../../CHANGELOG.md) em [Não lançado] atualizado com mudança real e referência conhecida; incompatibilidades/migrações registradas.
 - [ ] Links relativos sem quebras, com [índice central](../README.md) atualizado.
-- [ ] Termos e RF/RNF consistentes; [CX/D01–D08](../BASELINE_ERS_001.md) explicitamente propostos até aprovação; evidências e testes vinculados.
+- [ ] Termos e RF/RNF consistentes; [CX/D01–D08](../BASELINE_ERS_001.md) com estado explícito conforme conciliação vigente; evidências e testes vinculados.
 - [ ] Toda afirmação de entrega corresponde a código, testes ou evidência de CI.
 - [ ] Issues, riscos, documentação e instruções operacionais rastreáveis.
 
@@ -57,7 +57,7 @@ Ver [qualidade](TESTES_E_QUALIDADE.md), [roadmap](../ROADMAP.md) e [riscos](../R
 **Tarefa 20:** o ensaio CI de backup/restore em projetos Compose novos é evidência limitada do núcleo; não marcar o gate de host limpo físico, RPO/RTO ou upgrade real como concluído. D05/D06, #3/#4/#6 continuam bloqueadores. Ver [ADR 0012](../DECISOES/0012-backup-pareado-laboratorio.md).
 
 ## Gate integrado da tarefa 21
-A [matriz de 97 IDs](../MATRIZ_HOMOLOGACAO_ERS.md) e o [relatório](HOMOLOGACAO_ALPHA.md) registram BLOQUEADA. Verificador documental aprovado não é gate de produto aprovado. Exigir ausência de P0/P1 do escopo aceito, D01–D08 formalmente conciliadas, host alvo/upgrade/restore e T01–T09 completos antes de declarar candidata alpha executável. Nenhuma versão publicada.
+A [matriz de 97 IDs](../MATRIZ_HOMOLOGACAO_ERS.md) e o [relatório](HOMOLOGACAO_ALPHA.md) registram BLOQUEADA. Verificador documental aprovado não é gate de produto aprovado. Exigir todos P0/P1 aplicáveis, RP-01–06, decisões técnicas necessárias, upgrade/restore independente e T01–T09 completos em laboratório antes de declarar candidata alpha executável. Host físico alvo, capacidade e RPO/RTO reais são gates pós-publicação e estáveis, permanecem NÃO EXECUTADOS. Nenhuma versão publicada.
 
 ## Gate adicional de regras de produto (RP-01–06)
 
@@ -70,3 +70,10 @@ A [matriz de 97 IDs](../MATRIZ_HOMOLOGACAO_ERS.md) e o [relatório](HOMOLOGACAO_
 ## Gate móvel RP-07
 
 Antes de liberar APK: ADR/API/auth aprovados, gates web críticos atendidos, MOB-01–05 demonstrados em Android suportado, build/lint/testes CI, assinatura, upgrade, LAN/VPN/HTTPS, isolamento, revogação, conflito e recuperação. [Cliente Android](../MOBILE/CLIENTE_ANDROID.md). Gate próprio, não substitui web.
+
+## Gate da alpha controlada — tarefa 24
+
+- [ ] Todos P0/P1 aplicáveis da matriz, RP-01–06 e T01–T09 comprovados em ambiente descartável, sem diferimento por conveniência.
+- [ ] Restore em segundo runner/VM ou independência comprovada, upgrade entre builds, integridade, concorrência, falhas, isolamento e segurança demonstrados; não substituir por dois projetos no mesmo runner.
+- [ ] Limites laboratoriais e resultados medidos, documentação/CI no SHA, riscos registrados; não afirmar metas físicas.
+- [ ] Candidata 25 e publicação 26 em autorização separada, main intacta; gate continua BLOQUEADO. Critérios físicos ficam na etapa 27 e gate estável; nenhum teste em host pessoal pré-alpha.

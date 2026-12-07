@@ -18,7 +18,8 @@ class HomologationMatrixTest extends TestCase
         foreach (['RF-05', 'RF-13', 'RNF-07', 'CX-RF-12', 'T07', 'D05', 'D06'] as $id) {
             $this->assertContains($id, $result['blocking']);
         }
-        $this->assertSame(8, $result['states']['PROPOSTA']);
+        $this->assertSame(4, $result['states']['DECIDIDA']);
+        $this->assertSame(['WEB' => 6, 'MOBILE' => 6], HomologationMatrix::inspectProductGates(file_get_contents($root.'MATRIZ_HOMOLOGACAO_ERS.md')));
     }
 
     private static function sample(): string
@@ -30,6 +31,19 @@ class HomologationMatrixTest extends TestCase
     {
         $result = HomologationMatrix::inspect(str_replace('PARCIAL', 'VERIFICADO-LAB', self::sample()), ['RF-01' => 'P0', 'D01' => '—']);
         $this->assertSame(['D01'], $result['blocking']);
+    }
+
+    public function test_decision_does_not_approve_implementation(): void
+    {
+        $result = HomologationMatrix::inspect(str_replace('PROPOSTA', 'DECIDIDA', self::sample()), ['RF-01' => 'P0', 'D01' => '—']);
+        $this->assertSame(['RF-01'], $result['blocking']);
+    }
+
+    public function test_mobile_gate_cannot_become_web_gate(): void
+    {
+        $matrix = file_get_contents(dirname(__DIR__, 2).'/docs/MATRIZ_HOMOLOGACAO_ERS.md');
+        $this->expectException(InvalidArgumentException::class);
+        HomologationMatrix::inspectProductGates(str_replace('RP-07 | MOBILE', 'RP-07 | WEB', $matrix));
     }
 
     public static function invalidMatrices(): array

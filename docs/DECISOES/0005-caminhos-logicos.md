@@ -2,6 +2,8 @@
 
 **Status: PROPOSTA, não aprovada.** Tarefa 06, F2a/F2b. CIANITA-ERS-001 rev. 0.1, pp. 5, 7, 10, 18 e 20; RF-09, CX-RF-03/14/23 (provisórios), RNF-01, T01/T06. Dependências: [ADR 0004](0004-identidade-e-espacos.md) não aprovada, #19/#21 integradas como correção/PoCs, identidade e grupos operacionais ausentes; [#3](https://github.com/caiotomaza/cianita/issues/3) e [#4](https://github.com/caiotomaza/cianita/issues/4) abertas. D02/D04/D05 também pendentes.
 
+**Atualização de direção (07/12/2026):** [ADR 0013](0013-baseline-e-politica-alpha.md). D01/D02: espaços e ACL aditiva decididos; política de normalização, colisões, limites e algoritmo de movimentação permanecem candidatos. Reautorização e cálculo de audiência obrigatórios. Os estados de proposta e evidências abaixo são históricos quanto à deliberação; não equivalem a implementação ou homologação.
+
 ## Contexto e alternativas
 
 Notas têm UUID, título, versão e cofre, sem pasta. Revisões privadas têm caminho físico por IDs, não por título. Não usar filesystem como índice de árvore nem renomear bytes para mover pasta. Preferir lista de adjacência por cofre no PostgreSQL, sobre materialized path como autoridade (mudanças de prefixo ampliam risco). Caminho calculado, eventualmente índice derivado reconstruível.

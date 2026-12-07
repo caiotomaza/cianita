@@ -1,6 +1,6 @@
 # Matriz de homologação integrada — tarefa 21
 
-**Referência auditada:** `c41a6e2f91c474581c884982887b13442016f35d` (develop), 28/11/2026 UTC. **Resultado: BLOQUEADA.** Candidata `1.0.0-alpha.1` é meta, não versão publicada ou aprovada. Fontes: [requisitos canônicos](ESCOPO_E_REQUISITOS.md), [baseline ERS 0.1](BASELINE_ERS_001.md), [relatório de homologação](DESENVOLVIMENTO/HOMOLOGACAO_ALPHA.md). Todos os CX e D01–D08 continuam propostos; as prioridades da ERS não substituem as canônicas. VERIFICADO-LAB significa comportamento delimitado por ensaio, não aprovação formal, nem validação NAS. PARCIAL inclui código ativo incompleto; POC indica regra/ensaio sem fluxo operacional completo; PENDENTE sem implementação suficiente; DIFERIDO apenas P2/P3; PROPOSTA para decisões. Nenhum resultado de laboratório autoriza release.
+**Referência auditada:** `c41a6e2f91c474581c884982887b13442016f35d` (develop), 28/11/2026 UTC. **Resultado: BLOQUEADA.** Candidata `1.0.0-alpha.1` é meta, não versão publicada ou aprovada. Fontes: [requisitos canônicos](ESCOPO_E_REQUISITOS.md), [baseline ERS 0.1](BASELINE_ERS_001.md), [relatório de homologação](DESENVOLVIMENTO/HOMOLOGACAO_ALPHA.md). Evidências históricas preservadas; escopo e decisões conciliados pela [ADR 0013](DECISOES/0013-baseline-e-politica-alpha.md). DECIDIDA significa direção, PARCIAL em decisão indica condições pendentes, não implementação. VERIFICADO-LAB significa comportamento delimitado por ensaio, não aprovação formal, nem validação NAS. PARCIAL inclui código ativo incompleto; POC indica regra/ensaio sem fluxo operacional completo; PENDENTE sem implementação suficiente; DIFERIDO apenas P2/P3; PROPOSTA, PARCIAL ou DECIDIDA para decisões. Nenhum resultado de laboratório autoriza release.
 
 | ID | Prioridade | Estado | Evidência delimitada | Lacuna / condição |
 | --- | --- | --- | --- | --- |
@@ -15,13 +15,13 @@
 | RF-09 | P1 | POC | #22/#27; árvore, metadados e referências candidatas | Persistência e operações reais |
 | RF-10 | P1 | POC | #28–32; triagem, Range, sandbox e leitores isolados | Upload/download e cotas operacionais |
 | RF-11 | P1 | POC | #34; ZIP real/manifesto e roundtrip externo sintético | Importação/exportação na instância #5 |
-| RF-12 | P2 | DIFERIDO | #33; FTS PostgreSQL temporária autorizada | Busca operacional; promoção P1 D08 não aprovada |
+| RF-12 | P1 | POC | #33; FTS PostgreSQL temporária autorizada | Busca básica operacional obrigatória; texto documental P2 |
 | RF-13 | P0 | PARCIAL | #36; dump/FS e restore em volumes novos | Host limpo independente, retenção, RPO/RTO #4 |
 | RF-14 | P2 | DIFERIDO | ADR 0003, sem API externa | Tokens e escopos #7 |
 | RF-15 | P2 | DIFERIDO | ADR 0003, sem webhooks | HMAC, idempotência e n8n #7 |
 | RF-16 | P1 | PARCIAL | #35; readiness e sinais candidatos | Auditoria, filas, alertas e backup periódico |
 | RF-17 | P1 | POC | #35; TOTP/recuperação em memória | Fluxo HTTP, persistência, revogação |
-| RF-18 | P3 | DIFERIDO | #25; temas básicos, tarefa 23 grafo candidato | Grafo operacional/offline; D08 não aprovada |
+| RF-18 | P3 | DIFERIDO | #25; temas básicos, tarefa 23 grafo candidato | Grafo/offline diferidos; temas P1 avaliados em CX-RF-17/RP-03 |
 | RNF-01 | P0 | PARCIAL | #19/#23/#33/#36; testes negativos de cofre | Jobs, ACL de pastas, downloads e busca ativa #6 |
 | RNF-02 | P0 | PARCIAL | #35; projeção candidata sem payload | Redação de todas as camadas e auditoria |
 | RNF-03 | P0 | PARCIAL | #13/#18; 409, SIGKILL e publicação Linux isolada | Crash físico, disco cheio e legado #3 |
@@ -50,7 +50,7 @@
 | CX-RF-14 | P0 | POC | #22/#23/#27; árvore/audiência/prévia | Movimento transacional real |
 | CX-RF-15 | P1 | PARCIAL | #24; interface do próprio acesso | Gestão dos grants, auditoria |
 | CX-RF-16 | P1 | PARCIAL | #25; interface existente em PT-BR | Administração/leitores/erros futuros |
-| CX-RF-17 | P1 | VERIFICADO-LAB | #25; três temas, contraste selecionado e preferência por conta | D08; auditoria completa |
+| CX-RF-17 | P1 | PARCIAL | #25; três temas, contraste selecionado e preferência por conta | Auditoria completa e integração |
 | CX-RF-18 | P1 | PARCIAL | #25; abas, filtro de títulos, mobile e teclado | Árvore/breadcrumb/busca autorizada |
 | CX-RF-19 | P1 | PARCIAL | #13/#26; fonte exata e preview candidato | Preview ativo e restauração UI |
 | CX-RF-20 | P0 | PARCIAL | #13/#26; versão 409 e estado de conflito candidato | Recuperação durável de rascunho e legado |
@@ -87,19 +87,38 @@
 | T01 | — | PARCIAL | VaultAndNoteTest, NoteConsistencyTest, ACL/FTS candidatos #23/#33 | Pasta/grupo, busca e arquivos ativos |
 | T02 | — | PARCIAL | Revogação direta HTTP, FTS temporária, ticket candidato #19/#33/#34/#36 | Revogação concorrente preview/export/job |
 | T03 | — | PARCIAL | 409 no HTTP e draft-candidate.test.mjs #26 | Rascunho recuperável na interface integrada |
-| T04 | — | PARCIAL | SIGKILL PG, /dev/full isolado e hashes #13/#18 | Disco cheio real, queda física, legado |
+| T04 | — | PARCIAL | SIGKILL PG, /dev/full isolado e hashes #13/#18 | Disco cheio controlado, commit incerto e legado; queda física pós-alpha |
 | T05 | — | PARCIAL | Triagem, ZIP/OOXML, sandbox e leitores sintéticos #28–34 | Upload real, scanner, corpus hostil integral |
 | T06 | — | PARCIAL | ZIP PHP/Python roundtrip #34 | Instância limpa com pastas/links/originais |
-| T07 | — | PARCIAL | Restore pareado PG/FS/ACL e rollback #36 | Host físico distinto, acervo, RPO/RTO |
+| T07 | — | PARCIAL | Restore pareado PG/FS/ACL e rollback #36 | Restore independente controlado e acervo; host físico/RPO/RTO pós-alpha |
 | T08 | — | PARCIAL | Navegador real e PDF/DOCX/XLSX separados #25/#30–32 | Leitores integrados, acessibilidade ampla |
-| T09 | — | PARCIAL | Locks, Compose, readiness, TLS direto e rede isolada #35/#36 | Runtime integral offline, proxy, host alvo e auditoria |
-| D01 | — | PROPOSTA | ADR 0004, PoC grupos #21 | Aprovar modelo e migração |
-| D02 | — | PROPOSTA | ADRs 0005/0006; PoC ACL #23 | Aprovar herança, delegação e revogação |
-| D03 | — | PROPOSTA | ADR 0008; leitores isolados #30–32 | Aprovar fidelidade, licenças, sandbox |
-| D04 | — | PROPOSTA | ADR 0007/0008; limites candidatos | Medir e aprovar capacidade no host |
-| D05 | — | PROPOSTA | ADRs 0011/0012; sem expurgo automático | Aprovar retenção, descarte e auditoria |
-| D06 | — | PROPOSTA | ADRs 0011/0012; TLS/restore no runner | Operador define RPO/RTO, NAS e backup externo |
-| D07 | — | PROPOSTA | AGPL-3.0-only preservada, sem relicença | Nenhuma mudança aprovada; preservar licença atual |
-| D08 | — | PROPOSTA | RF-12 P2 e RF-18 P3 preservados; PoCs/temas | Aprovar mudança de prioridade e escopo |
+| T09 | — | PARCIAL | Locks, Compose, readiness, TLS direto e rede isolada #35/#36 | Runtime integral offline, proxy e auditoria em laboratório; host alvo pós-alpha |
+| D01 | — | DECIDIDA | ADR 0013; evidências históricas mantidas na baseline | Modelo e migração 05–07; #6 |
+| D02 | — | DECIDIDA | ADR 0013; evidências históricas mantidas na baseline | ACL/revogação transacional 08–09; #6 |
+| D03 | — | PARCIAL | ADR 0013; evidências históricas mantidas na baseline | Licenças, corpus, fidelidade e sandbox 12–16 |
+| D04 | — | PARCIAL | ADR 0013; evidências históricas mantidas na baseline | Medir limites laboratoriais; host pós-alpha |
+| D05 | — | PARCIAL | ADR 0013; evidências históricas mantidas na baseline | Retenção e descarte supervisionado; sem expurgo primário |
+| D06 | — | PARCIAL | ADR 0013; evidências históricas mantidas na baseline | Restore independente e medições; RPO/RTO físicos após publicação |
+| D07 | — | DECIDIDA | ADR 0013; evidências históricas mantidas na baseline | Licenças/atribuições 23; sem relicença |
+| D08 | — | DECIDIDA | ADR 0013; evidências históricas mantidas na baseline | RF-12 P1; temas CX-RF-17 P1; aceite 05–24 |
 
 Revisão obrigatória a cada mudança de escopo ou estado. Alterar evidências com SHA/run e aprovação quando aplicável; não apagar IDs ou reduzir prioridade para obter verde. As referências #NN são PRs/ issues identificadas no relatório; o verificador testa a integridade da matriz, não valida a execução do produto nem aprova decisões.
+
+## Gates complementares (97 IDs históricos preservados)
+
+| ID | Gate | Estado | Rastreabilidade | Lacuna |
+| --- | --- | --- | --- | --- |
+| RP-01 | WEB | BLOQUEADO | RF-01–04/07/09/17, CX-RF-01–15, T01/T02 | Gestão/ACL granular |
+| RP-02 | WEB | BLOQUEADO | RF-08, RNF-09, CX-RNF-05/08, T03/T08 | UX e desempenho |
+| RP-03 | WEB | BLOQUEADO | RF-08/09/18, CX-RF-16–23, T08 | Workspace, temas e editor |
+| RP-04 | WEB | BLOQUEADO | RF-10/11/13, CX-RF-25/28/35–37, T01/T05/T06/T07 | Roundtrip usuário/cofre/pasta |
+| RP-05 | WEB | BLOQUEADO | RNF-02/04/10/11, T09, #9 | Engenharia, CI e governança |
+| RP-06 | WEB | BLOQUEADO | RNF-05/08/12, CX-RNF-02/06, T09 | HTTPS/proxy e protocolos |
+| RP-07 | MOBILE | PLANEJADO | MOB-01–05 | Android/API própria |
+| MOB-01 | MOBILE | PLANEJADO | RP-07, T08 como referência | Kotlin, temas, acessibilidade |
+| MOB-02 | MOBILE | PLANEJADO | RP-07, RNF-08 | LAN/VPN e HTTPS |
+| MOB-03 | MOBILE | PLANEJADO | RP-07, RF-04/05, T01–03 | API, ACL e concorrência |
+| MOB-04 | MOBILE | PLANEJADO | RP-07, RNF-04/10 | APK assinado e upgrade |
+| MOB-05 | MOBILE | PLANEJADO | RP-07, RNF-01/02/08 | Segurança de conteúdo |
+
+Todos P0/P1 aplicáveis, T01–T09 e RP-01–06 são gate web. RP-07/MOB não bloqueiam web. Critérios exclusivamente físicos permanecem NÃO EXECUTADOS e bloqueiam estabilidade; não dispensam equivalentes controlados. Alpha BLOQUEADA até 24; estável BLOQUEADO até homologação física e promoção autorizada.

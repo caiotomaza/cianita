@@ -6,7 +6,7 @@
 
 A Cianita é uma plataforma web independente e self-hosted para conhecimento Markdown e acervo privado de usuários e pequenos grupos. Não é SaaS multiempresa nem depende do Obsidian. Integridade > segurança > recuperabilidade > confiabilidade > manutenibilidade > usabilidade > desempenho. Regras abaixo obrigam novos desenvolvimentos e a conclusão do produto inicial; nenhuma exceção libera dados importantes com P0/P1 aplicáveis pendentes.
 
-Cofre (vault) é unidade de organização e autorização; pasta é subárvore lógica dentro do cofre, não sinônimo de cofre nem caminho físico. Espaços, titularidade, herança e delegação precisam de ADRs específicas. Não aprovar automaticamente D01–D08 ou todo CX por esta decisão de objetivos.
+Cofre (vault) é unidade de organização e autorização; pasta é subárvore lógica dentro do cofre, não sinônimo de cofre nem caminho físico. Espaços, titularidade, herança e delegação precisam de ADRs específicas. A decisão de objetivos não aprovou automaticamente D01–D08 nem todo CX; a conciliação posterior consta na ADR 0013.
 
 ## Contrato de produto
 
@@ -19,7 +19,7 @@ Cofre (vault) é unidade de organização e autorização; pasta é subárvore l
 | RP-05 | Engenharia com CI/CD, DevOps, arquitetura sustentável, manutenção simples e documentação canônica | P1; P0 gates de segurança/reprodução | RNF-02/04/10/11, T09; #9 |
 | RP-06 | Runtime suportado exclusivamente em Docker/Compose, HTTPS obrigatório fora do loopback e suporte a protocolos web modernos com fallback seguro | P1 Docker; P0 transporte/segurança | RNF-05/08/12, CX-RNF-02/06, T09 |
 
-As prioridades RP são gates do contrato de produto inicial, sem reescrever retroativamente a matriz histórica de homologação ou alterar em bloco prioridades dos CX. RP-03 torna temas básicos e UX responsiva obrigatórios, não grafo avançado, offline, plugins ou todos os leitores. RP-01 aprova gestão/granularidade como resultado, não um algoritmo ACL específico. D01/D02, detalhes D03–D06 e restante D08 seguem sujeitos a decisão. Licença AGPL-3.0-only preservada.
+As prioridades RP são gates do contrato de produto inicial, sem reescrever retroativamente a matriz histórica de homologação ou alterar em bloco prioridades dos CX. RP-03 torna temas básicos e UX responsiva obrigatórios, não grafo avançado, offline, plugins ou todos os leitores. RP-01 aprova gestão/granularidade como resultado, não um algoritmo ACL específico. D01/D02/D07/D08 foram posteriormente delimitadas na [ADR 0013](DECISOES/0013-baseline-e-politica-alpha.md); detalhes D03–D06 e implementação/aceite permanecem pendentes. Licença AGPL-3.0-only preservada.
 
 ## RP-01 — gestão e fronteiras
 
@@ -64,3 +64,7 @@ Aplicativo nativo Kotlin, APK assinado, acesso à instância própria por LAN/VP
 - Importar/exportar pasta ou coleção autorizada completa do usuário é requisito central, não apenas cofre inteiro. Preservar originais, escopo e roundtrip; exportação não é backup.
 - Plug-and-play: Compose, configuração mínima segura, provisionamento do primeiro administrador, readiness, HTTPS/LAN/VPN, instalação limpa, jornada autenticada, upgrade e restore verificáveis. Não significa configuração zero ou abertura automática de portas. Exclusividade Docker aplica-se ao servidor, não ao APK.
 - RP-01–06 continuam gates do produto web inicial; RP-07 gate móvel separado. Preservar AGPL-3.0-only, sem aprovar ADRs ou implementação por esta revisão.
+
+## Conciliação posterior — tarefa 00
+
+[ADR 0013](DECISOES/0013-baseline-e-politica-alpha.md) formaliza direção D01–D08 sem homologar implementações. Além de RP-01–06, leitores PDF/DOCX/XLSX e busca básica autorizada são P1 da alpha, temas básicos P1; não elevar offline, plugins, texto documental, grafo ou automações. RP-07/MOB gate próprio.

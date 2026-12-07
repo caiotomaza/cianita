@@ -67,3 +67,7 @@ Verificador documental em tests/Support/HomologationMatrix.php com PHPUnit: conf
 4. Reexecutar T01–T09 no escopo aceito, registrar aceite humano, RPO/RTO e evidências no host alvo. Não fechar issues com PoCs nem promover main.
 
 Rollback desta tarefa: PR de reversão da matriz/verificador/ensaios e configuração CI, sem alteração de schema, runtime, volumes ou dependências. Git revert não recupera dados do produto. [DoD](DEFINICAO_DE_PRONTO.md), [runbook](../RUNBOOK.md), [backup](../INFRAESTRUTURA/BACKUP_E_RESTAURACAO.md).
+
+## Conciliação posterior — tarefa 00
+
+Relatório acima preserva evidência histórica da tarefa 21, não gate vigente conflitante. [ADR 0013](../DECISOES/0013-baseline-e-politica-alpha.md) e [DoD](DEFINICAO_DE_PRONTO.md) separam laboratório (24, P0/P1 aplicáveis, RP-01–06, T01–T09 e restore independente) de homologação física (27 em diante) e gate estável. D01/D02/D07/D08 direção decidida; D03–D06 parciais. Nenhuma evidência promovida; BLOQUEADA. Host físico, RPO/RTO e energia NÃO EXECUTADOS; ensaios controlados equivalentes obrigatórios.

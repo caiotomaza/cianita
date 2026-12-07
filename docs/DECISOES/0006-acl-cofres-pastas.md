@@ -2,6 +2,8 @@
 
 **Status: PROPOSTA, não aprovada.** Tarefa 07, F2a/P0; ERS rev. 0.1 pp. 7–8, 18, 20. RF-04/07, RNF-01/12, CX-RF-10–14, CX-RNF-01/13 (provisórios), T01/T02, [#6](https://github.com/caiotomaza/cianita/issues/6). [ADR 0004](0004-identidade-e-espacos.md) e [ADR 0005](0005-caminhos-logicos.md) propostas, grupos/pastas não operacionais; #3/#4 bloqueiam migração e homologação.
 
+**Atualização de direção (07/12/2026):** [ADR 0013](0013-baseline-e-politica-alpha.md). D02: direção aditiva sem deny por pasta decidida, com delegação limitada, origem identificável e reautorização transacional. RP-04 exige portabilidade também em subárvore/usuário, sempre autorizada; não ampliar privilégio de forma implícita. Resolver candidato não é Policy operacional. Os estados de proposta e evidências abaixo são históricos quanto à deliberação; não equivalem a implementação ou homologação.
+
 ## Modelo candidato
 
 Concessão aditiva a usuário identificado ou grupo com vínculo ativo; cofre inteiro ou pasta com herança a descendentes. Ausência de concessão nega. Sem deny por pasta no MVP: uma pasta não oculta conteúdo de quem já tem acesso ao cofre. Proprietário vem de owner_id, nunca de grant; administrador de instância sem concessão não recebe conteúdo. A administração da instância é um domínio separado. Sem acesso anônimo.

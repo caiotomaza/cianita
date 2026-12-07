@@ -2,6 +2,8 @@
 
 **Status: PROPOSTA, PoC sem ativação.** RF-11, RNF-06, CX-RF-35–37, CX-RNF-01/07, T02/T05/T06, [#5](https://github.com/caiotomaza/cianita/issues/5). D02/D04/D05 e ADRs 0002, 0005, 0006 e 0007 não estão homologadas; #3/#4/#6 abertas. Não há árvore, ACL granular, originais/quarentena ou journal de lote operacionais. Não publicar importação/exportação nesta etapa.
 
+**Atualização de direção (07/12/2026):** [ADR 0013](0013-baseline-e-politica-alpha.md). D02/D05: ACL aditiva e preservação primária decididas como direção; RP-04 exige usuário/cofre/pasta, autorização/revogação e roundtrip. Formato e implementação candidatos continuam não homologados. Os estados de proposta e evidências abaixo são históricos quanto à deliberação; não equivalem a implementação ou homologação.
+
 ## Formato candidato v1
 
 ZIP com caminhos relativos UTF-8, originais e Markdown byte a byte, diretórios explícitos opcionais (inclusive vazios), manifesto reservado na raiz `cianita-manifest.json`. Objeto JSON: format_version inteiro 1, entries lista ordenada por path em ordem binária; cada entrada path, kind (file/directory), mime, size em bytes, sha256 hexadecimal minúsculo, references (literal-source para Markdown, null nos demais). Referências ficam no texto original, não há inventário de destinos resolvidos. Verificação candidata exige igualdade byte a byte com JSON UTF-8 compacto recalculado (campos/lista em ordem canônica, sem chaves duplicadas ou whitespace adicional); manifesto ausente gera inventário candidato; manifesto divergente recusa tudo. Hash não autentica origem. Sem IDs internos, versões privadas, ACL, credenciais, sessões, histórico ou caminhos físicos no manifesto. Não inclui arquivo manifesto no próprio inventário.

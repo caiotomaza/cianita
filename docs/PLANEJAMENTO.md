@@ -4,7 +4,7 @@
 
 ## Continuidade do plano
 
-O [roteiro de integração operacional v2](DESENVOLVIMENTO/ROTEIRO_ALPHA.md) detalha as 31 tarefas posteriores à primeira rodada de PoCs. O [checkpoint](DESENVOLVIMENTO/CONTEXTO_E_CONTINUIDADE.md) registra o estado real e bloqueadores. Não repetir a rodada original nem confundir integração com conclusão. Antes da primeira alpha, somente testes em CI, contêineres ou VMs descartáveis; máquina física de destino após publicação, mediante autorização. Formalizar política de pré-release e conciliar gates na tarefa 00; produção mantém requisitos completos.
+O [roteiro de integração operacional v2](DESENVOLVIMENTO/ROTEIRO_ALPHA.md) detalha as 31 tarefas posteriores à primeira rodada de PoCs. O [checkpoint](DESENVOLVIMENTO/CONTEXTO_E_CONTINUIDADE.md) registra o estado real e bloqueadores. Não repetir a rodada original nem confundir integração com conclusão. Antes da primeira alpha, somente testes em CI, contêineres ou VMs descartáveis; máquina física de destino após publicação, mediante autorização. Política de pré-release e gates delimitados pela ADR 0013; produção mantém requisitos completos.
 
 ## Objetivo e restrições
 
@@ -121,3 +121,7 @@ A [ERS CIANITA-ERS-001 rev. 0.1](BASELINE_ERS_001.md) propõe decomposição de 
 **Tarefa 23 (F4/P2):** navegação candidata por lista de adjacência, outline e favoritos; operação diferida, sem promoção de RF-18 ou gate alpha. [ADR 0005](DECISOES/0005-caminhos-logicos.md).
 
 **Tarefa 24 (F3/F4/P2):** regras candidatas de API/eventos sem ativação. Completar #3/#4/#6 e gate operacional antes de expor automações; #7 permanece aberta. [ADR 0003](DECISOES/0003-api-e-eventos.md).
+
+## Política vigente — tarefa 00
+
+[ADR 0013](DECISOES/0013-baseline-e-politica-alpha.md) e [roteiro](DESENVOLVIMENTO/ROTEIRO_ALPHA.md) prevalecem sobre propostas históricas: alpha controlada com todos P0/P1 aplicáveis e restore independente, publicação separada em develop, primeiro host físico autorizado depois, estabilização e promoção humana para main. RPO/RTO reais, limites físicos e retenção pendentes; não liberar dados reais.

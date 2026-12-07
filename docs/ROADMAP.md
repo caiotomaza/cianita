@@ -11,7 +11,8 @@
 - [x] CI PHP, build de frontend e smoke test Docker no GitHub Actions.
 - [x] Documentação arquitetural e guias de contribuição.
 - [x] Registrar baseline candidata e changelog.
-- [ ] Conciliar D01–D08 antes das funcionalidades dependentes.
+- [x] Conciliar direção D01–D08 conforme ADR 0013 (não implica aceite técnico).
+- [ ] Resolver condições técnicas e parâmetros D03–D06 antes das funcionalidades dependentes.
 - [ ] Proteção efetiva das branches, configuração de exclusão automática e limpeza das refs já integradas ([#9](https://github.com/caiotomaza/cianita/issues/9)); documentar ≠ configurar.
 - [ ] Validar implantação em host limpo fora da CI.
 
@@ -119,3 +120,7 @@ PoC reversível de regras de token e webhook; API externa e automações permane
 ## Evolução planejada — Android nativo
 
 Após F1/F2 e controles pertinentes F3, aprovar ADR de API/auth móvel, PoC Kotlin e implementação incremental MOB-01–05. Validar LAN/VPN/HTTPS, revogação, concorrência, falha de rede, acessibilidade e APK assinado. [Plano móvel](MOBILE/CLIENTE_ANDROID.md). Sem prazo/release fictícios, sem iniciar dependências operacionais antes de resolver P0.
+
+## Direção vigente — tarefa 00 operacional
+
+[ADR 0013](DECISOES/0013-baseline-e-politica-alpha.md) formaliza D01/D02/D07/D08, D03–D06 parciais. Busca básica RF-12 P1, temas CX-RF-17/RP-03 P1, acervo/leitores P1; texto documental, grafo/outline/favoritos e API/n8n P2 pós-alpha. Evidências antigas mantêm estado histórico. [Roteiro](DESENVOLVIMENTO/ROTEIRO_ALPHA.md) 00A e 00–35; 24 laboratório, 26 publicação separada, 27 validação física, 34/35 promoção/publicação estável. P0/P1 aplicáveis bloqueadores; RP-07 móvel separado.

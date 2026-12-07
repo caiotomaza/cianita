@@ -85,3 +85,7 @@ Manifesto portátil candidato contém apenas caminhos lógicos, bytes e metadado
 
 ## Tarefa 20 — ensaio do núcleo atual
 [ADR 0012](../DECISOES/0012-backup-pareado-laboratorio.md): candidato v2 e ensaio CI de captura offline, restauração PG/FS/Redis novo, hashes do estado lógico, históricos/legados/opacos e ACL direta, corrupção e restore parcial, migration Laravel falha. Sem comando de produção, acervo/ACL futuro, criptografia, retenção ativa, cópia off-host, upgrade de build histórico ou host físico distinto. Tempos de laboratório não são RPO/RTO. Issue #4 continua aberta.
+
+## Política de recuperação vigente (tarefa 00)
+
+[ADR 0013](../DECISOES/0013-baseline-e-politica-alpha.md) exige backup pareado e restore independente em segundo ambiente descartável antes da alpha, com prova de independência; dois projetos no mesmo runner não bastam. Preservar notas, originais, revisões e autoria; sem expurgo automático primário. Engenharia mede recuperação e propõe limites/retenção, operador define RPO/RTO reais e valida destino físico após publicação. Sem rotina operacional homologada ou autorização de migração destrutiva.

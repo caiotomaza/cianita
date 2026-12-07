@@ -20,7 +20,7 @@ A branch `main` permanece reservada à produção, mas **não representa uma ver
 - [Estrutura do repositório e nomenclatura](DESENVOLVIMENTO/ESTRUTURA_DO_REPOSITORIO.md) — mapa técnico, mudanças de caminho, convenções e verificação.
 
 - [Contexto e continuidade entre agentes](DESENVOLVIMENTO/CONTEXTO_E_CONTINUIDADE.md) — checkpoint verificável, decisões, bloqueadores e passagem de trabalho.
-- [Roteiro Alpha v2](DESENVOLVIMENTO/ROTEIRO_ALPHA.md) — sequência de 31 tarefas, dependências, gates e prompt reutilizável.
+- [Roteiro Alpha v2](DESENVOLVIMENTO/ROTEIRO_ALPHA.md) — sequência operacional 00–35 e 00A, dependências, gates e prompt reutilizável.
 
 - [Handbook de engenharia](HANDBOOK.md) — mapa técnico do código, normas, decisões e processo de contribuição.
 - [Runbook operacional](RUNBOOK.md) — pré-verificações, operação de laboratório, incidentes e critérios de recuperação.
@@ -124,3 +124,7 @@ Regras são normativas para evolução, não comprovação de implementação. O
 ## Cliente móvel — evolução planejada
 
 - [Android nativo Kotlin](MOBILE/CLIENTE_ANDROID.md) — APK assinado, instância própria, LAN/VPN e limites de segurança. Não implementado.
+
+## Conciliação vigente
+
+[ADR 0013](DECISOES/0013-baseline-e-politica-alpha.md) — decisões delimitadas, escopo e gates distintos. [Matriz](MATRIZ_HOMOLOGACAO_ERS.md) permanece bloqueada.

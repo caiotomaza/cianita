@@ -2,6 +2,8 @@
 
 **Status: PROPOSTA, não aprovada.** CIANITA-ERS-001 rev. 0.1, pp. 5–6, 15–16 e 20; tarefa 04, F2a. Refs RF-01/02/03/17, CX-RF-01/04/05/06/09 e CX-RNF-02/13 (provisórios), [#6](https://github.com/caiotomaza/cianita/issues/6). Baseline #14 integrada; backup/restore, migração e durabilidade operacionais ainda pendentes (#16/#17/#18 são PoCs). A auditoria de dependências exige validação no SHA exato. Sem feature de identidade para dados reais.
 
+**Atualização de direção (07/12/2026):** [ADR 0013](0013-baseline-e-politica-alpha.md). D01: direção decidida (espaços únicos, acervo como capacidade do cofre, preservar titularidade/IDs e autoria, admin sem leitura). Detalhes de transferência, recuperação e migração ainda exigem validação. Os estados de proposta e evidências abaixo são históricos quanto à deliberação; não equivalem a implementação ou homologação.
+
 ## Situação verificada
 
 Usuário local com email único, sem status ou papel de instância. CLI cria conta e solicita senha oculta; login sessão com throttle:5,1 por rota, regeneração e logout. Não há autorregistro, painel, reset operacional ou espaço. O schema possui tabela password_reset_tokens, o que não significa fluxo disponível. A FK de vaults.owner_id usa cascadeOnDelete; não expor exclusão de conta. O pivot admite texto livre: a mera existência do vínculo concedia leitura/listagem; corrigir com allowlist dos papéis já documentados. Não cria administrador nem papel novo.

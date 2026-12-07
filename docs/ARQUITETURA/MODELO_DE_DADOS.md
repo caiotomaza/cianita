@@ -131,3 +131,7 @@ A extensão da [ADR 0009](../DECISOES/0009-busca-autorizada.md) usa fontes e ín
 
 ## Tarefa 23 — navegação candidata
 Grafo e outline são derivados reconstruíveis da nota ativa/versão/hash e snapshot autorizado; favoritos seriam preferências primárias privadas por (user_id, vault_id, note_id), não ACL. Nesta PoC somente memória/fixtures, sem schema, alteração de dados ou política de descarte. [ADR 0005](../DECISOES/0005-caminhos-logicos.md).
+
+## Conciliação de direção (tarefa 00)
+
+[ADR 0013](../DECISOES/0013-baseline-e-politica-alpha.md) decide D01/D02 quanto a espaços únicos, preservação de IDs/titularidade e ACL aditiva. As propostas de tabelas, migrações, chaves, constraints e algoritmos acima ainda não representam schema implantado; validação e migração segura continuam nas tarefas 05–09. D04/D05 mantêm parâmetros e retenção pendentes.

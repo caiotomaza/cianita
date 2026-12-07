@@ -2,6 +2,8 @@
 
 **Status: PROPOSTA, não aprovada.** Tarefa 12, F2c/P0–P1. CIANITA-ERS-001 rev. 0.1, seção de documentos, segurança de arquivos, CX-RNF-07, T05 e D04; RF-10, CX-RF-25/28/29/32, CX-RNF-01/07 provisórios. Extensão candidata da [ADR 0002](0002-consistencia-de-notas.md), não muda protocolo de notas. [#3](https://github.com/caiotomaza/cianita/issues/3), [#4](https://github.com/caiotomaza/cianita/issues/4), [#6](https://github.com/caiotomaza/cianita/issues/6) abertas; ADRs [0005](0005-caminhos-logicos.md)/[0006](0006-acl-cofres-pastas.md) e D02/D04/D05 não aprovadas.
 
+**Atualização de direção (07/12/2026):** [ADR 0013](0013-baseline-e-politica-alpha.md). D04/D05: limites conservadores configuráveis, retenção primária sem expurgo automático, staging separado; valores e política de scanner continuam pendentes. Não publicar originais antes de comprovar protocolo e segurança. Os estados de proposta e evidências abaixo são históricos quanto à deliberação; não equivalem a implementação ou homologação.
+
 ## Contexto e alternativas
 
 Documentos são itens de primeira classe de cofre/pasta, não apenas anexos de nota. Markdown editável permanece no domínio de notas; importar MD deve preservar bytes no fluxo de notas, sem duplicar automaticamente objetos. Alternativas: blob no PostgreSQL (crescimento de dumps e carga), arquivo público (inaceitável), storage privado imutável com metadados e journal (candidato, coerente com monólito). Não deduplicar entre cofres, nem inferir ACL por hash. Nome enviado é metadado, nunca caminho físico; UUID gerado pelo servidor identifica objeto.

@@ -38,7 +38,7 @@ BREAKING CHANGE: clientes devem migrar para o novo contrato.
 
 ## Continuidade e integração segura
 
-Revalidar base/head, PR, diff e todos os checks exigidos no SHA atual; após aprovação, merge na mesma execução se permitido, confirmar CI pós-merge e só então remover a branch exclusiva. Não simular merge/exclusão, nem desabilitar auditorias preexistentes. Em squash, verificar o head do PR integrado e o commit de merge. A política de pré-release de laboratório em develop permanece proposta a formalizar no passo 00; não promover main ou publicar sem autorização separada. Ver [roteiro](ROTEIRO_ALPHA.md) e [checkpoint](CONTEXTO_E_CONTINUIDADE.md) para estado atual, inclusive bloqueio de segurança de 07/12/2026.
+Revalidar base/head, PR, diff e todos os checks exigidos no SHA atual; após aprovação, merge na mesma execução se permitido, confirmar CI pós-merge e só então remover a branch exclusiva. Não simular merge/exclusão, nem desabilitar auditorias preexistentes. Em squash, verificar o head do PR integrado e o commit de merge. A política de pré-release de laboratório em develop está delimitada na [ADR 0013](../DECISOES/0013-baseline-e-politica-alpha.md); não promover main ou publicar sem autorização separada. Ver [roteiro](ROTEIRO_ALPHA.md) e [checkpoint](CONTEXTO_E_CONTINUIDADE.md) para estado atual, inclusive bloqueio de segurança de 07/12/2026.
 
 ## CI implementada
 
@@ -79,3 +79,7 @@ Em 28/11/2026, #11–13 integradas e suas heads ainda presentes; main/develop se
 ## Verificação estrutural e atualização do inventário
 
 O job PHP também verifica nomenclatura de caminhos e namespaces e testa o verificador em Python. Os oito jobs atuais são php, frontend, docker, postgres-integrity, preview-sandbox-probe, pdfjs-probe, docx-probe e xlsx-probe. Ensaios em tests/probes e scripts/smoke_http.py / scripts/smoke_browser.py; a CI continua executando PHPUnit em tests/Integration quando explícito, testes de navegador, portabilidade, sandbox e backup/restauração em projetos descartáveis. Não é homologação de produto. A [CI histórica do develop 8be6fd8](https://github.com/caiotomaza/cianita/actions/runs/47822325442) foi aprovada; revalidar cada SHA.
+
+## Atualização 07/12/2026
+
+Exceção: somente 26 autorizada pode taguear `v1.0.0-alpha.1` no SHA homologado de develop e publicar pré-release de laboratório. Estável em main após 34, publicação 35; sem deploy automático. #9 aberta: oito checks da [CI 47825031294](https://github.com/caiotomaza/cianita/actions/runs/47825031294) devem ser considerados obrigatórios (`php`, `frontend`, `docker`, `postgres-integrity`, `pdfjs-probe`, `docx-probe`, `xlsx-probe`, `preview-sandbox-probe`), PR obrigatório, impedir force push/exclusão, revisão humana na promoção. main/develop desprotegidas, rulesets vazios, autoexclusão desativada; heads #41–44 ainda existem. Ativar em Settings → Rules/Branches e Settings → General → Pull Requests por mantenedor autorizado; conferir aplicação e limpar somente refs integradas sem dependência. Conector não expõe mutações administrativas/exclusão de refs.

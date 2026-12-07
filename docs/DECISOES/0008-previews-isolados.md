@@ -2,6 +2,8 @@
 
 **Status: PROPOSTA, não aprovada.** Tarefa 13, F2c/P0, CX-RF-27/29–32, CX-RNF-01/03/06/07, T02/T05 (provisórios). D03/D04 pendentes; ADRs [0006](0006-acl-cofres-pastas.md) e [0007](0007-originais-privados.md) não aprovadas. PRs #23 e #28 parciais. #3/#4/#6 abertas.
 
+**Atualização de direção (07/12/2026):** [ADR 0013](0013-baseline-e-politica-alpha.md). D03: PDF.js local, DOCX isolado para PDF (LibreOffice condicionado), XLSX grade de valores armazenados. Fidelidade, licença, sandbox, limites e execução operacional ainda pendentes; D04 parcial. Nenhuma macro, avaliação de fórmula, OCR ou nuvem. Os estados de proposta e evidências abaixo são históricos quanto à deliberação; não equivalem a implementação ou homologação.
+
 ## Fronteira e alternativas
 Worker Redis atual possui rede, .env e volume global; não é sandbox. Processo filho no app ou worker com mesmas credenciais também não é sandbox. Candidato: executor de infraestrutura separado, invocação fixa por tarefa com imagem mínima pinada, sem credenciais, rede none, não-root, cap-drop ALL, no-new-privileges, rootfs somente leitura, staging exclusivo, sem socket Docker no app/worker, sem privilégios ou volumes globais. Operador de infraestrutura controla ciclo de vida; mecanismo de despacho confiável ainda não definido. Não criar microsserviço de negócio. Não aprovar por configuração declarativa isolada.
 

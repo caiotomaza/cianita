@@ -37,3 +37,7 @@ Cada risco deve ter issue/controle verificável, status e evidência de encerram
 **Tarefa 23:** R-03 e R-08 continuam abertos. A projeção de relações só usa notas visíveis; evitar inferência por grau/contagens globais, preferências de outra conta, cache e resposta tardia. Faltam ACL granular operacional, concorrência, retenção de favoritos e auditoria de acessibilidade. [ADR 0005](DECISOES/0005-caminhos-logicos.md).
 
 **Tarefa 24:** R-07 permanece crítico e aberto. Regras candidatas sem transporte ou persistência; risco de replay concorrente, DNS rebinding, vazamento no n8n, restore de credencial revogada e corrida de autorização não encerrado. [ADR 0003](DECISOES/0003-api-e-eventos.md).
+
+## Conciliação 07/12/2026
+
+R-10/R-11 abertos: [ADR 0013](DECISOES/0013-baseline-e-politica-alpha.md) separa gate de laboratório e físico sem retirar P0/P1; mesmo runner não prova restore independente ou durabilidade NAS. #9 sem proteção/autoexclusão; mantenedor configura e verifica oito checks. D04–D06: engenharia mede limites/recuperação em laboratório, operador define capacidade/energia/RPO/RTO reais e retenção com mantenedor; nenhum expurgo automático ou compromisso numérico sem evidência. Nenhum risco encerrado.

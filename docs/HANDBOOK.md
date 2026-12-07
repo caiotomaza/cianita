@@ -61,3 +61,7 @@ Toda tarefa deve confrontar [RP-01–06](REGRAS_DO_PRODUTO.md) com RF/RNF e ADRs
 ## Mapa de estrutura e nomenclatura
 
 Consulte [estrutura do repositório](DESENVOLVIMENTO/ESTRUTURA_DO_REPOSITORIO.md) para localizar serviços de notas/backup, candidatos por domínio, módulos de frontend, suites PHP, probes e smoke tests. Os diretórios documentais canônicos continuam estáveis. O [checkpoint](DESENVOLVIMENTO/CONTEXTO_E_CONTINUIDADE.md) registra integrações e bloqueadores; reorganização não ativa PoCs.
+
+## Direção de engenharia vigente
+
+[ADR 0013](DECISOES/0013-baseline-e-politica-alpha.md) consolida D01–D08, busca básica e leitores P1, mantendo propostas técnicas não deliberadas; ver [matriz](MATRIZ_HOMOLOGACAO_ERS.md) e [roteiro](DESENVOLVIMENTO/ROTEIRO_ALPHA.md). Nenhuma nova operação implementada.

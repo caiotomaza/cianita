@@ -64,3 +64,7 @@ Aplicativo nativo Kotlin, APK assinado, acesso à instância própria por LAN/VP
 - Importar/exportar pasta ou coleção autorizada completa do usuário é requisito central, não apenas cofre inteiro. Preservar originais, escopo e roundtrip; exportação não é backup.
 - Plug-and-play: Compose, configuração mínima segura, provisionamento do primeiro administrador, readiness, HTTPS/LAN/VPN, instalação limpa, jornada autenticada, upgrade e restore verificáveis. Não significa configuração zero ou abertura automática de portas. Exclusividade Docker aplica-se ao servidor, não ao APK.
 - RP-01–06 continuam gates do produto web inicial; RP-07 gate móvel separado. Preservar AGPL-3.0-only, sem aprovar ADRs ou implementação por esta revisão.
+
+## Conciliação posterior — tarefa 00
+
+[ADR 0013](DECISOES/0013-baseline-e-politica-alpha.md) formaliza direção D01–D08 sem homologar implementações. Além de RP-01–06, leitores PDF/DOCX/XLSX e busca básica autorizada são P1 da alpha, temas básicos P1; não elevar offline, plugins, texto documental, grafo ou automações. RP-07/MOB gate próprio.

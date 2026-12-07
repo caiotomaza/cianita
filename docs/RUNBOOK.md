@@ -113,3 +113,7 @@ CI=true, CIANITA_SEARCH_LAB=1 e banco descartável cianita_test: `vendor/bin/php
 ## Tarefa 24 — automação não operacional
 
 Não cadastrar tokens ou destinos reais nem abrir egress/proxy. Unit: `vendor/bin/phpunit --testsuite Unit --filter '(ApiTokenCandidateTest|WebhookCandidateTest)'`; somente fixtures. Em incidente futuro, suspender worker/envios e revogar token/assinatura, preservar metadados saneados de auditoria, verificar ACL, rotação e cópias no n8n; não apagar outbox nem restaurar tokens revogados por snapshot. Procedimento operacional depende de implementação e ensaio. [ADR 0003](DECISOES/0003-api-e-eventos.md).
+
+## Limite de operação pré-alpha
+
+[ADR 0013](DECISOES/0013-baseline-e-politica-alpha.md) separa ensaio descartável de homologação física. Até publicação autorizada da alpha, nenhum teste ou instalação no host pessoal/NAS; restore independente controlado obrigatório. Nenhuma rotina de produção homologada; RPO/RTO reais não definidos.

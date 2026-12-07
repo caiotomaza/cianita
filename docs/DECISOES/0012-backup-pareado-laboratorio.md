@@ -2,6 +2,8 @@
 
 **Status: proposta experimental, não homologada.** Tarefa 20, F3/P0, RF-13, RNF-07/10, CX-RNF-09–13, T07 (CX provisórios); refs [#4](https://github.com/caiotomaza/cianita/issues/4), #3 e #6. D05/D06 ainda abertas. A PR #35 foi integrada com CI pós-merge 46184111258. O esquema efetivo tem cinco migrations; não há persistência de espaços/grupos/grants por pasta, originais, preview, índice ou MFA/auditoria. Não fingir backup dessas entidades.
 
+**Atualização de direção (07/12/2026):** [ADR 0013](0013-baseline-e-politica-alpha.md). D05/D06: preservar dados e exigir restore independente controlado pré-alpha. Dois projetos no mesmo runner são evidência parcial, não independência comprovada. RPO/RTO reais, criptografia e destino físico pendentes; sem rotina de produção. Os estados de proposta e evidências abaixo são históricos quanto à deliberação; não equivalem a implementação ou homologação.
+
 ## Alternativas e fronteira
 
 Captura offline exclusiva é a candidata mínima para o núcleo, em vez de combinar pg_dump e tar concorrentes ou confiar em maintenance HTTP. Ensaio somente GitHub Actions descartável com três projetos Compose aleatórios, volumes e Redis separados, portas app loopback e DB/Redis privadas. Origem sintética via HTTP/CLI; parar app, confirmar que só DB/Redis executam, ausência de outras conexões clientes e de fila DB/Redis. Worker/scheduler não iniciado. Nenhum processo externo tem acesso autorizado; isso não é lock/fencing de host arbitrário. Em produção exigir exclusividade do operador, bloquear todos os escritores e jobs, drenar fila e verificar conexões/mounts, inclusive CLI, reconciliador e externos; impedir reinício durante janela. Não adotar por suposição. Sem comando operacional público.

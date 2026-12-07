@@ -46,3 +46,7 @@ Administradores do repositório devem configurar proteção de `main` e `develop
 ## Estado da entrega
 
 Lockfiles versionados e auditados desde a PR #11; journal experimental e ensaio de crash desde #13. Backup/restauração, migração legada, durabilidade física e n8n permanecem pendentes. Não classificar como produção; n8n é evolução posterior, não gate obrigatório do núcleo.
+
+## Exceção de pré-release
+
+[ADR 0013](docs/DECISOES/0013-baseline-e-politica-alpha.md) permite apenas tag `v1.0.0-alpha.1` em develop homologada na tarefa 26 com autorização separada; não é promoção, deploy ou tag estável. Release estável em main após revisão humana e gates completos.

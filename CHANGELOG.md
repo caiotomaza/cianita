@@ -4,6 +4,8 @@ Registro de mudanças integradas em português brasileiro. A seção [Não lanç
 
 ## [Não lançado]
 
+- Tarefa 00 operacional: concilia D01–D08, RF-12 P1 para busca básica, temas P1 por CX-RF-17/RP-03, 97 IDs e gates RP/MOB; separa alpha controlada de homologação física/estável e formaliza exceção de tag develop sem publicação. Preserva AGPL-3.0-only, bloqueios e #9 (ADR 0013).
+
 ### Adicionado
 
 - Tarefa 24 (F3/F4/P2): PoC desativada de escopos e validade de tokens, interseção com ACL atual, assinatura HMAC, classificação de duplicatas, destino HTTPS restrito e backoff. Sem rotas, credenciais reais, migrations, envio ou integração n8n. Refs [#7](https://github.com/caiotomaza/cianita/issues/7).

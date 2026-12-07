@@ -6,13 +6,14 @@
 
 O [contrato RP-01–07](../REGRAS_DO_PRODUTO.md) e [design normativo](../DESIGN/PADROES_DE_INTERFACE.md) integrados no #42 prevalecem sobre propostas de UX e ampliam critérios de aceite: gestão granular (05–09), portabilidade usuário/cofre/pasta (18), workspace responsivo e acessível (19), runtime exclusivamente Compose e HTTPS/protocolos (21), gates RP completos para produto inicial (24–26). Tarefa 00 concilia rastreabilidade e política de pré-release sem aprovar em bloco D01–D08. [Android Kotlin/APK](../MOBILE/CLIENTE_ANDROID.md) é evolução posterior com gate próprio; não depende de n8n nem bloqueia MVP web.
 
-Uma tarefa por novo chat/execução, branches curtas desde develop atualizado, PR para develop, changelog/documentação/testes obrigatórios. Usar componentes candidatos existentes quando seguros; não entregar outra PoC como conclusão. Dividir tarefas grandes em PRs revisáveis; não executar dependências críticas em paralelo. Só avançar quando gate anterior atendido. Prioridade transversal: corrigir falha atual de segurança antes de integrar documentação e seguir o roteiro. D01–D08 permanecem propostas até deliberação documentada; não assumir valores de retenção, cotas, RPO/RTO ou host.
+Uma tarefa por novo chat/execução, branches curtas desde develop atualizado, PR para develop, changelog/documentação/testes obrigatórios. Usar componentes candidatos existentes quando seguros; não entregar outra PoC como conclusão. Dividir tarefas grandes em PRs revisáveis; não executar dependências críticas em paralelo. Só avançar quando gate anterior atendido. Prioridade transversal: corrigir falha atual de segurança antes de integrar documentação e seguir o roteiro. D01–D08 seguem direção delimitada da [ADR 0013](../DECISOES/0013-baseline-e-politica-alpha.md); não assumir valores de retenção, cotas, RPO/RTO ou host.
 
 ## Sequência e aceite mínimo
 
 | ID | Branch sugerida | Dependência / resultado operacional exigido |
 | --- | --- | --- |
 | 00 | docs/consolida-baseline-ers | Revalidar base, conciliar ERS, D01–D08, prioridades e política pré-release/testes; deliberação explícita |
+| 00A | A definir no prompt específico | 00; formalizar tokens e fundação visual própria, acessibilidade e testes; pesquisa não normativa |
 | 01 | fix/bootstrap-estrutura-segura | 00; APP_KEY não regenerada, compatibilidade PHP/locks, testes portáveis e bootstrap/upgrade separados |
 | 02 | feat/backup-restore-operacional | 00–01; captura pareada autenticada e restore independente em ambiente descartável; comandos suportados |
 | 03 | fix/journal-integridade-operacional | 02; autoria, reautorização, invariantes PG, fsync/commit incerto, idempotência, falhas e resolução supervisionada |
@@ -29,7 +30,7 @@ Uma tarefa por novo chat/execução, branches curtas desde develop atualizado, P
 | 14 | feat/visualizador-pdf-operacional | 12–13/D03–D04; leitor autorizado, Range e revogação |
 | 15 | feat/visualizador-docx-operacional | 12–14/D03–D04; conversão isolada e leitura, sem execução Office |
 | 16 | feat/visualizador-xlsx-operacional | 12–13/D03–D04; grade paginada somente leitura de valores, sem fórmulas ativas |
-| 17 | feat/busca-operacional | 08–12/D08; índice PostgreSQL reconstruível, pesquisa/autocomplete autorizados; prioridade vigente preservada até decisão |
+| 17 | feat/busca-operacional | 08–12/D08; índice PostgreSQL reconstruível, pesquisa/autocomplete autorizados; busca básica P1 conforme D08 |
 | 18 | feat/portabilidade-operacional | 03–04,07–12,17; import/export real, manifesto, colisões, roundtrip instância limpa |
 | 19 | refactor/workspace-integrado | 05–18; UX própria, PT-BR, acessibilidade, navegação, estados/erros |
 | 20 | feat/seguranca-operacional | 05–09,12–19; MFA, sessões, auditoria e hardening |
@@ -48,7 +49,7 @@ Uma tarefa por novo chat/execução, branches curtas desde develop atualizado, P
 
 A (00–04): confiabilidade e recuperação do núcleo, sem perda/sobrescrita silenciosa. B (05–09): modelo persistente e autorização/revogação concorrente. C (10–19): jornadas operacionais e isolamento, arquivos hostis e portabilidade. D (20–25): segurança, observabilidade, backup/upgrade integral, aceite em laboratório. E (26): publicação separada de pré-release identificável, sem deploy. F (27): avaliação do destino físico e recuperação após publicação; produção estável continua sujeita a gates completos. 28–30 são posteriores/opcionais; não forçar alteração de escopo.
 
-Ambientes pré-release exclusivamente controlados, inclusive restore em segundo runner/VM descartável. Não exigir máquina física antecipadamente, não afirmar teste de host alvo, durabilidade física, capacidade ou RPO/RTO real sem execução. Política detalhada de publicação e conciliação dos documentos de gate continua tarefa 00.
+Ambientes pré-release exclusivamente controlados, inclusive restore em segundo runner/VM descartável. Não exigir máquina física antecipadamente, não afirmar teste de host alvo, durabilidade física, capacidade ou RPO/RTO real sem execução. Política detalhada de publicação e conciliação dos documentos de gate: [ADR 0013](../DECISOES/0013-baseline-e-politica-alpha.md).
 
 ## Prompt reutilizável para qualquer agente
 
@@ -78,3 +79,7 @@ Não altere main, proteção, release, licença ou produção sem autorização 
 ```
 
 Para 26 e 27, este modelo não é autorização de publicação/deploy/acesso físico. Necessária solicitação específica do mantenedor após os gates. Ver [DoD](DEFINICAO_DE_PRONTO.md).
+
+## Continuidade 31–35
+
+Sequência de gates sem inventar prompts detalhados ausentes: 31–33 estabilização pós-alpha, correções, consolidação de evidências físicas e preparação de candidata final (escopo/branches específicos em pedidos próprios); 34 PR develop → main, revisão humana independente e CI/gates completos; 35 publicação v1.0.0 estável sobre main homologada, autorização separada, sem deploy implícito. 28–30 condicionais, Android gate separado; beta/RC público opcional. 00A formaliza design próprio a partir de pesquisa não normativa.

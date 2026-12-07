@@ -124,3 +124,7 @@ Regras são normativas para evolução, não comprovação de implementação. O
 ## Cliente móvel — evolução planejada
 
 - [Android nativo Kotlin](MOBILE/CLIENTE_ANDROID.md) — APK assinado, instância própria, LAN/VPN e limites de segurança. Não implementado.
+
+## Conciliação vigente
+
+[ADR 0013](DECISOES/0013-baseline-e-politica-alpha.md) — decisões delimitadas, escopo e gates distintos. [Matriz](MATRIZ_HOMOLOGACAO_ERS.md) permanece bloqueada.

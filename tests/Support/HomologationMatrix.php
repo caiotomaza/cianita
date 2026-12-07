@@ -51,8 +51,10 @@ final class HomologationMatrix
             self::require(isset($expected[$id]) && ! isset($found[$id]) && $priority === $expected[$id]);
             self::require($evidence !== '' && $gap !== '');
             if (str_starts_with($id, 'D')) {
-                self::require($status === 'PROPOSTA');
-                $blocking[] = $id;
+                self::require(in_array($status, ['PROPOSTA', 'PARCIAL', 'DECIDIDA'], true));
+                if ($status !== 'DECIDIDA') {
+                    $blocking[] = $id;
+                }
             } else {
                 self::require(in_array($status, ['VERIFICADO-LAB', 'PARCIAL', 'POC', 'PENDENTE', 'DIFERIDO'], true));
                 self::require($status !== 'DIFERIDO' || in_array($priority, ['P2', 'P3'], true));
@@ -66,6 +68,33 @@ final class HomologationMatrix
         self::require($blocking !== [] && str_contains($matrix, '**Resultado: BLOQUEADA.**'));
 
         return ['count' => count($found), 'blocking' => $blocking, 'states' => array_count_values($found)];
+    }
+
+    public static function inspectProductGates(string $matrix): array
+    {
+        $expected = [];
+        for ($i = 1; $i <= 7; $i++) {
+            $expected['RP-'.sprintf('%02d', $i)] = $i === 7 ? 'MOBILE' : 'WEB';
+        }
+        for ($i = 1; $i <= 5; $i++) {
+            $expected['MOB-'.sprintf('%02d', $i)] = 'MOBILE';
+        }
+        $found = [];
+        foreach (explode("\n", $matrix) as $line) {
+            if (preg_match('/^\\| (?:RP|MOB)-/', $line) !== 1) {
+                continue;
+            }
+            $parts = array_map('trim', explode('|', trim($line)));
+            self::require(count($parts) === 7 && $parts[0] === '' && $parts[6] === '');
+            [, $id, $gate, $status, $evidence, $gap] = $parts;
+            self::require(isset($expected[$id]) && ! isset($found[$id]) && $gate === $expected[$id]);
+            self::require($status === ($gate === 'WEB' ? 'BLOQUEADO' : 'PLANEJADO'));
+            self::require($evidence !== '' && $gap !== '');
+            $found[$id] = $gate;
+        }
+        self::require(count($found) === count($expected));
+
+        return array_count_values($found);
     }
 
     private static function require(bool $condition): void

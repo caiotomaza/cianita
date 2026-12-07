@@ -3,10 +3,10 @@ import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue';
 import VaultNavigation from './components/VaultNavigation.vue';
 import NoteNavigation from './components/NoteNavigation.vue';
 import ThemeSelector from './components/ThemeSelector.vue';
-import { useTheme } from './use-theme';
-import { accountMatches, formatUpdatedAt, noteBreadcrumb, openTabId, visibleTabs, uiError } from './workspace-ui';
+import { useTheme } from './composables/useTheme';
+import { accountMatches, formatUpdatedAt, noteBreadcrumb, openTabId, visibleTabs, uiError } from './features/workspace/workspace-ui';
 
-import { deniedEditor, groupVisibleVaults, isAccessLoss, isVisibleVault, mayEdit, refreshedSelection, type Vault } from './vault-access';
+import { deniedEditor, groupVisibleVaults, isAccessLoss, isVisibleVault, mayEdit, refreshedSelection, type Vault } from './features/vaults/vault-access';
 
 class ApiFailure extends Error {
     constructor(public readonly status: number, message: string) {

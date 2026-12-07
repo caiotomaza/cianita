@@ -57,3 +57,7 @@ Toda tarefa deve confrontar [RP-01–06](REGRAS_DO_PRODUTO.md) com RF/RNF e ADRs
 ## Cliente móvel planejado
 
 [Kotlin/APK nativo](MOBILE/CLIENTE_ANDROID.md), API versionada futura, servidor Compose como fonte de verdade, HTTPS sobre rede do operador. Nenhum contrato móvel operacional; preservar gates do núcleo.
+
+## Mapa de estrutura e nomenclatura
+
+Consulte [estrutura do repositório](DESENVOLVIMENTO/ESTRUTURA_DO_REPOSITORIO.md) para localizar serviços de notas/backup, candidatos por domínio, módulos de frontend, suites PHP, probes e smoke tests. Os diretórios documentais canônicos continuam estáveis. O [checkpoint](DESENVOLVIMENTO/CONTEXTO_E_CONTINUIDADE.md) registra integrações e bloqueadores; reorganização não ativa PoCs.

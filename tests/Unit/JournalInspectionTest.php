@@ -2,7 +2,7 @@
 
 namespace Tests\Unit;
 
-use App\Services\JournalInspection;
+use App\Services\Notes\JournalInspection;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;

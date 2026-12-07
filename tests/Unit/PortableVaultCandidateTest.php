@@ -2,7 +2,7 @@
 
 namespace Tests\Unit;
 
-use App\Support\Experimental\PortableVaultCandidate as Vault;
+use App\Support\Experimental\Portability\PortableVaultCandidate as Vault;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 

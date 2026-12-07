@@ -2,7 +2,7 @@
 
 namespace Tests\Unit;
 
-use App\Support\Experimental\DocumentTextCandidate as Text;
+use App\Support\Experimental\Search\DocumentTextCandidate as Text;
 use PHPUnit\Framework\TestCase;
 
 class DocumentTextCandidateTest extends TestCase

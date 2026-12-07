@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { filterNoteTitles, type NoteEntry } from '../workspace-ui';
+import { filterNoteTitles, type NoteEntry } from '../features/workspace/workspace-ui';
 const props = defineProps<{ notes: NoteEntry[]; vaultId: number | null; selected: string | null; busy: boolean; canEdit: boolean }>();
 const filter = defineModel<string>('filter', { required: true });
 defineEmits<{ select: [id: string]; create: [] }>();

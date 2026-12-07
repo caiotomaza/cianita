@@ -2,7 +2,7 @@
 
 namespace Tests\Unit;
 
-use App\Support\Experimental\PortableExportCandidate as Export;
+use App\Support\Experimental\Portability\PortableExportCandidate as Export;
 use PHPUnit\Framework\TestCase;
 
 class PortableExportCandidateTest extends TestCase

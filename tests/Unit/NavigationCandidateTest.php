@@ -2,9 +2,9 @@
 
 namespace Tests\Unit;
 
-use App\Support\Experimental\AclCandidate;
-use App\Support\Experimental\MarkdownMetadataCandidate;
-use App\Support\Experimental\NavigationCandidate;
+use App\Support\Experimental\Access\AclCandidate;
+use App\Support\Experimental\Knowledge\MarkdownMetadataCandidate;
+use App\Support\Experimental\Knowledge\NavigationCandidate;
 use PHPUnit\Framework\TestCase;
 
 class NavigationCandidateTest extends TestCase

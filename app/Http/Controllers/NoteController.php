@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Note;
 use App\Models\Vault;
-use App\Services\NoteWriteService;
+use App\Services\Notes\NoteWriteService;
 use App\Support\NoteReference;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;

@@ -2,7 +2,7 @@
 
 namespace Tests\Unit;
 
-use App\Support\Experimental\OoxmlInventoryCandidate;
+use App\Support\Experimental\Documents\OoxmlInventoryCandidate;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 

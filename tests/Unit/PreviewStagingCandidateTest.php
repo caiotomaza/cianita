@@ -2,7 +2,7 @@
 
 namespace Tests\Unit;
 
-use App\Support\Experimental\PreviewStagingCandidate;
+use App\Support\Experimental\Documents\PreviewStagingCandidate;
 use PHPUnit\Framework\TestCase;
 
 class PreviewStagingCandidateTest extends TestCase

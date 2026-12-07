@@ -2,8 +2,8 @@
 
 namespace Tests\Unit;
 
-use App\Support\Experimental\MarkdownMetadataCandidate;
-use App\Support\Experimental\ReferenceGraphCandidate;
+use App\Support\Experimental\Knowledge\MarkdownMetadataCandidate;
+use App\Support\Experimental\Knowledge\ReferenceGraphCandidate;
 use PHPUnit\Framework\TestCase;
 
 class ReferenceGraphCandidateTest extends TestCase

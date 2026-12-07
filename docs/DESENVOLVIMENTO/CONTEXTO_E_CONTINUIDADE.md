@@ -61,3 +61,7 @@ Modelo de passagem (preencher com valores reais; omitir o que não se aplica com
 ## Como iniciar novo chat ou agente
 
 Leia AGENTS.md, esta nota e o roteiro, reconsulte develop, PRs, issues e CI e selecione somente a próxima tarefa desbloqueada. Não dependa do histórico de conversa nem da presença da skill; os procedimentos essenciais residem neste repo. Consultar o PDF original quando necessário para detalhe não reproduzido na baseline; não preencher lacunas de fonte por suposição. A atualização da nota é obrigatória quando o checkpoint mudar, não em toda edição cosmética.
+
+## Checkpoint — organização e nomenclatura
+
+Baseline [8be6fd8](https://github.com/caiotomaza/cianita/commit/8be6fd8f2c93a18968908785bf69692e44c10421), PR #41 integrado após #42 e #43; [CI pós-merge](https://github.com/caiotomaza/cianita/actions/runs/47822325442) aprovada. Não há PRs abertos na consulta inicial. S0 e S1 concluídos quanto à integração; limpeza de refs/proteções administrativas permanece pendente. A reorganização atual preserva código e contratos de dados; o [mapa de estrutura](ESTRUTURA_DO_REPOSITORIO.md) registra caminhos e verificação. Não marcar a tarefa 00 ou qualquer feature operacional do roteiro como concluída por esta refatoração. Próxima ação do produto: tarefa 00, depois fundação/backup/integridade, conforme gates.

@@ -6,7 +6,7 @@ use App\Models\Note;
 use App\Models\NoteRevision;
 use App\Models\User;
 use App\Models\Vault;
-use App\Services\NoteWriteService;
+use App\Services\Notes\NoteWriteService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
 use RuntimeException;

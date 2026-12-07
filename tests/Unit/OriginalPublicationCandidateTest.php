@@ -2,7 +2,7 @@
 
 namespace Tests\Unit;
 
-use App\Support\Experimental\OriginalPublicationCandidate;
+use App\Support\Experimental\Documents\OriginalPublicationCandidate;
 use PHPUnit\Framework\TestCase;
 
 class OriginalPublicationCandidateTest extends TestCase

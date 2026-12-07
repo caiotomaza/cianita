@@ -48,7 +48,7 @@ Workflow: `.github/workflows/ci.yml`. Gatilhos: push em `main` e `develop`, e PR
 | --- | --- |
 | `php` | PHP 8.4, `composer.lock`, instalação limpa, Composer audit, lint, Pint e PHPUnit em SQLite em memória |
 | `frontend` | Node 22, `package-lock.json`, `npm ci`, npm audit, TypeScript (`vue-tsc`) e build Vite |
-| `docker` | Config Compose, inspeção de imagens, build com lockfiles, PostgreSQL/Redis, migrations, HTTP `/up` + `/login` e smoke autenticado com CLI/CRUD/CSRF/negações/409/restart (script `scripts/smoke_laboratorio.py`; confirmar status no SHA) |
+| `docker` | Config Compose, inspeção de imagens, build com lockfiles, PostgreSQL/Redis, migrations, HTTP `/up` + `/login` e smoke autenticado com CLI/CRUD/CSRF/negações/409/restart (script `scripts/smoke_http.py`; confirmar status no SHA) |
 | `postgres-integrity` | PostgreSQL 17, Feature de notas/cofres, SIGKILL real e concorrência em ambiente descartável; aprovado na [CI pós-merge #13](https://github.com/caiotomaza/cianita/actions/runs/43769686204) |
 
 Limitações: o serviço PG do job postgres-integrity ainda usa tag sem digest; alinhar em mudança controlada. Lockfiles fixam pacotes e imagens de base referenciam digests verificados, mas isso não prova build bit a bit idêntico (ferramentas externas, extensões e repositorios podem variar). Sem pipeline de publish/deploy, testes de backup, restore, segurança aprofundada, E2E ou host de homologação. Não declarar CD existente. A CI executou smoke tests com dados efêmeros; isso não cobre operação real.
@@ -75,3 +75,7 @@ Os documentos estabelecem a política, mas **a proteção efetiva das branches a
 O esquema acima é **desenho**, sem deploy configurado no presente. Referências: [qualidade](TESTES_E_QUALIDADE.md), [DoD](DEFINICAO_DE_PRONTO.md), [deploy](../INFRAESTRUTURA/IMPLANTACAO_E_AMBIENTES.md), [CONTRIBUTING](../../CONTRIBUTING.md).
 
 Em 28/11/2026, #11–13 integradas e suas heads ainda presentes; main/develop sem proteção, rulesets vazios, exclusão automática desativada. A integração não fornece ações administrativas ou exclusão de refs; manter [#9](https://github.com/caiotomaza/cianita/issues/9) aberta. Confirmar merge e ausência de PR dependente antes de limpar via interface autorizada. Changelog e docs são gates de revisão; não são proteção remota.
+
+## Verificação estrutural e atualização do inventário
+
+O job PHP também verifica nomenclatura de caminhos e namespaces e testa o verificador em Python. Os oito jobs atuais são php, frontend, docker, postgres-integrity, preview-sandbox-probe, pdfjs-probe, docx-probe e xlsx-probe. Ensaios em tests/probes e scripts/smoke_http.py / scripts/smoke_browser.py; a CI continua executando PHPUnit em tests/Integration quando explícito, testes de navegador, portabilidade, sandbox e backup/restauração em projetos descartáveis. Não é homologação de produto. A [CI histórica do develop 8be6fd8](https://github.com/caiotomaza/cianita/actions/runs/47822325442) foi aprovada; revalidar cada SHA.

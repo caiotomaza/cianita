@@ -16,3 +16,12 @@ indent_size = 2
 
 [{compose,docker-compose}.{yml,yaml}]
 indent_size = 4
+
+[*.{js,mjs,ts,vue}]
+indent_size = 4
+
+[package.json]
+indent_size = 2
+
+[package-lock.json]
+indent_size = 2

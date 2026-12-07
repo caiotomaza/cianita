@@ -2,7 +2,7 @@
 
 namespace Tests\Unit;
 
-use App\Support\Experimental\XlsxPackageCandidate;
+use App\Support\Experimental\Documents\XlsxPackageCandidate;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Tests\Fixtures\XlsxCandidateFixture as Fixture;

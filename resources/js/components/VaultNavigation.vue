@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { Vault } from '../vault-access';
+import type { Vault } from '../features/vaults/vault-access';
 defineProps<{ groups: { owned: Vault[]; shared: Vault[] }; selected: number | null; busy: boolean }>();
 defineEmits<{ select: [id: number]; create: []; refresh: [] }>();
 </script>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { ThemePreference } from '../theme-preference';
+import type { ThemePreference } from '../features/preferences/theme-preference';
 defineProps<{ preference: ThemePreference; persistent: boolean }>();
 defineEmits<{ change: [value: string] }>();
 </script>

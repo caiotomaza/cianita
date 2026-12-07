@@ -15,6 +15,8 @@ export function useTheme(accountId: string) {
         persistenceAvailable.value = saveTheme(storage, accountId, preference.value);
         apply();
     }
+    // Aplicar a preferência durante setup, antes do primeiro render Vue.
+    apply();
     onMounted(() => {
         apply();
         media.addEventListener('change', apply);

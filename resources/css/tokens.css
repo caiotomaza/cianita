@@ -1,0 +1,101 @@
+/* Fundação visual própria — CSS sem fontes ou bibliotecas remotas. */
+:root {
+    --font-ui: system-ui, sans-serif;
+    --font-code: ui-monospace, 'SFMono-Regular', Consolas, monospace;
+    --type-ui: 0.875rem;
+    --line-ui: 1.4286;
+    --type-editor: 1rem;
+    --line-editor: 1.625;
+    --type-small: 0.8125rem;
+    --type-h1: 2rem; --line-h1: 1.25;
+    --type-h2: 1.5rem; --line-h2: 1.3333;
+    --type-h3: 1.25rem; --line-h3: 1.4;
+    --type-h4: 1.125rem; --line-h4: 1.3333;
+    --type-h5: 1rem; --line-h5: 1.5;
+    --type-h6: 0.875rem; --line-h6: 1.4286;
+    --space-2: 0.125rem; --space-4: 0.25rem; --space-8: 0.5rem;
+    --space-12: 0.75rem; --space-16: 1rem; --space-20: 1.25rem;
+    --space-24: 1.5rem; --space-32: 2rem; --space-40: 2.5rem;
+    --space-48: 3rem; --space-64: 4rem; --space-80: 5rem;
+    --radius-2: 2px; --radius-4: 4px; --radius-6: 6px;
+    --radius-8: 8px; --radius-12: 12px;
+    --control-size: 2.25rem;
+    --icon-size: 1.25rem;
+    --read-width: 72ch;
+    --action-height: 2.75rem;
+    --status-height: 1.5rem;
+    --duration-fast: 100ms; --duration-normal: 150ms; --duration-slow: 250ms;
+    --focus-width: 3px;
+    --focus-offset: 2px;
+}
+:root {
+    color-scheme: dark;
+    --bg: #181B22;
+    --panel: #20242D;
+    --panel-alt: #242933;
+    --active: #2A344A;
+    --text: #E7EAF0;
+    --muted: #AAB3C3;
+    --accent: #A5B9FF;
+    --active-text: #E7EAF0;
+    --primary: #A5B9FF;
+    --primary-hover: #B9C8FF;
+    --primary-text: #181B22;
+    --focus: #A5B9FF;
+    --success: #75D4A5;
+    --warning: #F4C56D;
+    --error: #FF9A9F;
+    --border: #8993A4;
+    --divider: #363D49;
+    --input: #181B22;
+}
+:root[data-theme="light"] {
+    color-scheme: light;
+    --bg: #FFFFFF;
+    --panel: #F5F6F8;
+    --panel-alt: #EEF0F4;
+    --active: #E8EDF5;
+    --text: #20242D;
+    --muted: #515B6B;
+    --accent: #3857A8;
+    --active-text: #20242D;
+    --primary: #3857A8;
+    --primary-hover: #294587;
+    --primary-text: #FFFFFF;
+    --focus: #3857A8;
+    --success: #176B46;
+    --warning: #805400;
+    --error: #B42332;
+    --border: #667085;
+    --divider: #DDE1E7;
+    --input: #FFFFFF;
+}
+@media (prefers-color-scheme: light) {
+    :root:not([data-theme]) {
+        color-scheme: light;
+        --bg: #FFFFFF;
+        --panel: #F5F6F8;
+        --panel-alt: #EEF0F4;
+        --active: #E8EDF5;
+        --text: #20242D;
+        --muted: #515B6B;
+        --accent: #3857A8;
+        --active-text: #20242D;
+        --primary: #3857A8;
+        --primary-hover: #294587;
+        --primary-text: #FFFFFF;
+        --focus: #3857A8;
+        --success: #176B46;
+        --warning: #805400;
+        --error: #B42332;
+        --border: #667085;
+        --divider: #DDE1E7;
+        --input: #FFFFFF;
+    }
+}
+@media (pointer: coarse), (max-width: 56rem) {
+    :root { --control-size: 2.75rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+    :root { --duration-fast: 0ms; --duration-normal: 0ms; --duration-slow: 0ms; }
+}

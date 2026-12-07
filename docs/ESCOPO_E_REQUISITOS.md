@@ -104,3 +104,7 @@ RF-14/15 permanecem P2 planejados, com PoC pura de token/assinatura/destino/dedu
 ## Regras transversais aprovadas em 07/12/2026
 
 O [contrato RP-01–06](REGRAS_DO_PRODUTO.md) é obrigatório para evolução e aceite do produto inicial. Aprova gestão de usuários/grupos/ACL de pasta, UX responsiva e temas básicos, portabilidade em escopos usuário/cofre/pasta, engenharia DevOps e runtime exclusivamente Docker com HTTPS/protocolos modernos. RP mapeia RF/RNF/CX e testes sem substituir IDs, evidência ou prioridades históricas; decisões técnicas e demais itens D01–D08 seguem abertos conforme baseline. A matriz anterior permanece um snapshot histórico; sua revisão de aceite deve contemplar os RP antes da homologação. Não marcar implementação ou P0/P1 como concluídos por atualização documental.
+
+## Evolução Android
+
+[MOB-01–05](MOBILE/CLIENTE_ANDROID.md) documentam RP-07 (Kotlin/APK nativo). Dependências RF-01/04/05/07/17 e RNF-01/02/03/05/08/09/12, API versionada aprovada. Administração da instância sem leitura implícita de conteúdo. RP-01–06 são objetivos web; RP-07 gate posterior. Nenhum CX histórico ou status operacional promovido.

@@ -209,3 +209,7 @@ CX-RF-24 P2 e CX-RNF-01/05, T01/T08 parciais: grafo/outline/favoritos em snapsho
 ## Adendo de decisão de objetivos — 07/12/2026
 
 O mantenedor definiu os [RP-01–06](REGRAS_DO_PRODUTO.md) como regras obrigatórias de evolução. Gestão de grupos/pastas, portabilidade por usuário/cofre/pasta, temas básicos e UX responsiva são objetivos aceitos; o restante do escopo e modelos técnicos D01–D08 não recebem aprovação automática. A matriz acima continua registrando a baseline candidata e suas prioridades históricas; nenhuma evidência foi promovida. Conciliar individualmente os CX/ADRs e atualizar matriz de homologação em trabalho de aceite.
+
+## Complemento posterior à baseline
+
+A visão de 07/12/2026 inclui [RP-07/MOB-01–05](MOBILE/CLIENTE_ANDROID.md), cliente Android posterior aos gates do núcleo. Preservar ERS histórica, MVP web e decisões D01–D08 pendentes. AGPL-3.0-only vigente.

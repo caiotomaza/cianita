@@ -47,3 +47,7 @@ A licença permanece **AGPL-3.0-only**. Uma aprovação de CI isolada não compr
 ## Contratos obrigatórios de evolução
 
 Toda tarefa deve confrontar [RP-01–06](REGRAS_DO_PRODUTO.md) com RF/RNF e ADRs pertinentes. O [guia normativo de design](DESIGN/PADROES_DE_INTERFACE.md) orienta frontend, enquanto [padrões de código](DESENVOLVIMENTO/PADROES_DE_CODIGO.md) e [DoD](DESENVOLVIMENTO/DEFINICAO_DE_PRONTO.md) governam manutenção, validação e entrega.
+
+## Cliente móvel planejado
+
+[Kotlin/APK nativo](MOBILE/CLIENTE_ANDROID.md), API versionada futura, servidor Compose como fonte de verdade, HTTPS sobre rede do operador. Nenhum contrato móvel operacional; preservar gates do núcleo.

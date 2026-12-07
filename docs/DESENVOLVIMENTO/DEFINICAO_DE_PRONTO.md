@@ -62,3 +62,7 @@ A [matriz de 97 IDs](../MATRIZ_HOMOLOGACAO_ERS.md) e o [relatório](HOMOLOGACAO_
 - [ ] Mudança de portabilidade verifica escopo usuário/cofre/pasta conforme impacto, reautorização, roundtrip, original e falhas; exportação não é backup.
 - [ ] Mudança operacional preserva Docker como único runtime suportado, redes privadas, HTTPS e verificação dos protocolos no ponto de entrada.
 - [ ] Release de produto inicial exige RP completos, aceitos e rastreados na matriz de homologação além dos gates anteriores; PoC ou CI verde não satisfaz o contrato. P0/P1 aplicáveis permanecem bloqueadores.
+
+## Gate móvel RP-07
+
+Antes de liberar APK: ADR/API/auth aprovados, gates web críticos atendidos, MOB-01–05 demonstrados em Android suportado, build/lint/testes CI, assinatura, upgrade, LAN/VPN/HTTPS, isolamento, revogação, conflito e recuperação. [Cliente Android](../MOBILE/CLIENTE_ANDROID.md). Gate próprio, não substitui web.

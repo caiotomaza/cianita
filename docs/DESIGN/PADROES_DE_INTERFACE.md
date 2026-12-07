@@ -66,3 +66,7 @@ Testes não executados devem ser marcados explicitamente. Design responsivo não
 - S6: [W3C — WCAG 2.2](https://www.w3.org/TR/WCAG22/).
 - S7: [web.dev — Core Web Vitals](https://web.dev/articles/vitals) e [fundamentação dos limiares](https://web.dev/articles/defining-core-web-vitals-thresholds).
 - S8: [Obsidian Developer Documentation — Theme guidelines](https://docs.obsidian.md/Themes/App%20themes/Theme%20guidelines) (CSS variables e organização de temas como referência conceitual, sem reutilizar implementação).
+
+## Complemento internacional e móvel
+
+WCAG 2.2 (edição outubro de 2023) foi publicada como ISO/IEC 40500:2025 ([W3C](https://www.w3.org/WAI/news/2025-10-21/wcag22-iso/)); objetivo AA, não certificação. Cliente Android futuro mantém identidade e estados do workspace adaptados ao toque e TalkBack, não WebView nem cópia de layout desktop. [MOB-01–05](../MOBILE/CLIENTE_ANDROID.md).

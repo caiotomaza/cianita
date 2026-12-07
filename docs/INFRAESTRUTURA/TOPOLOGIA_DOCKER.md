@@ -73,3 +73,7 @@ A CI inicial (run 46183251144) encontrou EPERM/exit 126 na execução do Franken
 - Suportar HTTP/2 sobre TLS na entrada; HTTP/3 sobre QUIC é objetivo condicionado a suporte do Caddy/proxy, navegador, UDP 443 e rede; manter HTTP/1.1 sobre TLS como fallback. Não expor porta adicional sem avaliação nem exigir HTTP/3 para funcionar. VPN não substitui HTTPS na regra de acesso web.
 - Validar em host de referência: instalação/upgrade/restore Compose, saúde, rede, certificados e renovação, trusted proxy, redirecionamento, TLS/ALPN, negociação h2/h3 quando habilitado, fallback, headers/cookies e smoke autenticado. D06 (host, rede, certificados, RPO/RTO) segue pendente; este adendo não altera Compose/Caddy nem homologa HTTPS remoto.
 - Referências consultadas 07/12/2026: [Docker Compose em produção](https://docs.docker.com/compose/how-tos/production/), [Caddy HTTPS](https://caddyserver.com/docs/automatic-https), [protocolos](https://caddyserver.com/docs/json/apps/http/servers/protocols/), [TLS](https://caddyserver.com/docs/caddyfile/directives/tls). Ver [RP-06](../REGRAS_DO_PRODUTO.md).
+
+## Plug-and-play e acesso móvel
+
+Configuração mínima segura, provisionamento inicial, verificação funcional, atualização e recuperação são critérios de facilidade. Exclusividade Docker se aplica ao servidor e serviços, não ao Android. VPN externa administrada pelo operador não substitui HTTPS nem autorização. [Cliente Android](../MOBILE/CLIENTE_ANDROID.md). Nenhuma configuração de rede ou publicação automática de porta nesta nota.

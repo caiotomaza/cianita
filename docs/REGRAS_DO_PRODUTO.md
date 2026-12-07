@@ -52,3 +52,15 @@ Aplicar [padrões de desenvolvimento](DESENVOLVIMENTO/PADROES_DE_CODIGO.md), [Gi
 ## Governança
 
 Toda issue/PR nova deve citar RP aplicáveis e RF/RNF/CX relacionados, evidência, riscos, status e DoD. Requisitos ausentes impedem declarar o produto inicial completo; não impedem pequenas PRs seguras claramente parciais. Nenhuma release estável antes dos gates. Ver [requisitos](ESCOPO_E_REQUISITOS.md), [baseline](BASELINE_ERS_001.md), [roadmap](ROADMAP.md), [matriz de homologação](MATRIZ_HOMOLOGACAO_ERS.md) e [riscos](REGISTRO_DE_RISCOS.md).
+
+## RP-07 — cliente Android (evolução planejada)
+
+Aplicativo nativo Kotlin, APK assinado, acesso à instância própria por LAN/VPN e HTTPS. Sem VPN própria ou nuvem obrigatória. P2 na sequência de desenvolvimento (planejamento, não retirada do objetivo de longo prazo); isolamento, TLS e integridade P0 quando existir. [MOB-01–05](MOBILE/CLIENTE_ANDROID.md). Gate próprio posterior ao núcleo, não requisito de homologação do MVP web.
+
+## Complementos de RP-01/03/04/06
+
+- Administração global: gerir usuários, grupos, configuração, saúde, operação e políticas da instância; não implica leitura automática de cofres privados. Titularidade, editor/leitor e delegação permanecem separados, recuperação excepcional auditada.
+- UX: experiência próxima de fluxos, navegação, design e estilo do Obsidian, identidade própria sem copiar código/ativos/marca. WCAG 2.2 AA como objetivo, também publicada como ISO/IEC 40500:2025 (edição de outubro de 2023), conforme [W3C](https://www.w3.org/WAI/news/2025-10-21/wcag22-iso/); sem alegação de conformidade.
+- Importar/exportar pasta ou coleção autorizada completa do usuário é requisito central, não apenas cofre inteiro. Preservar originais, escopo e roundtrip; exportação não é backup.
+- Plug-and-play: Compose, configuração mínima segura, provisionamento do primeiro administrador, readiness, HTTPS/LAN/VPN, instalação limpa, jornada autenticada, upgrade e restore verificáveis. Não significa configuração zero ou abertura automática de portas. Exclusividade Docker aplica-se ao servidor, não ao APK.
+- RP-01–06 continuam gates do produto web inicial; RP-07 gate móvel separado. Preservar AGPL-3.0-only, sem aprovar ADRs ou implementação por esta revisão.

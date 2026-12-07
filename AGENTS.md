@@ -40,3 +40,7 @@ Estas regras orientam contribuições humanas e agentes de desenvolvimento.
 - Consultar e cumprir [regras de produto RP-01–06](docs/REGRAS_DO_PRODUTO.md), [padrões de desenvolvimento](docs/DESENVOLVIMENTO/PADROES_DE_CODIGO.md), [padrões de design web](docs/DESIGN/PADROES_DE_INTERFACE.md) e [DoD](docs/DESENVOLVIMENTO/DEFINICAO_DE_PRONTO.md) em cada alteração pertinente.
 - Gestão completa de usuários/grupos e permissões de cofre/pasta, portabilidade por usuário/cofre/pasta e experiência responsiva de workspace são objetivos obrigatórios, não funcionalidades já disponíveis; preservar identidade própria, integridade e ACL. Runtime oficialmente suportado exclusivamente Docker Compose; HTTPS fora do loopback.
 - Vincular RP aos RF/RNF/CX aplicáveis, validar gates, documentar lacunas e não promover produção com bloqueadores. A aprovação desses objetivos não aprova automaticamente todas as ADRs ou D01–D08.
+
+## Identidade e evolução móvel
+
+Cianita é bloco de notas avançado independente, self-hosted plug-and-play por Docker, com evolução comunitária e experiência familiar a usuários de Obsidian. Administração global não implica leitura automática de cofres privados. [RP-07/MOB-01–05](docs/MOBILE/CLIENTE_ANDROID.md) orientam cliente Android Kotlin futuro via LAN/VPN/HTTPS; não iniciar implementação dependente de ADR ou núcleo bloqueado, não criar VPN própria, SaaS ou segunda fonte de verdade. Preservar AGPL-3.0-only; eventual relicença requer decisão separada.

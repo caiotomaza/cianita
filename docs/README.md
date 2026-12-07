@@ -108,3 +108,7 @@ O índice abaixo continua sendo a navegação canônica. Não criar uma segunda 
 | Docker, rede e protocolos | [Topologia e regras Docker](INFRAESTRUTURA/TOPOLOGIA_DOCKER.md) |
 
 Regras são normativas para evolução, não comprovação de implementação. O índice e a matriz histórica continuam válidos.
+
+## Cliente móvel — evolução planejada
+
+- [Android nativo Kotlin](MOBILE/CLIENTE_ANDROID.md) — APK assinado, instância própria, LAN/VPN e limites de segurança. Não implementado.

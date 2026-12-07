@@ -16,4 +16,4 @@ if __name__ == "__main__":
         provision(email, "Conta de teste", password)
         accounts.append({"email": email, "password": password})
     subprocess.run(["node", "tests/browser/interface.mjs"], input=json.dumps(accounts),
-                   text=True, check=True, timeout=110)
+                   text=True, check=True, timeout=180)

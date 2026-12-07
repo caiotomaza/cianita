@@ -44,3 +44,25 @@ export function uiError(status: number): string {
         default: return 'Não foi possível concluir a operação.';
     }
 }
+
+export type WorkspacePanel = 'vault' | 'notes';
+export type WorkspacePanels = Record<WorkspacePanel, boolean>;
+
+export function initialPanels(narrow: boolean): WorkspacePanels {
+    return { vault: !narrow, notes: !narrow };
+}
+
+export function togglePanel(current: WorkspacePanels, panel: WorkspacePanel, narrow: boolean): WorkspacePanels {
+    const next = { ...current, [panel]: !current[panel] };
+    // Em viewport estreito, abrir um painel recolhe o outro; nunca persiste contexto.
+    if (narrow && next[panel]) next[panel === 'vault' ? 'notes' : 'vault'] = false;
+    return next;
+}
+
+export function workspaceStatus(busy: boolean, error: string, dirty: boolean, suspended: boolean, message: string): { label: string; tone: '' | 'status-error' | 'status-warning' | 'status-success' } {
+    if (busy) return { label: 'Carregando…', tone: '' };
+    if (error) return { label: error, tone: 'status-error' };
+    if (suspended) return { label: 'Rascunho oculto; recuperação indisponível.', tone: 'status-warning' };
+    if (dirty) return { label: 'Alterações não salvas', tone: 'status-warning' };
+    return { label: message, tone: message === 'Alterações salvas' ? 'status-success' : '' };
+}

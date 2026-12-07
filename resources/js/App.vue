@@ -5,7 +5,7 @@ import NoteNavigation from './components/NoteNavigation.vue';
 import ThemeSelector from './components/ThemeSelector.vue';
 import AppButton from './components/AppButton.vue';
 import { useTheme } from './composables/useTheme';
-import { accountMatches, formatUpdatedAt, noteBreadcrumb, openTabId, visibleTabs, uiError } from './features/workspace/workspace-ui';
+import { accountMatches, formatUpdatedAt, noteBreadcrumb, openTabId, visibleTabs, uiError, initialPanels, togglePanel, workspaceStatus, type WorkspacePanel } from './features/workspace/workspace-ui';
 
 import { deniedEditor, groupVisibleVaults, isAccessLoss, isVisibleVault, mayEdit, refreshedSelection, type Vault } from './features/vaults/vault-access';
 
@@ -27,8 +27,11 @@ const notes = ref<NoteSummary[]>([]);
 const tabIds = ref<string[]>([]);
 const noteFilter = ref('');
 // A abertura é efêmera, não depende de conteúdo e não é persistida.
-const vaultPanelOpen = ref(!window.matchMedia('(max-width: 56rem)').matches);
-const notesPanelOpen = ref(!window.matchMedia('(max-width: 56rem)').matches);
+const narrowLayout = () => window.matchMedia('(max-width: 56rem)').matches;
+const panels = ref(initialPanels(narrowLayout()));
+function toggleWorkspacePanel(panel: WorkspacePanel): void {
+    panels.value = togglePanel(panels.value, panel, narrowLayout());
+}
 const editorTitle = ref<HTMLInputElement | null>(null);
 const currentVaultId = ref<number | null>(null);
 const currentNote = ref<Note | null>(null);
@@ -47,6 +50,8 @@ const tabs = computed(() => visibleTabs(currentVault.value?.id ?? null, notes.va
 const breadcrumb = computed(() => noteBreadcrumb(currentVault.value, currentNote.value));
 const dirty = computed(() => currentNote.value !== null &&
     (draftTitle.value !== currentNote.value.title || draftBody.value !== currentNote.value.body));
+
+const status = computed(() => workspaceStatus(busy.value, error.value, dirty.value, suspendedDraft.value, message.value));
 
 async function api<T>(url: string, method = 'GET', payload?: unknown): Promise<T> {
     const response = await fetch(url, {
@@ -332,14 +337,14 @@ onUnmounted(() => {
 </script>
 
 <template>
-    <div :class="['workspace', { 'workspace--vault-hidden': !vaultPanelOpen, 'workspace--notes-hidden': !notesPanelOpen }]">
+    <div :class="['workspace', { 'workspace--vault-hidden': !panels.vault, 'workspace--notes-hidden': !panels.notes }]">
         <a class="skip-link" href="#editor-pane">Ir para o conteúdo</a>
         <header class="workspace-toolbar" aria-label="Painéis do workspace">
             <span class="brand"><span class="brand-symbol" aria-hidden="true">◆</span> Cianita</span>
-            <AppButton aria-controls="vault-panel" :aria-expanded="vaultPanelOpen" @click="vaultPanelOpen = !vaultPanelOpen">Cofres</AppButton>
-            <AppButton aria-controls="notes-panel" :aria-expanded="notesPanelOpen" @click="notesPanelOpen = !notesPanelOpen">Notas</AppButton>
+            <AppButton aria-controls="vault-panel" :aria-expanded="panels.vault" @click="toggleWorkspacePanel('vault')">Cofres</AppButton>
+            <AppButton aria-controls="notes-panel" :aria-expanded="panels.notes" @click="toggleWorkspacePanel('notes')">Notas</AppButton>
         </header>
-        <VaultNavigation id="vault-panel" v-show="vaultPanelOpen" :groups="groups" :selected="currentVaultId" :busy="busy"
+        <VaultNavigation id="vault-panel" v-show="panels.vault" :groups="groups" :selected="currentVaultId" :busy="busy"
             @select="selectVault" @create="createVault" @refresh="loadVaults">
             <ThemeSelector :preference="preference" :persistent="persistenceAvailable" @change="setPreference" />
             <AppButton v-if="loginRequired" :disabled="busy" @click="loginAgain">Entrar novamente</AppButton>
@@ -352,7 +357,7 @@ onUnmounted(() => {
                 </form>
             </div>
         </VaultNavigation>
-        <NoteNavigation id="notes-panel" v-show="notesPanelOpen" :notes="notes" :vault-id="currentVault?.id ?? null" :selected="currentNote?.id ?? null"
+        <NoteNavigation id="notes-panel" v-show="panels.notes" :notes="notes" :vault-id="currentVault?.id ?? null" :selected="currentNote?.id ?? null"
             :busy="busy" :can-edit="canEdit" v-model:filter="noteFilter" @select="selectNote" @create="createNote" />
 
         <main id="editor-pane" class="editor-pane" tabindex="-1" :aria-busy="busy">
@@ -387,7 +392,7 @@ onUnmounted(() => {
                 <p class="small">Edição em Markdown, com dados armazenados na sua infraestrutura.</p>
             </div>
             <footer class="status-bar">
-                <span role="status" aria-live="polite" :class="{ 'status-error': !!error }">{{ busy ? 'Carregando…' : error || message }}</span>
+                <span role="status" aria-live="polite" :class="status.tone">{{ status.label }}</span>
                 <span>{{ currentVault?.name ?? 'Nenhum cofre selecionado' }}</span>
             </footer>
         </main>

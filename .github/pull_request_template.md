@@ -20,6 +20,13 @@ Descreva a necessidade, RF/RNF (CX somente como proposta), issue relacionada e c
 
 Informe ambiente, SHA exato, comandos, exit codes, contagens quando disponíveis, links CI e status APROVADO/FALHOU/NÃO EXECUTADO/N/A com motivo. Não expor dados privados. Confirmar base/head, diff e checks antes do merge; verificar integração e CI pós-merge antes de limpar a branch.
 
+## Continuidade e evidências
+
+- Base/head SHA, branch e PR; requisitos/ADRs afetados; estado operacional vs. PoC; próximo passo e bloqueadores.
+- ID comum de evidências ou run/job real; testes não executados e motivo. Somente ambientes controlados e dados sintéticos antes da primeira alpha.
+- [ ] Checkpoint de continuidade e roteiro/matriz revisados conforme mudança real de estado
+- [ ] Nenhuma tentativa de contornar falha de CI/auditoria ou promover release sem autorização
+
 ## Riscos e limitações
 
 Liste riscos conhecidos e funcionalidades ainda não desenvolvidas.

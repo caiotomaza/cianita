@@ -57,6 +57,8 @@ Registro de mudanças integradas em português brasileiro. A seção [Não lanç
 
 ### Alterado
 
+- Consolida AGENTS.md como protocolo autossuficiente para agentes e colaboradores; registra checkpoint, roteiro operacional v2, regras de ambiente controlado pré-alpha, evidências, continuidade e templates de contribuição. Preserva requisitos, licença e gates de produção; política específica de publicação ainda depende da tarefa 00. Sem mudança de runtime.
+
 - Documentação de produto: posicionamento independente da Cianita, pesquisa pública comparativa de experiências de gestão de conhecimento e proposta própria de UX com fluxos, componentes, limites de autorização e critérios de teste. Referências técnicas de interoperabilidade e atribuições preservadas; nenhuma funcionalidade, prioridade, ADR ou licença alterada.
 
 - Governança de entregas: changelog obrigatório, rastreabilidade, revisão documental e evidências por SHA; sincronização do estado alpha, riscos e implantação com as PRs integradas.

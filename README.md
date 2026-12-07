@@ -6,6 +6,8 @@
 
 **Documentação do projeto:** [índice canônico](docs/README.md), [Handbook de engenharia](docs/HANDBOOK.md), [Runbook operacional](docs/RUNBOOK.md) e [plano de desenvolvimento/implantação](docs/PLANEJAMENTO.md). O estágio atual é alpha; as etapas propostas não representam funcionalidades implementadas.
 
+Para contribuir ou retomar o desenvolvimento com qualquer agente, consulte [AGENTS.md](AGENTS.md), [contexto e continuidade](docs/DESENVOLVIMENTO/CONTEXTO_E_CONTINUIDADE.md) e [roteiro Alpha](docs/DESENVOLVIMENTO/ROTEIRO_ALPHA.md). O checkpoint deve ser revalidado contra Git/CI atuais.
+
 ## O que funciona nesta base
 
 - Login por sessão Laravel (CSRF, regeneração de sessão e limite de tentativas).

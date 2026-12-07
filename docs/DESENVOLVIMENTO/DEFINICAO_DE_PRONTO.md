@@ -24,6 +24,10 @@ O checklist distingue feature compilada, MVP demonstrável e produção segura. 
 - [ ] Testes E2E, acessibilidade, compatibilidade e documentação dos limites.
 - [ ] Bloqueios P0 fechados **ou** comunicação explícita de protótipo experimental, sem uso como único repositório real.
 
+## Ambiente pré-alpha e política de publicação
+
+Por orientação do mantenedor, até a primeira pré-release os ensaios são exclusivamente em CI, Docker e VMs descartáveis, com dados sintéticos. Restore independente em segundo ambiente controlado continua obrigatório para o escopo. Testes em NAS/máquina física de destino só após publicação e autorização; não declarar seus resultados antecipadamente. O alvo 1.0.0-alpha.1 é pré-release de laboratório, não produção. A política de tag/publicação e a conciliação formal do gate histórico da tarefa 21 são parte da tarefa 00 do [roteiro](ROTEIRO_ALPHA.md); esta instrução não aprova D01–D08, não autoriza publicação nem rebaixa gates críticos. O gate abaixo permanece integralmente aplicável à versão estável.
+
 ## Gate de release estável de produção
 
 - [ ] Dependências travadas, auditadas e imagens identificadas por digest.

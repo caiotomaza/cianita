@@ -36,6 +36,10 @@ BREAKING CHANGE: clientes devem migrar para o novo contrato.
 - **Verificado em 15/11/2026:** PRs #1, #8 e #10 estão com `merged=true`, base `develop`, e as refs remotas de origem já não aparecem na listagem de branches. Não tentar excluí-las novamente. A configuração automática permanece pendente.
 - Para releases/hotfix, sincronizar a correção em `develop` antes da exclusão. Nunca remover `main` ou `develop`.
 
+## Continuidade e integração segura
+
+Revalidar base/head, PR, diff e todos os checks exigidos no SHA atual; após aprovação, merge na mesma execução se permitido, confirmar CI pós-merge e só então remover a branch exclusiva. Não simular merge/exclusão, nem desabilitar auditorias preexistentes. Em squash, verificar o head do PR integrado e o commit de merge. A política de pré-release de laboratório em develop permanece proposta a formalizar no passo 00; não promover main ou publicar sem autorização separada. Ver [roteiro](ROTEIRO_ALPHA.md) e [checkpoint](CONTEXTO_E_CONTINUIDADE.md) para estado atual, inclusive bloqueio de segurança de 07/12/2026.
+
 ## CI implementada
 
 Workflow: `.github/workflows/ci.yml`. Gatilhos: push em `main` e `develop`, e PR direcionado a essas branches.

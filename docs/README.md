@@ -17,6 +17,9 @@ A branch `main` permanece reservada à produção, mas **não representa uma ver
 
 ## Pontos de entrada
 
+- [Contexto e continuidade entre agentes](DESENVOLVIMENTO/CONTEXTO_E_CONTINUIDADE.md) — checkpoint verificável, decisões, bloqueadores e passagem de trabalho.
+- [Roteiro Alpha v2](DESENVOLVIMENTO/ROTEIRO_ALPHA.md) — sequência de 31 tarefas, dependências, gates e prompt reutilizável.
+
 - [Handbook de engenharia](HANDBOOK.md) — mapa técnico do código, normas, decisões e processo de contribuição.
 - [Runbook operacional](RUNBOOK.md) — pré-verificações, operação de laboratório, incidentes e critérios de recuperação.
 - [Baseline candidata CIANITA-ERS-001 e matriz de rastreabilidade](BASELINE_ERS_001.md) — proposta, decisões em aberto e evidências.

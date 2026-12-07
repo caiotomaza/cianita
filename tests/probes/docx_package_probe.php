@@ -7,8 +7,15 @@ use App\Support\Experimental\Documents\DocxPackageCandidate;
 if (getenv('CI') !== 'true') {
     exit(2);
 }
-foreach (['LogicalTree', 'OoxmlInventoryCandidate', 'UploadCandidate', 'PreviewJobCandidate', 'DocxPackageCandidate', 'DocxConversionCandidate'] as $class) {
-    require __DIR__.'/../../app/Support/Experimental/'.$class.'.php';
+foreach ([
+    'Knowledge/LogicalTree.php',
+    'Documents/OoxmlInventoryCandidate.php',
+    'Documents/UploadCandidate.php',
+    'Documents/PreviewJobCandidate.php',
+    'Documents/DocxPackageCandidate.php',
+    'Documents/DocxConversionCandidate.php',
+] as $file) {
+    require __DIR__.'/../../app/Support/Experimental/'.$file;
 }
 if (($argv[1] ?? '') === 'argv') {
     echo json_encode(DocxConversionCandidate::argv(), JSON_THROW_ON_ERROR);

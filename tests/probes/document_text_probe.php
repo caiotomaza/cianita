@@ -3,8 +3,12 @@
 // Somente bridge de fixtures sintéticas; nenhuma saída de conteúdo ao log.
 use App\Support\Experimental\Search\DocumentTextCandidate;
 
-foreach (['PreviewJobCandidate', 'SearchTextCandidate', 'DocumentTextCandidate'] as $class) {
-    require __DIR__.'/../../app/Support/Experimental/'.$class.'.php';
+foreach ([
+    'Documents/PreviewJobCandidate.php',
+    'Search/SearchTextCandidate.php',
+    'Search/DocumentTextCandidate.php',
+] as $file) {
+    require __DIR__.'/../../app/Support/Experimental/'.$file;
 }
 
 try {

@@ -55,8 +55,12 @@ def main():
         context.mkdir()
         for name in ("Dockerfile", "read.php"):
             shutil.copyfile("tests/probes/xlsx-sandbox/" + name, context / name)
-        for name in ("LogicalTree", "OoxmlInventoryCandidate", "XlsxPackageCandidate"):
-            shutil.copyfile("app/Support/Experimental/" + name + ".php", context / (name + ".php"))
+        for source in (
+            "app/Support/Experimental/Knowledge/LogicalTree.php",
+            "app/Support/Experimental/Documents/OoxmlInventoryCandidate.php",
+            "app/Support/Experimental/Documents/XlsxPackageCandidate.php",
+        ):
+            shutil.copyfile(source, context / pathlib.Path(source).name)
         image = "cianita-xlsx-probe:" + uuid.uuid4().hex
         subprocess.run(["docker", "build", "--tag", image, str(context)], check=True, timeout=300)
         try:

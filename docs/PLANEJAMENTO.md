@@ -125,3 +125,7 @@ A [ERS CIANITA-ERS-001 rev. 0.1](BASELINE_ERS_001.md) propõe decomposição de 
 ## Política vigente — tarefa 00
 
 [ADR 0013](DECISOES/0013-baseline-e-politica-alpha.md) e [roteiro](DESENVOLVIMENTO/ROTEIRO_ALPHA.md) prevalecem sobre propostas históricas: alpha controlada com todos P0/P1 aplicáveis e restore independente, publicação separada em develop, primeiro host físico autorizado depois, estabilização e promoção humana para main. RPO/RTO reais, limites físicos e retenção pendentes; não liberar dados reais.
+
+## Decisão complementar — 00A
+
+A [fundação visual](DESIGN/README.md) é introduzida antes de 01 para reduzir divergência nas jornadas futuras. Componentes e estados somente quando exigidos por fluxos reais. [ADR 0014](DECISOES/0014-fundacao-design-system.md); os gates de laboratório, integração, acessibilidade e homologação permanecem distintos. Não autoriza publicação.

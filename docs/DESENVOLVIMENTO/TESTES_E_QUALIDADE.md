@@ -164,3 +164,7 @@ ApiTokenCandidateTest e WebhookCandidateTest (Unit PHP) cobrem escopos, ACL atua
 ## Gate documental atualizado (tarefa 00)
 
 A [matriz](../MATRIZ_HOMOLOGACAO_ERS.md) e HomologationMatrix preservam 97 IDs, aceitam estado de direção DECIDIDA/PARCIAL sem inferir implementação e verificam 12 RP/MOB com seis gates WEB bloqueados e seis MOBILE planejados. [ADR 0013](../DECISOES/0013-baseline-e-politica-alpha.md) separa T01–T09/P0/P1 de laboratório do gate físico; restore independente obrigatório, resultados no mesmo runner parciais. Validação no SHA exato, sem testes em máquina do operador.
+
+## Fundação do Design System (00A)
+
+Os testes de tokens e estado do workspace, o ensaio real de interface em navegador, as capturas sintéticas e as métricas de referência seguem [TESTES_VISUAIS](../DESIGN/TESTES_VISUAIS.md). O reflow por viewport e a ampliação tipográfica de 200% são evidências distintas de zoom real do navegador. Não substituem avaliação com tecnologias assistivas nem testes físicos ou jornadas futuras. Confirmar aprovação no SHA do PR e pós-merge antes de avançar; sem promoção automática dos requisitos.

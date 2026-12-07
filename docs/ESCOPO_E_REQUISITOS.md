@@ -112,3 +112,7 @@ O [contrato RP-01–06](REGRAS_DO_PRODUTO.md) é obrigatório para evolução e 
 ## Deliberação vigente — tarefa 00
 
 [ADR 0013](DECISOES/0013-baseline-e-politica-alpha.md) prevalece sobre propostas e prioridades históricas acima apenas nos pontos expressos. Todos P0/P1 aplicáveis e RP-01–06 são gates web; RP-07/MOB-01–05 gate próprio. Nenhuma promoção de implementação.
+
+### Fundação visual 00A
+
+[ADR 0014](DECISOES/0014-fundacao-design-system.md) e [Design System](DESIGN/README.md) detalham a fundação para os requisitos existentes de temas, workspace, acessibilidade e experiência responsiva. A implementação parcial em 00A não altera IDs, prioridades, escopo autorizado, critérios de aceite nem o gate de homologação T08. Evidências de navegador dependem do SHA exato aprovado; a avaliação integral de acessibilidade e jornadas permanece em 19/24.

@@ -33,3 +33,7 @@ Leitor experimental de valores armazenados em abas visíveis, sem recálculo ou 
 
 ## Busca textual — indisponível
 A busca experimental não está disponível no aplicativo. A proposta limita resultados, trechos, contagem e sugestões aos objetos atualmente autorizados. Caminhos, grupos/pastas, documentos e indexação de acervo não estão implementados; sem prazo de homologação.
+
+## Preferências de interface
+
+No workspace, os controles de tema permitem seguir o sistema ou escolher claro/escuro. A preferência é isolada por conta neste navegador. A barra de navegação permite recolher os painéis; em largura estreita, a abertura de um recolhe o outro. Em desktop, ajuste a largura dos painéis por opções predefinidas; o editor permite ajustar a largura de leitura. A indicação de alterações não salvas não significa gravação: aguarde a confirmação do servidor. A fundação visual não altera permissões nem acrescenta jornadas ainda indisponíveis. Consulte o [Design System](DESIGN/README.md).

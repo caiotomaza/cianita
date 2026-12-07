@@ -219,3 +219,7 @@ A visão de 07/12/2026 inclui [RP-07/MOB-01–05](MOBILE/CLIENTE_ANDROID.md), cl
 ## Conciliação vigente — tarefa 00
 
 [ADR 0013](DECISOES/0013-baseline-e-politica-alpha.md) formaliza D01/D02/D07/D08 quanto à direção, D03–D06 parciais. Tabelas e evidências anteriores são históricas. RF-12 P2 → P1 para busca básica; RF-18 P3 para exploração, temas P1 via CX-RF-17/RP-03, grafo/outline/favoritos P2 via CX-RF-24. Todos CX P0/P1 aplicáveis integram laboratório, sem promoção de evidência. T07 restore independente controlado antes da alpha; validação física após publicação. RP-01–06 e RP-07/MOB-01–05 rastreados separadamente na [matriz](MATRIZ_HOMOLOGACAO_ERS.md).
+
+### Rastreabilidade complementar — 00A
+
+A [ADR 0014](DECISOES/0014-fundacao-design-system.md) formaliza o Design System próprio para a fundação das jornadas existentes, sem redefinir RF/RNF/CX ou promover sua homologação. Tokens, temas, estado, navegação responsiva e controles compõem evidência parcial de UX; ver [testes visuais](DESIGN/TESTES_VISUAIS.md) e consultar CI no SHA exato. T08 continua dependente de jornadas integradas, tecnologias assistivas, zoom e evidências posteriores.

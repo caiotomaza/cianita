@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { normalizeTheme, themeKey, loadTheme, saveTheme, resolveTheme } from '../../resources/js/features/preferences/theme-preference.ts';
-import { accountMatches, filterNoteTitles, openTabId, visibleTabs, noteBreadcrumb, formatUpdatedAt, uiError } from '../../resources/js/features/workspace/workspace-ui.ts';
+import { accountMatches, filterNoteTitles, openTabId, visibleTabs, noteBreadcrumb, formatUpdatedAt, uiError, initialPanels, togglePanel, workspaceStatus } from '../../resources/js/features/workspace/workspace-ui.ts';
 
 test('temas válidos, fallback seguro e preferência do sistema', () => {
     for (const v of [null, '', 'LIGHT', 'unknown', {}, undefined]) assert.equal(normalizeTheme(v), 'system');
@@ -78,4 +78,25 @@ test('mensagens de HTTP são estáveis, neutras e não revelam detalhes', () => 
     assert.match(uiError(429), /tentativas/);
     assert.match(uiError(503), /indisponível/);
     assert.equal(uiError(500), uiError(0));
+});
+
+test('painéis iniciam recolhidos em viewport estreito e não alteram estado anterior', () => {
+    assert.deepEqual(initialPanels(true), { vault: false, notes: false });
+    const desktop = initialPanels(false);
+    assert.deepEqual(togglePanel(desktop, 'vault', false), { vault: false, notes: true });
+    assert.deepEqual(desktop, { vault: true, notes: true });
+    const mobile = initialPanels(true);
+    const vault = togglePanel(mobile, 'vault', true);
+    assert.deepEqual(vault, { vault: true, notes: false });
+    const notes = togglePanel(vault, 'notes', true);
+    assert.deepEqual(notes, { vault: false, notes: true });
+    assert.deepEqual(togglePanel(notes, 'notes', true), mobile);
+});
+test('status nunca indica salvamento anterior como sucesso de rascunho ou erro atual', () => {
+    assert.deepEqual(workspaceStatus(true, '', true, false, 'Alterações salvas'), { label: 'Carregando…', tone: '' });
+    assert.deepEqual(workspaceStatus(false, uiError(409), true, false, 'Alterações salvas'), { label: uiError(409), tone: 'status-error' });
+    assert.deepEqual(workspaceStatus(false, '', true, false, 'Alterações salvas'), { label: 'Alterações não salvas', tone: 'status-warning' });
+    assert.deepEqual(workspaceStatus(false, '', false, true, 'Pronto'), { label: 'Rascunho oculto; recuperação indisponível.', tone: 'status-warning' });
+    assert.deepEqual(workspaceStatus(false, '', false, false, 'Alterações salvas'), { label: 'Alterações salvas', tone: 'status-success' });
+    assert.deepEqual(workspaceStatus(false, '', false, false, 'Nota carregada'), { label: 'Nota carregada', tone: '' });
 });

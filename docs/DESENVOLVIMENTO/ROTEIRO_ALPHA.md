@@ -13,7 +13,7 @@ Uma tarefa por novo chat/execução, branches curtas desde develop atualizado, P
 | ID | Branch sugerida | Dependência / resultado operacional exigido |
 | --- | --- | --- |
 | 00 | docs/consolida-baseline-ers | Revalidar base, conciliar ERS, D01–D08, prioridades e política pré-release/testes; deliberação explícita |
-| 00A | A definir no prompt específico | 00; formalizar tokens e fundação visual própria, acessibilidade e testes; pesquisa não normativa |
+| 00A | feat/design-system-fundacao | 00; formalizar tokens e fundação visual própria, acessibilidade e testes; [Design System](../DESIGN/README.md) e ADR 0014; pesquisa não normativa; validar CI no SHA |
 | 01 | fix/bootstrap-estrutura-segura | 00; APP_KEY não regenerada, compatibilidade PHP/locks, testes portáveis e bootstrap/upgrade separados |
 | 02 | feat/backup-restore-operacional | 00–01; captura pareada autenticada e restore independente em ambiente descartável; comandos suportados |
 | 03 | fix/journal-integridade-operacional | 02; autoria, reautorização, invariantes PG, fsync/commit incerto, idempotência, falhas e resolução supervisionada |

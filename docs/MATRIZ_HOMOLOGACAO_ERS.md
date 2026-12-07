@@ -122,3 +122,7 @@ Revisão obrigatória a cada mudança de escopo ou estado. Alterar evidências c
 | MOB-05 | MOBILE | PLANEJADO | RP-07, RNF-01/02/08 | Segurança de conteúdo |
 
 Todos P0/P1 aplicáveis, T01–T09 e RP-01–06 são gate web. RP-07/MOB não bloqueiam web. Critérios exclusivamente físicos permanecem NÃO EXECUTADOS e bloqueiam estabilidade; não dispensam equivalentes controlados. Alpha BLOQUEADA até 24; estável BLOQUEADO até homologação física e promoção autorizada.
+
+### Adendo 00A — evidência incremental
+
+A [fundação visual](DESIGN/README.md) acrescenta testes de contraste, temas, estado, teclado e reflow das telas existentes, sujeitos à CI do PR e pós-merge. A matriz conserva os estados de homologação e prioridades anteriores: a evidência isolada não encerra T08 nem os requisitos relacionados; zoom real, leitor de tela e avaliação integrada permanecem pendentes. Nenhuma promoção de gate alpha ou estável.

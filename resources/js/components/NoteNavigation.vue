@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
+import AppButton from './AppButton.vue';
 import { filterNoteTitles, type NoteEntry } from '../features/workspace/workspace-ui';
 const props = defineProps<{ notes: NoteEntry[]; vaultId: number | null; selected: string | null; busy: boolean; canEdit: boolean }>();
 const filter = defineModel<string>('filter', { required: true });
@@ -9,7 +10,7 @@ const matching = computed(() => filterNoteTitles(props.vaultId, props.notes, fil
 
 <template>
     <aside class="notes-sidebar" aria-label="Notas do cofre">
-        <div class="section-heading"><span>Notas</span><button aria-label="Nova nota" :disabled="busy || !canEdit" @click="$emit('create')">+</button></div>
+        <div class="section-heading"><span>Notas</span><AppButton aria-label="Nova nota" :disabled="busy || !canEdit" @click="$emit('create')">+</AppButton></div>
         <label v-if="vaultId !== null" class="filter-label">Filtrar títulos neste cofre
             <input v-model="filter" type="search" :disabled="busy" autocomplete="off" placeholder="Título da nota">
         </label>

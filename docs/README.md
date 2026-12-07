@@ -44,6 +44,7 @@ O índice abaixo continua sendo a navegação canônica. Não criar uma segunda 
 7. [Guia do usuário — cofres e compartilhamentos atuais](GUIA_DO_USUARIO.md).
 
 ### Pesquisa e experiência de uso (referência não normativa)
+- [Estudo de design systems](PESQUISA/ESTUDO_DESIGN_SYSTEMS.md) — síntese original, fontes e limites de licenças.
 
 - [Estudo comparativo do Obsidian](PESQUISA/ESTUDO_OBSIDIAN.md) — comportamento documentado, interface, jornadas, limitações, referências públicas e distinção de arquitetura.
 - [Proposta de UX da Cianita](PESQUISA/PROPOSTA_UX_CIANITA.md) — arquitetura de informação, wireframes próprios, design system candidato, fluxos, estados, acessibilidade e plano de validação.
@@ -81,6 +82,7 @@ A pesquisa não é especificação de requisitos, aprovação de D01–D08, obri
 - [Proteção de dados e retenção](SEGURANCA/DADOS_E_PRIVACIDADE.md).
 
 ### Decisões e atribuições
+- [ADR 0014 — Fundação visual](DECISOES/0014-fundacao-design-system.md) — decisões próprias da tarefa 00A.
 
 - [ADR 0001 — monólito modular](DECISOES/0001-monolito-modular.md) — aceita.
 - [ADR 0002 — consistência DB/filesystem](DECISOES/0002-consistencia-de-notas.md) — decisão experimental em validação, não homologada.
@@ -115,7 +117,7 @@ A pesquisa não é especificação de requisitos, aprovação de D01–D08, obri
 | --- | --- |
 | Produto e critérios obrigatórios | [Regras de produto RP-01–06](REGRAS_DO_PRODUTO.md) |
 | Desenvolvimento e arquitetura de código | [Padrões de desenvolvimento](DESENVOLVIMENTO/PADROES_DE_CODIGO.md) |
-| Design responsivo, UX e acessibilidade | [Padrões de interface web](DESIGN/PADROES_DE_INTERFACE.md) |
+| Design responsivo, UX e acessibilidade | [Padrões de interface web](DESIGN/PADROES_DE_INTERFACE.md) e [Design System](DESIGN/README.md) |
 | DevOps, CI/CD e entrega | [Fluxo Git/CI/CD](DESENVOLVIMENTO/FLUXO_GIT_CI_CD.md) e [DoD](DESENVOLVIMENTO/DEFINICAO_DE_PRONTO.md) |
 | Docker, rede e protocolos | [Topologia e regras Docker](INFRAESTRUTURA/TOPOLOGIA_DOCKER.md) |
 

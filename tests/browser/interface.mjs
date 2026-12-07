@@ -1,7 +1,8 @@
 // Chrome/Chromium real via CDP, somente dados sintéticos em CI descartável.
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
@@ -31,6 +32,9 @@ const external = [];
 let jsErrors = 0;
 let networkFailures = 0;
 let documentStatus = null;
+const evidenceDir = '.artifacts/evidencias/design-system';
+const captures = [];
+const measurements = [];
 async function until(fn, label, timeout = 15000) {
     const deadline = Date.now() + timeout;
     do {
@@ -56,7 +60,7 @@ async function evaluate(expression) {
     return result.result.value;
 }
 async function ready() {
-    await until(() => evaluate("!!document.querySelector('select') && !document.querySelector('main[aria-busy=true]')"), 'aplicação pronta');
+    await until(() => evaluate("!!document.querySelector('.theme-control select') && !document.querySelector('main[aria-busy=true]')"), 'aplicação pronta');
 }
 async function login(account) {
     await send('Page.navigate', { url: base + '/login' });
@@ -71,7 +75,7 @@ async function click(selector) {
     await evaluate('document.querySelector(' + JSON.stringify(selector) + ').click();true');
 }
 async function theme(value, resolved = value) {
-    await evaluate('(()=>{const el=document.querySelector("select");el.value=' + JSON.stringify(value) + ';el.dispatchEvent(new Event("change",{bubbles:true}));return true})()');
+    await evaluate('(()=>{const el=document.querySelector(".theme-control select");el.value=' + JSON.stringify(value) + ';el.dispatchEvent(new Event("change",{bubbles:true}));return true})()');
     await until(() => evaluate('document.documentElement.dataset.theme===' + JSON.stringify(resolved)), 'tema aplicado');
 }
 async function fixture() {
@@ -85,16 +89,102 @@ async function fixture() {
     await ready();
     await until(() => evaluate('document.querySelectorAll("nav[aria-label=Notas] button").length===2'), 'notas listadas');
 }
-async function contrast() {
-    const ratio = await evaluate('(()=>{const cs=getComputedStyle(document.documentElement);'
-        + 'const lum=x=>{const n=x.trim().replace("#","");const a=n.length===3?n.split("").map(c=>c+c):n.match(/../g);'
-        + 'const rgb=a.map(c=>parseInt(c,16)/255).map(c=>c<=.04045?c/12.92:((c+.055)/1.055)**2.4);return .2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2]};'
-        + 'return [["--text","--bg"],["--muted","--panel"],["--muted","--panel-alt"],["--primary-text","--primary"],["--active-text","--active"],["--error","--bg"]]'
-        + '.map(([a,b])=>{const x=lum(cs.getPropertyValue(a)),y=lum(cs.getPropertyValue(b));return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)})})()');
-    assert.ok(ratio.every(value => value >= 4.5), 'pares de texto selecionados com contraste mínimo 4,5:1');
+async function contrast(label) {
+    const results = await evaluate(`(()=>{
+        const root=getComputedStyle(document.documentElement);
+        const rgb=s=>{
+            s=s.trim();
+            if(s.startsWith('#'))return s.slice(1).match(/../g).map(c=>parseInt(c,16));
+            return s.match(/[\\d.]+/g).slice(0,3).map(Number);
+        };
+        const lum=s=>{const a=rgb(s).map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
+            return .2126*a[0]+.7152*a[1]+.0722*a[2]};
+        const ratio=(a,b)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+        const token=name=>root.getPropertyValue('--'+name);
+        const surfaces=['bg','panel','panel-alt','active','input'];
+        const text=[], nontext=[];
+        for(const fg of ['text','muted','accent','active-text','success','warning','error'])
+            for(const bg of surfaces)text.push(ratio(token(fg),token(bg)));
+        for(const fg of ['border','focus'])for(const bg of surfaces)nontext.push(ratio(token(fg),token(bg)));
+        for(const bg of ['primary','primary-hover']){
+            text.push(ratio(token('primary-text'),token(bg)));
+            for(const s of surfaces)nontext.push(ratio(token(bg),token(s)));
+        }
+        const background=el=>{
+            for(let p=el;p;p=p.parentElement){
+                const bg=getComputedStyle(p).backgroundColor;
+                if(bg!=='rgba(0, 0, 0, 0)' && bg!=='transparent')return bg;
+            }
+            return root.backgroundColor;
+        };
+        const visible=el=>el.getClientRects().length>0;
+        const actual=[...document.querySelectorAll('button,input:not([type=hidden]),textarea,select,.section-heading,.helper,.breadcrumb,.editor-subtitle,.status-bar span,.login-card h1,.login-card p,.brand')]
+            .filter(visible).map(el=>({tag:el.tagName,classes:el.className,ratio:ratio(getComputedStyle(el).color,background(el))}));
+        const borders=[...document.querySelectorAll('.login-form input,.theme-control select,.filter-label input,.layout-control select,.button-subtle')]
+            .filter(visible).map(el=>ratio(getComputedStyle(el).borderTopColor,background(el.parentElement)));
+        return {text:Math.min(...text),nontext:Math.min(...nontext),actual:Math.min(...actual.map(x=>x.ratio)),worst:actual.sort((a,b)=>a.ratio-b.ratio)[0]??null,border:borders.length?Math.min(...borders):null};
+    })()`);
+    assert.ok(results.text >= 4.5 && results.nontext >= 3, 'contraste dos tokens: ' + label);
+    assert.ok(results.actual >= 4.5 && (results.border === null || results.border >= 3), 'contraste renderizado: ' + label + ' ' + JSON.stringify(results));
+    measurements.push({ label, contrast: results });
+    console.log('Contraste ' + label + ': ' + JSON.stringify(results));
 }
+async function viewport(width, height, mobile = false) {
+    await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile });
+    await until(() => evaluate('innerWidth===' + width), 'viewport ' + width);
+    assert.ok(await evaluate('document.documentElement.scrollWidth<=innerWidth+1'), 'sem overflow horizontal em ' + width + 'x' + height);
+}
+async function capture(name) {
+    const image = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false });
+    const bytes = Buffer.from(image.data, 'base64');
+    assert.ok(bytes.length > 100 && bytes.subarray(1,4).toString() === 'PNG');
+    await mkdir(evidenceDir, { recursive: true });
+    await writeFile(join(evidenceDir, name + '.png'), bytes);
+    const hash = createHash('sha256').update(bytes).digest('hex');
+    captures.push({ name, bytes: bytes.length, sha256: hash });
+    console.log('Captura sintética ' + name + ': ' + hash);
+}
+async function panel(name, open) {
+    const selector = 'button[aria-controls="' + name + '-panel"]';
+    const expected = String(open);
+    if (await evaluate('document.querySelector(' + JSON.stringify(selector) + ').getAttribute("aria-expanded")') !== expected) await click(selector);
+    await until(() => evaluate('document.querySelector(' + JSON.stringify(selector) + ').getAttribute("aria-expanded")===' + JSON.stringify(expected)
+        + ' && Boolean(document.getElementById(' + JSON.stringify(name + '-panel') + ').getClientRects().length)===' + expected), 'painel ' + name);
+}
+async function keyboardDisclosure() {
+    const selector = 'button[aria-controls="vault-panel"]';
+    await panel('vault', true);
+    // Teclado real: focar o skip link, avançar até o controle nativo.
+    await evaluate('document.querySelector(".skip-link").focus();true');
+    await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 });
+    await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 });
+    assert.ok(await evaluate('document.activeElement.matches(' + JSON.stringify(selector) + ') && getComputedStyle(document.activeElement).outlineStyle==="solid" && parseFloat(getComputedStyle(document.activeElement).outlineWidth)>=2'), 'foco visível no controle');
+    await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, nativeVirtualKeyCode: 13, text: '\r', unmodifiedText: '\r' });
+    await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, nativeVirtualKeyCode: 13 });
+    await until(() => evaluate('document.querySelector(' + JSON.stringify(selector) + ').getAttribute("aria-expanded")==="false" && !document.querySelector("#vault-panel").getClientRects().length'), 'recolhido por teclado');
+    assert.ok(await evaluate('document.activeElement.matches(' + JSON.stringify(selector) + ')'), 'foco permanece no acionador');
+    // Espaço reabre o mesmo botão pela ativação nativa, sem .click() programático.
+    await send('Input.dispatchKeyEvent', { type: 'keyDown', key: ' ', code: 'Space', windowsVirtualKeyCode: 32, nativeVirtualKeyCode: 32, text: ' ', unmodifiedText: ' ' });
+    await send('Input.dispatchKeyEvent', { type: 'keyUp', key: ' ', code: 'Space', windowsVirtualKeyCode: 32, nativeVirtualKeyCode: 32 });
+    await until(() => evaluate('document.querySelector(' + JSON.stringify(selector) + ').getAttribute("aria-expanded")==="true" && !!document.querySelector("#vault-panel").getClientRects().length'), 'reaberto por Espaço');
+    assert.ok(await evaluate('document.activeElement.matches(' + JSON.stringify(selector) + ')'), 'foco após Espaço');
+}
+async function touchPanel(name, open) {
+    const selector = 'button[aria-controls="' + name + '-panel"]';
+    const point = await evaluate('(()=>{const el=document.querySelector(' + JSON.stringify(selector) + ');el.scrollIntoView({block:"center"});const r=el.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2}})()');
+    await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 1 });
+    try {
+        await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] });
+        await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+        const expected = String(open);
+        await until(() => evaluate('document.querySelector(' + JSON.stringify(selector) + ').getAttribute("aria-expanded")===' + JSON.stringify(expected) + ' && Boolean(document.getElementById(' + JSON.stringify(name + '-panel') + ').getClientRects().length)===' + expected), 'acionamento por toque ' + name);
+    } finally {
+        await send('Emulation.setTouchEmulationEnabled', { enabled: false });
+    }
+}
+
 try {
-    const devtools = await until(async () => (await readFile(join(profile, 'DevToolsActivePort'), 'utf8')).trim().split('\n'), 'Chrome inicializado');
+    const devtools = await until(async () => (await readFile(join(profile, 'DevToolsActivePort'), 'utf8')).trim().split('\n'), 'Chrome inicializado', 30000);
     const list = await (await fetch('http://127.0.0.1:' + devtools[0] + '/json/list')).json();
     ws = new WebSocket(list.find(t => t.type === 'page').webSocketDebuggerUrl);
     await new Promise((resolve, reject) => {
@@ -130,16 +220,52 @@ try {
     await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
     await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'light' }] });
     await send('Fetch.enable', { patterns: [{ urlPattern: 'http*://*', requestStage: 'Request' }] });
+    // Login sem credenciais na tela, antes da autenticação.
+    await send('Page.navigate', { url: base + '/login' });
+    await until(() => evaluate('!!document.querySelector("#email") && document.readyState==="complete"'), 'login inicial');
+    await contrast('login-claro');
+    await capture('login-claro-1280');
+    await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'dark' }] });
+    await contrast('login-escuro');
+    await viewport(320, 640, true);
+    await capture('login-escuro-320');
+    await viewport(1280, 800);
+    await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'light' }] });
+    const loginStarted = performance.now();
     await login(credentials[0]);
-    await theme('light'); await contrast();
-    await theme('dark'); await contrast();
+    measurements.push({label:'login-laboratorio', durationMs: Math.round(performance.now()-loginStarted)});
+    await theme('light'); await contrast('workspace-claro');
+    await theme('dark'); await contrast('workspace-escuro');
+    await keyboardDisclosure();
     await theme('system', 'light');
     await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'dark' }] });
     await until(() => evaluate('document.documentElement.dataset.theme==="dark"'), 'mudança do sistema');
     await theme('dark');
     await fixture();
+    const openStarted = performance.now();
     await click('nav[aria-label="Notas"] button:first-child');
-    await until(() => evaluate('!!document.querySelector("textarea")'), 'nota carregada');
+    await until(() => evaluate('!!document.querySelector("textarea") && !document.querySelector("main[aria-busy=true]")'), 'nota carregada');
+    measurements.push({label:'abrir-nota-laboratorio',durationMs:Math.round(performance.now()-openStarted)});
+    await contrast('nota-escura');
+    await viewport(1440, 900);
+    const normalWidth = await evaluate('document.querySelector("#vault-panel").getBoundingClientRect().width');
+    await evaluate('(()=>{const el=document.querySelector(".panel-width-control select");el.value="wide";el.dispatchEvent(new Event("change",{bubbles:true}));return true})()');
+    await until(() => evaluate('document.querySelector("#vault-panel").getBoundingClientRect().width>' + normalWidth), 'largura de painel ajustável');
+    await evaluate('(()=>{const el=document.querySelector(".panel-width-control select");el.value="normal";el.dispatchEvent(new Event("change",{bubbles:true}));return true})()');
+    await evaluate('(()=>{const el=document.querySelector(".reading-width-control select");el.value="wide";el.dispatchEvent(new Event("change",{bubbles:true}));return true})()');
+    await until(() => evaluate('getComputedStyle(document.querySelector(".editor")).getPropertyValue("--read-width").trim()==="88ch"'), 'largura de leitura ajustável');
+    await evaluate('(()=>{const el=document.querySelector(".reading-width-control select");el.value="normal";el.dispatchEvent(new Event("change",{bubbles:true}));return true})()');
+    await capture('workspace-escuro-1440');
+    await theme('light'); await contrast('nota-clara');
+    await capture('workspace-claro-1440');
+    await theme('dark');
+    assert.ok(await evaluate('document.querySelector(".button-primary").disabled'), 'salvar desabilitado sem alterações');
+    await evaluate('(()=>{const el=document.querySelector("textarea");el.value="Texto sintético atualizado";el.dispatchEvent(new Event("input",{bubbles:true}));return true})()');
+    await until(() => evaluate('!document.querySelector(".button-primary").disabled && document.querySelector(".status-warning")?.textContent.includes("não salvas")'), 'rascunho não salvo');
+    const saveStarted = performance.now();
+    await click('.button-primary');
+    await until(() => evaluate('document.querySelector(".status-success")?.textContent==="Alterações salvas" && document.querySelector(".button-primary").disabled'), 'salvamento confirmado');
+    measurements.push({label:'salvar-nota-laboratorio',durationMs:Math.round(performance.now()-saveStarted)});
     await click('nav[aria-label="Notas"] button:last-child');
     await until(() => evaluate('document.querySelectorAll(".note-tab").length===2'), 'duas abas reais');
     await click('.note-tab:first-child button:first-child');
@@ -149,29 +275,68 @@ try {
     await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 });
     await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 });
     assert.ok(await evaluate('document.activeElement!==document.body'), 'foco navegável por teclado');
-    for (const width of [390, 320]) {
-        await send('Emulation.setDeviceMetricsOverride', { width, height: 844, deviceScaleFactor: 1, mobile: true });
-        assert.ok(await evaluate('document.documentElement.scrollWidth<=innerWidth+1 && !!document.querySelector("textarea") && !!document.querySelector("select")'), 'layout móvel');
+    for (const [width,height] of [[1440,900],[1024,768],[768,1024],[375,812],[320,640],[812,375],[640,320]]) {
+        await viewport(width,height,width<=896);
+        assert.ok(await evaluate('!!document.querySelector("textarea") && !!document.querySelector(".theme-control select")'), 'layout mantém controles');
     }
-    await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
+    await viewport(375,812,true);
+    await panel('vault',false); await panel('notes',false);
+    assert.ok(await evaluate('document.querySelector("textarea").getBoundingClientRect().width>300 && document.querySelector("button[aria-controls=vault-panel]").getBoundingClientRect().height>=44'), 'editor e alvo tátil em mobile');
+    await evaluate('window.scrollTo(0,0);true');
+    await capture('workspace-escuro-375');
+    await touchPanel('vault',true);
+    await panel('notes',true);
+    assert.ok(await evaluate('!document.querySelector("#vault-panel").getClientRects().length'), 'um painel por vez em mobile');
+    await touchPanel('notes',false);
+    await viewport(320,640,true);
+    await capture('workspace-escuro-320');
+    // Reflow em 320/640 CSS px: equivalente geométrico; não é zoom real da interface do navegador.
+    // Escalonamento de texto no documento a 200%, separado da ampliação do navegador.
+    await viewport(640,480,true);
+    await evaluate('document.documentElement.style.fontSize="200%";true');
+    assert.ok(await evaluate('document.documentElement.scrollWidth<=innerWidth+1 && parseFloat(getComputedStyle(document.querySelector("textarea")).fontSize)>=32'), 'texto 200% e reflow');
+    await evaluate('document.documentElement.style.removeProperty("font-size");true');
+    await viewport(1280,800);
+    await panel('vault',true); await panel('notes',true);
     await click('.logout');
     await until(() => evaluate('!!document.querySelector("#email")'), 'logout');
     await login(credentials[0]);
-    assert.equal(await evaluate('document.querySelector("select").value'), 'dark');
+    assert.equal(await evaluate('document.querySelector(".theme-control select").value'), 'dark');
     await click('.logout');
     await until(() => evaluate('!!document.querySelector("#email")'), 'segundo logout');
+    await viewport(375,812,true);
     await login(credentials[1]);
-    assert.equal(await evaluate('document.querySelector("select").value'), 'system');
+    assert.equal(await evaluate('document.querySelector(".theme-control select").value'), 'system');
+    assert.ok(await evaluate('!document.querySelector("#vault-panel").getClientRects().length && !document.querySelector("#notes-panel").getClientRects().length'), 'mobile inicia com painéis recolhidos');
+    await panel('vault',true);
     assert.equal(await evaluate('document.body.textContent.includes("Cofre de interface A")'), false);
     await theme('light');
     assert.equal(external.length, 0, 'nenhuma requisição HTTP externa da aplicação');
-    console.log('APROVADO: navegador real, login e novo login, três temas, preferência separada por conta, abas, filtro, teclado, contraste de pares selecionados, 390/320px e recursos locais.');
+    await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+    assert.equal(await evaluate('getComputedStyle(document.documentElement).getPropertyValue("--duration-fast").trim()'), '0ms');
+    const assets = await evaluate('(()=>{const e=performance.getEntriesByType("resource").filter(x=>new URL(x.name).pathname.startsWith("/build/assets/"));return {count:e.length,decodedBytes:e.reduce((s,x)=>s+x.decodedBodySize,0),transferBytes:e.reduce((s,x)=>s+x.transferSize,0)}})()');
+    assert.ok(assets.count > 0 && assets.decodedBytes > 0, 'medida de assets versionados');
+    measurements.push({label:'assets-navegacao-laboratorio',...assets});
+    await mkdir(evidenceDir,{recursive:true});
+    const manifestPath = join(evidenceDir, 'manifesto.json');
+    const manifest = { timestamp:new Date().toISOString(), sha:process.env.GITHUB_SHA??null, run:process.env.GITHUB_RUN_ID??null, browser:await send('Browser.getVersion'), captures, measurements };
+    await writeFile(manifestPath, JSON.stringify(manifest, null, 2) + '\n');
+    const persisted = JSON.parse(await readFile(manifestPath, 'utf8'));
+    assert.deepEqual(persisted, manifest, 'manifesto JSON válido e íntegro');
+    for (const capture of persisted.captures) {
+        const bytes = await readFile(join(evidenceDir, capture.name + '.png'));
+        assert.equal(bytes.length, capture.bytes, 'tamanho da captura');
+        assert.equal(createHash('sha256').update(bytes).digest('hex'), capture.sha256, 'SHA-256 da captura');
+    }
+    console.log('Manifesto JSON validado e SHA-256 conferido para ' + persisted.captures.length + ' capturas.');
+    console.log('Medições sintéticas (sem metas de campo): ' + JSON.stringify(measurements));
+    console.log('APROVADO: navegador real, login, três temas, preferência por conta, abas, filtro, teclado, foco, contraste de tokens e elementos, salvamento, painéis, viewports e recursos locais.');
 } catch (error) {
     // Registrar a falha do ensaio antes da limpeza, sem HTML ou credenciais.
     console.error('FALHA no ensaio: ' + (error instanceof Error ? error.message : 'erro inesperado'));
     if (ws?.readyState === WebSocket.OPEN) {
         try {
-            const state = await evaluate('({origin:location.origin, path:location.pathname, ready:document.readyState, login:!!document.querySelector("#email"), shell:!!document.querySelector("#app"), mounted:!!document.querySelector("select"), busy:!!document.querySelector("main[aria-busy=true]")})');
+            const state = await evaluate('({origin:location.origin, path:location.pathname, ready:document.readyState, login:!!document.querySelector("#email"), shell:!!document.querySelector("#app"), mounted:!!document.querySelector(".theme-control select"), busy:!!document.querySelector("main[aria-busy=true]")})');
             console.error('Diagnóstico redigido: ' + JSON.stringify({state, documentStatus, jsErrors, networkFailures, blocked:external.length}));
         } catch { console.error('Contexto do navegador indisponível para diagnóstico.'); }
     }

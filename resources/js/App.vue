@@ -3,8 +3,9 @@ import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue';
 import VaultNavigation from './components/VaultNavigation.vue';
 import NoteNavigation from './components/NoteNavigation.vue';
 import ThemeSelector from './components/ThemeSelector.vue';
+import AppButton from './components/AppButton.vue';
 import { useTheme } from './composables/useTheme';
-import { accountMatches, formatUpdatedAt, noteBreadcrumb, openTabId, visibleTabs, uiError } from './features/workspace/workspace-ui';
+import { accountMatches, formatUpdatedAt, noteBreadcrumb, openTabId, visibleTabs, uiError, initialPanels, togglePanel, workspaceStatus, type WorkspacePanel } from './features/workspace/workspace-ui';
 
 import { deniedEditor, groupVisibleVaults, isAccessLoss, isVisibleVault, mayEdit, refreshedSelection, type Vault } from './features/vaults/vault-access';
 
@@ -25,6 +26,15 @@ const vaults = ref<Vault[]>([]);
 const notes = ref<NoteSummary[]>([]);
 const tabIds = ref<string[]>([]);
 const noteFilter = ref('');
+// A abertura é efêmera, não depende de conteúdo e não é persistida.
+const narrowLayout = () => window.matchMedia('(max-width: 56rem)').matches;
+const panels = ref(initialPanels(narrowLayout()));
+type LayoutSize = 'compact' | 'normal' | 'wide';
+const panelSize = ref<LayoutSize>('normal');
+const readingSize = ref<LayoutSize>('normal');
+function toggleWorkspacePanel(panel: WorkspacePanel): void {
+    panels.value = togglePanel(panels.value, panel, narrowLayout());
+}
 const editorTitle = ref<HTMLInputElement | null>(null);
 const currentVaultId = ref<number | null>(null);
 const currentNote = ref<Note | null>(null);
@@ -43,6 +53,8 @@ const tabs = computed(() => visibleTabs(currentVault.value?.id ?? null, notes.va
 const breadcrumb = computed(() => noteBreadcrumb(currentVault.value, currentNote.value));
 const dirty = computed(() => currentNote.value !== null &&
     (draftTitle.value !== currentNote.value.title || draftBody.value !== currentNote.value.body));
+
+const status = computed(() => workspaceStatus(busy.value, error.value, dirty.value, suspendedDraft.value, message.value));
 
 async function api<T>(url: string, method = 'GET', payload?: unknown): Promise<T> {
     const response = await fetch(url, {
@@ -328,12 +340,24 @@ onUnmounted(() => {
 </script>
 
 <template>
-    <div class="workspace">
+    <div :class="['workspace', 'workspace--panels-' + panelSize, { 'workspace--vault-hidden': !panels.vault, 'workspace--notes-hidden': !panels.notes }]">
         <a class="skip-link" href="#editor-pane">Ir para o conteúdo</a>
-        <VaultNavigation :groups="groups" :selected="currentVaultId" :busy="busy"
+        <header class="workspace-toolbar" aria-label="Painéis do workspace">
+            <span class="brand"><span class="brand-symbol" aria-hidden="true">◆</span> Cianita</span>
+            <AppButton aria-controls="vault-panel" :aria-expanded="panels.vault" @click="toggleWorkspacePanel('vault')">Cofres</AppButton>
+            <AppButton aria-controls="notes-panel" :aria-expanded="panels.notes" @click="toggleWorkspacePanel('notes')">Notas</AppButton>
+            <label class="layout-control panel-width-control">Largura dos painéis
+                <select v-model="panelSize">
+                    <option value="compact">Compacta</option>
+                    <option value="normal">Padrão</option>
+                    <option value="wide">Ampla</option>
+                </select>
+            </label>
+        </header>
+        <VaultNavigation id="vault-panel" v-show="panels.vault" :groups="groups" :selected="currentVaultId" :busy="busy"
             @select="selectVault" @create="createVault" @refresh="loadVaults">
             <ThemeSelector :preference="preference" :persistent="persistenceAvailable" @change="setPreference" />
-            <button v-if="loginRequired" class="button-subtle" :disabled="busy" @click="loginAgain">Entrar novamente</button>
+            <AppButton v-if="loginRequired" :disabled="busy" @click="loginAgain">Entrar novamente</AppButton>
             <p v-if="suspendedDraft" class="helper">Rascunho oculto em memória, sem recuperação disponível. Sair ou recarregar a página pode perdê-lo.</p>
             <div class="sidebar-bottom">
                 <span class="sidebar-version">Cianita · base inicial</span>
@@ -343,7 +367,7 @@ onUnmounted(() => {
                 </form>
             </div>
         </VaultNavigation>
-        <NoteNavigation :notes="notes" :vault-id="currentVault?.id ?? null" :selected="currentNote?.id ?? null"
+        <NoteNavigation id="notes-panel" v-show="panels.notes" :notes="notes" :vault-id="currentVault?.id ?? null" :selected="currentNote?.id ?? null"
             :busy="busy" :can-edit="canEdit" v-model:filter="noteFilter" @select="selectNote" @create="createNote" />
 
         <main id="editor-pane" class="editor-pane" tabindex="-1" :aria-busy="busy">
@@ -354,19 +378,26 @@ onUnmounted(() => {
                     <button type="button" :aria-label="'Fechar nota ' + tab.title" :disabled="busy" @click="closeTab(tab.id)">×</button>
                 </div>
             </nav>
-            <div v-if="currentNote" class="editor">
+            <div v-if="currentNote" :class="['editor', 'editor--' + readingSize]">
                 <div class="editor-top">
                     <div class="breadcrumb" aria-label="Localização">{{ breadcrumb.join(" / ") }}</div>
+                    <label class="layout-control reading-width-control">Largura de leitura
+                        <select v-model="readingSize">
+                            <option value="compact">Compacta</option>
+                            <option value="normal">Padrão</option>
+                            <option value="wide">Ampla</option>
+                        </select>
+                    </label>
                     <div class="actions">
-                        <button class="button-subtle" :disabled="busy || !canEdit" @click="archiveNote">Arquivar</button>
-                        <button class="button-primary" :disabled="busy || !dirty || !canEdit" @click="saveNote">
-                            {{ busy ? 'Salvando...' : 'Salvar' }}
-                        </button>
+                        <AppButton :disabled="busy || !canEdit" @click="archiveNote">Arquivar</AppButton>
+                        <AppButton variant="primary" :disabled="busy || !dirty || !canEdit" @click="saveNote">
+                            {{ busy ? 'Aguarde…' : 'Salvar' }}
+                        </AppButton>
                     </div>
                 </div>
                 <input ref="editorTitle" v-model="draftTitle" class="note-title" aria-label="Título da nota" placeholder="Sem título"
                     :readonly="busy || !canEdit" maxlength="180">
-                <div class="editor-subtitle">Markdown · {{ dirty ? 'Alterações não salvas' : 'Todas as alterações salvas' }} · {{ formatUpdatedAt(currentNote.updated_at) }}</div>
+                <div class="editor-subtitle">Markdown · {{ !canEdit ? 'Somente leitura' : dirty ? 'Alterações não salvas' : 'Todas as alterações salvas' }} · {{ formatUpdatedAt(currentNote.updated_at) }}</div>
                 <p v-if="currentVault?.access_origin === 'direct' && canEdit" class="helper">Salve com frequência: se o acesso for perdido, o rascunho será ocultado e não haverá recuperação automática.</p>
                 <textarea v-model="draftBody" class="markdown-editor" aria-label="Conteúdo Markdown"
                     :readonly="busy || !canEdit" spellcheck="true" placeholder="Comece a escrever em Markdown..."></textarea>
@@ -378,7 +409,7 @@ onUnmounted(() => {
                 <p class="small">Edição em Markdown, com dados armazenados na sua infraestrutura.</p>
             </div>
             <footer class="status-bar">
-                <span role="status" aria-live="polite" :class="{ 'status-error': !!error }">{{ busy ? 'Carregando…' : error || message }}</span>
+                <span role="status" aria-live="polite" :class="status.tone">{{ status.label }}</span>
                 <span>{{ currentVault?.name ?? 'Nenhum cofre selecionado' }}</span>
             </footer>
         </main>

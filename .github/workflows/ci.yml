@@ -125,6 +125,16 @@ jobs:
         env:
           CIANITA_SMOKE_LAB: '1'
         run: python3 scripts/smoke_browser.py
+      - name: Preservar evidências visuais sintéticas
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: design-system-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            .artifacts/evidencias/design-system/*.png
+            .artifacts/evidencias/design-system/manifesto.json
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
       - name: Ensaio de operação, falhas reais e rede interna sem egress
         env:
           CIANITA_OPERATION_LAB: '1'

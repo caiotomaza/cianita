@@ -124,3 +124,7 @@ Após F1/F2 e controles pertinentes F3, aprovar ADR de API/auth móvel, PoC Kotl
 ## Direção vigente — tarefa 00 operacional
 
 [ADR 0013](DECISOES/0013-baseline-e-politica-alpha.md) formaliza D01/D02/D07/D08, D03–D06 parciais. Busca básica RF-12 P1, temas CX-RF-17/RP-03 P1, acervo/leitores P1; texto documental, grafo/outline/favoritos e API/n8n P2 pós-alpha. Evidências antigas mantêm estado histórico. [Roteiro](DESENVOLVIMENTO/ROTEIRO_ALPHA.md) 00A e 00–35; 24 laboratório, 26 publicação separada, 27 validação física, 34/35 promoção/publicação estável. P0/P1 aplicáveis bloqueadores; RP-07 móvel separado.
+
+### Fundação de interface 00A
+
+A [ADR 0014](DECISOES/0014-fundacao-design-system.md) define a fundação visual que precede a tarefa 01. A [fundação](DESIGN/README.md) aplica-se às telas existentes; jornadas completas de domínio e avaliação integral de acessibilidade permanecem nos marcos do roteiro. Conclusão da etapa condicionada à CI e integração, não à simples criação da documentação.

@@ -1,6 +1,6 @@
 ## Objetivo
 
-Descreva a necessidade, RF/RNF (CX somente como proposta), issue relacionada e critérios de aceite.
+Descreva a necessidade, RP aplicáveis, RF/RNF (CX somente como proposta), issue relacionada e critérios de aceite.
 
 ## Mudanças implementadas
 

@@ -20,6 +20,10 @@ A Cianita é independente, self-hosted, para notas Markdown e acervo privado pes
 
 Baseline develop 0d9aaf247c1768771466603b42be729bbc912907; main 2f8b85127f9dbb9cc809b9021146658f5643f544. Última CI histórica de develop [46257158684](https://github.com/caiotomaza/cianita/actions/runs/46257158684), 29/11/2026, oito jobs aprovados. Nova CI [47818232544](https://github.com/caiotomaza/cianita/actions/runs/47818232544) do PR #41 **falhou em composer audit --locked**: 14 avisos em laravel/framework (1 high, 12 medium, 1 low); [job e logs](https://github.com/caiotomaza/cianita/actions/runs/47818232544/job/146625751867). O diff documental não mudou dependências. Não inferir explorabilidade. [Comentário de evidência](https://github.com/caiotomaza/cianita/pull/41#issuecomment-7481735211). Corrigir em PR de segurança separado de develop com resolução real do Composer, locks, auditoria, regressão e CI. Não ignorar advisories, fabricar lockfile ou mesclar docs com CI falhando. Reavaliar #41 sobre develop corrigida.
 
+## Atualização do checkpoint — conciliação de PRs
+
+Em 07/12/2026, develop avançou para [4a05ff6](https://github.com/caiotomaza/cianita/commit/4a05ff6daaedbc660fc9e2c9d39e4d2d3845f88c). [#43](https://github.com/caiotomaza/cianita/pull/43) integrado em 58884f39bff36f7740484e349f9292c0b6149d04, Laravel 13.45.0 e auditoria sem avisos na resolução; [#42](https://github.com/caiotomaza/cianita/pull/42) integrado em 4a05ff6daaedbc660fc9e2c9d39e4d2d3845f88c, formaliza [RP-01–07](../REGRAS_DO_PRODUTO.md), [design normativo](../DESIGN/PADROES_DE_INTERFACE.md) e [Android Kotlin futuro](../MOBILE/CLIENTE_ANDROID.md). As CIs pós-merge estavam em execução na consulta inicial; verificar resultado no SHA. Apenas #41 permanecia aberto; seus conflitos foram conciliados na branch de trabalho, preservando lockfile e regras integradas. S0 integrado, S1 em validação. Reconsultar estado antes de concluir limpeza. Não há aprovação integral de D01–D08 nem mudança de estado funcional.
+
 ## Estado funcional delimitado
 
 Rotas web ativas: login/logout por sessão, cofres, CRUD de notas e restauração backend. Interface Vue com temas, abas, acesso direto e textarea. Cinco migrations, PostgreSQL metadados e Markdown privado; journal ativo experimental, sem migração legada operacional. Backup/restore do núcleo ensaiado em projetos descartáveis, não comando suportado. Grupos, espaços, pastas, ACL granular, leitores, busca, portabilidade, MFA e API não são fluxos operacionais completos. app/Support/Experimental e resources/js/experimental guardam candidatos; tests/Integration e tests/integration têm ensaios; não anunciar como features.
@@ -30,8 +34,8 @@ Matriz de 80 RF/RNF (30 canônicos + 50 CX): 7 verificados em laboratório, 37 p
 
 | Ordem | Ação | Referência |
 | --- | --- | --- |
-| S0 | Resolver auditoria Laravel atual e confirmar CI no SHA; antes de novos merges | [CI #41](https://github.com/caiotomaza/cianita/actions/runs/47818232544) |
-| S1 | Integrar #41 após validação da base; verificar merge/CI e limpar branch se permitido | [PR #41](https://github.com/caiotomaza/cianita/pull/41) |
+| S0 | Correção Laravel integrada via #43; confirmar CI e auditoria no SHA atual | [CI #41](https://github.com/caiotomaza/cianita/actions/runs/47818232544) |
+| S1 | Validar conciliação #41 com #42/#43, integrar se checks aprovados; confirmar CI e limpar branch se permitido | [PR #41](https://github.com/caiotomaza/cianita/pull/41) |
 | 00–01 | Conciliar ERS/decisões, política alpha, APP_KEY/bootstrap, PHP mínimo real e colisão de capitalização em testes | [roteiro](ROTEIRO_ALPHA.md) |
 | 02–04 | Backup/restore operacional, journal durável, revogação e migração legada | [#4](https://github.com/caiotomaza/cianita/issues/4), [#3](https://github.com/caiotomaza/cianita/issues/3) |
 | 05–09 | Identidade, grupos, árvore e ACL operacional | [#6](https://github.com/caiotomaza/cianita/issues/6) |

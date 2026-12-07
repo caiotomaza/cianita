@@ -24,6 +24,8 @@ Antes de iniciar, consulte [AGENTS](AGENTS.md), [checkpoint](docs/DESENVOLVIMENT
 
 ## Qualidade mínima
 
+Cumprir [regras RP](docs/REGRAS_DO_PRODUTO.md), [design web](docs/DESIGN/PADROES_DE_INTERFACE.md) e gate móvel próprio quando aplicável; runtime suportado exclusivamente Docker Compose e HTTPS fora do loopback.
+
 1. Abrir uma issue ou documentar a motivação no PR, incluindo RF/RNF, riscos e critérios de aceite; CX da [baseline candidata](docs/BASELINE_ERS_001.md) não substituem IDs vigentes.
 2. Escrever testes de autorização negativa: usuário não membro, membro leitor e nota de outro cofre.
 3. Não capturar ou exibir dados privados em logs e mensagens de erro.

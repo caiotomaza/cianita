@@ -4,6 +4,8 @@
 
 ## Política de execução
 
+O [contrato RP-01–07](../REGRAS_DO_PRODUTO.md) e [design normativo](../DESIGN/PADROES_DE_INTERFACE.md) integrados no #42 prevalecem sobre propostas de UX e ampliam critérios de aceite: gestão granular (05–09), portabilidade usuário/cofre/pasta (18), workspace responsivo e acessível (19), runtime exclusivamente Compose e HTTPS/protocolos (21), gates RP completos para produto inicial (24–26). Tarefa 00 concilia rastreabilidade e política de pré-release sem aprovar em bloco D01–D08. [Android Kotlin/APK](../MOBILE/CLIENTE_ANDROID.md) é evolução posterior com gate próprio; não depende de n8n nem bloqueia MVP web.
+
 Uma tarefa por novo chat/execução, branches curtas desde develop atualizado, PR para develop, changelog/documentação/testes obrigatórios. Usar componentes candidatos existentes quando seguros; não entregar outra PoC como conclusão. Dividir tarefas grandes em PRs revisáveis; não executar dependências críticas em paralelo. Só avançar quando gate anterior atendido. Prioridade transversal: corrigir falha atual de segurança antes de integrar documentação e seguir o roteiro. D01–D08 permanecem propostas até deliberação documentada; não assumir valores de retenção, cotas, RPO/RTO ou host.
 
 ## Sequência e aceite mínimo

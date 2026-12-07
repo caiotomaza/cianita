@@ -318,7 +318,17 @@ try {
     assert.ok(assets.count > 0 && assets.decodedBytes > 0, 'medida de assets versionados');
     measurements.push({label:'assets-navegacao-laboratorio',...assets});
     await mkdir(evidenceDir,{recursive:true});
-    await writeFile(join(evidenceDir,'manifesto.json'),JSON.stringify({ timestamp:new Date().toISOString(), sha:process.env.GITHUB_SHA??null, run:process.env.GITHUB_RUN_ID??null, browser:await send('Browser.getVersion'), captures, measurements },null,2)+'\\n');
+    const manifestPath = join(evidenceDir, 'manifesto.json');
+    const manifest = { timestamp:new Date().toISOString(), sha:process.env.GITHUB_SHA??null, run:process.env.GITHUB_RUN_ID??null, browser:await send('Browser.getVersion'), captures, measurements };
+    await writeFile(manifestPath, JSON.stringify(manifest, null, 2) + '\n');
+    const persisted = JSON.parse(await readFile(manifestPath, 'utf8'));
+    assert.deepEqual(persisted, manifest, 'manifesto JSON válido e íntegro');
+    for (const capture of persisted.captures) {
+        const bytes = await readFile(join(evidenceDir, capture.name + '.png'));
+        assert.equal(bytes.length, capture.bytes, 'tamanho da captura');
+        assert.equal(createHash('sha256').update(bytes).digest('hex'), capture.sha256, 'SHA-256 da captura');
+    }
+    console.log('Manifesto JSON validado e SHA-256 conferido para ' + persisted.captures.length + ' capturas.');
     console.log('Medições sintéticas (sem metas de campo): ' + JSON.stringify(measurements));
     console.log('APROVADO: navegador real, login, três temas, preferência por conta, abas, filtro, teclado, foco, contraste de tokens e elementos, salvamento, painéis, viewports e recursos locais.');
 } catch (error) {

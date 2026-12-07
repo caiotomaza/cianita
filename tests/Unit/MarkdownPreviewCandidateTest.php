@@ -2,7 +2,7 @@
 
 namespace Tests\Unit;
 
-use App\Support\Experimental\MarkdownPreviewCandidate;
+use App\Support\Experimental\Knowledge\MarkdownPreviewCandidate;
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
 

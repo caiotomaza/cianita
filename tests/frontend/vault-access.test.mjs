@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { deniedEditor, groupVisibleVaults, isVisibleVault, mayEdit, refreshedSelection, isAccessLoss } from '../../resources/js/vault-access.ts';
+import { deniedEditor, groupVisibleVaults, isVisibleVault, mayEdit, refreshedSelection, isAccessLoss } from '../../resources/js/features/vaults/vault-access.ts';
 
 const owned = { id: 1, name: 'Próprio', owner_id: 1, access_origin: 'owned', access_role: 'owner', can_edit: true };
 const shared = { id: 2, name: 'Compartilhado', owner_id: 2, access_origin: 'direct', access_role: 'viewer', can_edit: false };

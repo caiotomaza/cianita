@@ -2,7 +2,7 @@
 
 namespace Tests\Unit;
 
-use App\Support\Experimental\AclCandidate;
+use App\Support\Experimental\Access\AclCandidate;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 

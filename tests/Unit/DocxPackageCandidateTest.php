@@ -2,7 +2,7 @@
 
 namespace Tests\Unit;
 
-use App\Support\Experimental\DocxPackageCandidate;
+use App\Support\Experimental\Documents\DocxPackageCandidate;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ZipArchive;

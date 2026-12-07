@@ -54,7 +54,7 @@ O `.dockerignore` exclui `.artifacts/`, `backups/`, `logs/` e `storage/app/priva
 Worker Redis atual não é sandbox (imagem, rede, .env e storage global). Ensaio Docker descartável usa imagem Node pinada, network none, sem mounts, UID não-root, rootfs RO, cap-drop ALL, no-new-privileges e tmpfs exclusivo com limites. Sem conversor, sem Docker socket no app, sem mudança Compose; host alvo e despacho operacional não homologados. Ver [ADR 0008](../DECISOES/0008-previews-isolados.md).
 
 ## Tarefa 15 — conversor DOCX de laboratório
-Imagem separada tests/integration/docx-sandbox/Dockerfile, build apt somente na preparação, runtime network none, sem mounts/segredos, não-root e tmpfs exclusivo. Sem alteração do Compose/app/worker. Pacotes apt não travados; homologação no NAS e supply chain ainda pendentes. Ver [ADR 0008](../DECISOES/0008-previews-isolados.md).
+Imagem separada tests/probes/docx-sandbox/Dockerfile, build apt somente na preparação, runtime network none, sem mounts/segredos, não-root e tmpfs exclusivo. Sem alteração do Compose/app/worker. Pacotes apt não travados; homologação no NAS e supply chain ainda pendentes. Ver [ADR 0008](../DECISOES/0008-previews-isolados.md).
 
 ## Tarefa 16 — sandbox XLSX de laboratório
 Imagem separada e contexto de build mínimo com apenas parser/auxiliares e harness, base FrankenPHP pinada; extensões ZIP/DOM/intl/mbstring. Runtime sem rede, mounts globais ou credenciais; UID 1000, rootfs RO, tmpfs exclusivo. Sem alteração de Compose, app ou worker. Ver [ADR 0008](../DECISOES/0008-previews-isolados.md).

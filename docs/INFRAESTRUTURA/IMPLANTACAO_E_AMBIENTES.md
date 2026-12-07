@@ -57,7 +57,7 @@ docker inspect --format '{{json .NetworkSettings.Ports}}' "$(docker compose ps -
 Se `CIANITA_PORT` for diferente de 8080, adequar as URLs HTTP. A CI adiciona um smoke automatizado de autenticação real, CRUD e negações com contas artificiais. **Somente em ambiente novo, descartável e sem notas valiosas**, após os passos anteriores, executá-lo com:
 
 ```bash
-CIANITA_SMOKE_LAB=1 python3 scripts/smoke_laboratorio.py
+CIANITA_SMOKE_LAB=1 python3 scripts/smoke_http.py
 ```
 
 O script interage com a CLI de criação de contas, reinicia `db`, `redis` e `app` e confirma leitura posterior de nota sintética. Isso não substitui testes de restore, estabilidade após crash, E2E de navegador ou validação no NAS. Não usar em volume de dados reais.

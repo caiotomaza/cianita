@@ -2,9 +2,9 @@
 
 namespace Tests\Unit;
 
-use App\Support\Experimental\PreviewJobCandidate;
-use App\Support\Experimental\XlsxGridCandidate;
-use App\Support\Experimental\XlsxPackageCandidate;
+use App\Support\Experimental\Documents\PreviewJobCandidate;
+use App\Support\Experimental\Documents\XlsxGridCandidate;
+use App\Support\Experimental\Documents\XlsxPackageCandidate;
 use PHPUnit\Framework\TestCase;
 use Tests\Fixtures\XlsxCandidateFixture;
 

@@ -2,7 +2,7 @@
 
 namespace Tests\Unit;
 
-use App\Support\Experimental\SecondFactorCandidate as Factor;
+use App\Support\Experimental\Access\SecondFactorCandidate as Factor;
 use PHPUnit\Framework\TestCase;
 
 class SecondFactorCandidateTest extends TestCase

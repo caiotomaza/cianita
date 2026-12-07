@@ -20,6 +20,10 @@ jobs:
           tools: composer:v2
           extensions: mbstring, dom, pdo_sqlite, sqlite3, xml, curl, fileinfo, zip
           coverage: none
+      - name: Validar estrutura e nomenclatura do repositório
+        run: |
+          python3 scripts/check_repository_structure.py
+          python3 -m unittest discover -s tests/probes -p test_repository_structure.py
       - name: Validar manifesto e lockfile Composer
         run: composer validate --strict --no-check-publish
       - name: Instalar dependências PHP travadas
@@ -41,7 +45,7 @@ jobs:
           CIANITA_PORTABILITY_LAB: '1'
         run: |
           vendor/bin/phpunit tests/Integration/PortableZipCandidateTest.php
-          python3 tests/integration/portability_probe.py
+          python3 tests/probes/portability_probe.py
 
   frontend:
     runs-on: ubuntu-24.04
@@ -110,7 +114,7 @@ jobs:
       - name: Smoke HTTP autenticado com dados sintéticos
         env:
           CIANITA_SMOKE_LAB: '1'
-        run: python3 scripts/smoke_laboratorio.py
+        run: python3 scripts/smoke_http.py
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -120,25 +124,25 @@ jobs:
       - name: Ensaio de interface no navegador local
         env:
           CIANITA_SMOKE_LAB: '1'
-        run: python3 scripts/smoke_interface.py
+        run: python3 scripts/smoke_browser.py
       - name: Ensaio de operação, falhas reais e rede interna sem egress
         env:
           CIANITA_OPERATION_LAB: '1'
         run: |
-          bash -n tests/integration/operation_probe.sh
-          bash tests/integration/operation_probe.sh
+          bash -n tests/probes/operation_probe.sh
+          bash tests/probes/operation_probe.sh
       - name: Saturação de reservas documentais em Redis descartável
         env:
           CIANITA_DOCUMENT_LAB: '1'
-        run: python3 tests/integration/document_queue_probe.py
+        run: python3 tests/probes/document_queue_probe.py
       - name: Amostra de recursos e latência em laboratório
         env:
           CIANITA_HOMOLOGATION_LAB: '1'
-        run: python3 tests/integration/homologation_probe.py
+        run: python3 tests/probes/homologation_probe.py
       - name: Ensaio pareado de backup e restauração em projetos isolados
         env:
           CIANITA_BACKUP_LAB: '1'
-        run: python3 tests/integration/backup_probe.py
+        run: python3 tests/probes/backup_probe.py
       - name: Logs saneados em caso de falha
         if: failure()
         run: |
@@ -217,7 +221,7 @@ jobs:
           CIANITA_CRASH_TEST: '1'
         run: |
           php artisan migrate --force
-          php tests/integration/crash_notes_process.php
+          php tests/probes/crash_notes_process.php
 
   preview-sandbox-probe:
     runs-on: ubuntu-24.04
@@ -225,7 +229,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Ensaio descartável de fronteiras do sandbox (sem conversor)
-        run: python3 tests/integration/preview_sandbox_probe.py
+        run: python3 tests/probes/preview_sandbox_probe.py
 
   pdfjs-probe:
     runs-on: ubuntu-24.04
@@ -241,7 +245,7 @@ jobs:
         with:
           node-version: '22'
       - name: Ensaio PDF.js pinado em navegador descartável
-        run: python3 tests/integration/pdfjs_probe.py
+        run: python3 tests/probes/pdfjs_probe.py
 
   docx-probe:
     runs-on: ubuntu-24.04
@@ -257,7 +261,7 @@ jobs:
         with:
           node-version: '22'
       - name: Validar DOCX e converter fixture em sandbox descartável
-        run: python3 tests/integration/docx_probe.py
+        run: python3 tests/probes/docx_probe.py
 
   xlsx-probe:
     runs-on: ubuntu-24.04
@@ -274,4 +278,4 @@ jobs:
           node-version: '22'
       - run: npm ci --no-audit --no-fund
       - name: Ensaio XLSX em sandbox descartável e grade no navegador
-        run: python3 tests/integration/xlsx_probe.py
+        run: python3 tests/probes/xlsx_probe.py

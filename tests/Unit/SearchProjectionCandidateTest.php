@@ -4,7 +4,7 @@ namespace Tests\Unit;
 
 use App\Models\Note;
 use App\Models\NoteRevision;
-use App\Support\Experimental\SearchProjectionCandidate;
+use App\Support\Experimental\Search\SearchProjectionCandidate;
 use Tests\TestCase;
 
 class SearchProjectionCandidateTest extends TestCase

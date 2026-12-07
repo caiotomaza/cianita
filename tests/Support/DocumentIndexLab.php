@@ -2,8 +2,8 @@
 
 namespace Tests\Support;
 
-use App\Support\Experimental\DocumentTextCandidate;
-use App\Support\Experimental\SearchTextCandidate;
+use App\Support\Experimental\Search\DocumentTextCandidate;
+use App\Support\Experimental\Search\SearchTextCandidate;
 use App\Support\VaultMembership;
 use PDO;
 use RuntimeException;

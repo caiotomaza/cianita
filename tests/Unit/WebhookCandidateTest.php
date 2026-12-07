@@ -2,7 +2,7 @@
 
 namespace Tests\Unit;
 
-use App\Support\Experimental\WebhookCandidate;
+use App\Support\Experimental\Integrations\WebhookCandidate;
 use PHPUnit\Framework\TestCase;
 
 class WebhookCandidateTest extends TestCase

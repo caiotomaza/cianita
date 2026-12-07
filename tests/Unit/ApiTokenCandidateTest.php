@@ -2,7 +2,7 @@
 
 namespace Tests\Unit;
 
-use App\Support\Experimental\ApiTokenCandidate;
+use App\Support\Experimental\Integrations\ApiTokenCandidate;
 use PHPUnit\Framework\TestCase;
 
 class ApiTokenCandidateTest extends TestCase

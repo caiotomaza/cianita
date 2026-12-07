@@ -1,0 +1,42 @@
+# Estrutura do repositório e convenções técnicas
+
+**Decisão de organização:** refatoração interna da base Laravel/Vue, sem mudança de escopo, contrato de produto, persistência ou release. Baseline 8be6fd8 (273 arquivos). RP-05; [padrões de código](PADROES_DE_CODIGO.md), [AGENTS](../../AGENTS.md), [requisitos](../ESCOPO_E_REQUISITOS.md). Os nomes de pastas de documentação, migrations históricas e interfaces operacionais são preservados.
+
+| Camada | Caminho e responsabilidade |
+| --- | --- |
+| Entrada HTTP | app/Http/Controllers, Middleware, routes/ |
+| Persistência | app/Models, Policies, database/migrations; nome de migration aplicado é contrato |
+| Operações de notas | app/Services/Notes: gravação, journal e candidato de migração |
+| Recuperação | app/Services/Backup: manifesto e candidato de recuperação |
+| Experimentação | app/Support/Experimental/Access, Documents, Knowledge, Search, Portability, Integrations; sinais operacionais isolados na raiz experimental |
+| Suporte ativo | app/Support: políticas HTTP, referência, readiness e membros |
+| Vue | resources/js/App.vue, app.ts, components/, composables/useTheme.ts, features/preferences, vaults, workspace; experimental/ isolado |
+| Testes PHP | tests/Unit, Feature, Integration, Fixtures, Support; namespaces Tests correspondentes |
+| Ensaios | tests/probes (PHP/Python/shell, sandboxes e fixtures), tests/browser (Chrome/CDP), tests/frontend (Node) |
+| Operação de laboratório | scripts/smoke_http.py, scripts/smoke_browser.py, scripts/check_repository_structure.py |
+| Runtime | Dockerfile, compose.yaml, docker/, config/, bootstrap/, public/, storage/ privado |
+| Documentação | docs/README.md, HANDBOOK.md, RUNBOOK.md e áreas canônicas, incluindo DESIGN, MOBILE e PESQUISA |
+| Integração | .github/workflows/ci.yml e template de PR; manifests/locks na raiz |
+
+## Mapeamento e compatibilidade
+
+| Antes | Depois |
+| --- | --- |
+| app/Services/NoteWriteService.php, JournalInspection.php, LegacyMigrationPlanner.php | app/Services/Notes/ |
+| app/Services/BackupManifest.php, BackupRecoveryCandidate.php | app/Services/Backup/ |
+| app/Support/Experimental/*.php | subpastas de domínio conforme classe; OperationalSignalsCandidate fica na raiz |
+| resources/js/use-theme.ts | resources/js/composables/useTheme.ts |
+| resources/js/theme-preference.ts | resources/js/features/preferences/theme-preference.ts |
+| resources/js/vault-access.ts | resources/js/features/vaults/vault-access.ts |
+| resources/js/workspace-ui.ts | resources/js/features/workspace/workspace-ui.ts |
+| tests/integration/ (ensaios CLI) | tests/probes/ (mesma profundidade) |
+| scripts/smoke_laboratorio.py | scripts/smoke_http.py |
+| scripts/smoke_interface.py | scripts/smoke_browser.py |
+| tests/Feature/ExampleTest.php | tests/Feature/ApplicationRoutesTest.php |
+| tests/Unit/ExampleTest.php | removido: assertTrue(true), não verificava comportamento |
+
+Nomes antigos dos scripts internos deixam de ser utilizados; CI, imports, referências atuais e documentação são atualizados conjuntamente. Links históricos fixados em commits continuam apontando à revisão original. Classes e funções de negócio mantêm nomes e comportamento; namespaces internos acompanham PSR-4. Não renomear rotas HTTP, comandos Artisan, configurações/env, tabela, coluna, volume, migration ou formato de dados nesta refatoração. Composer e npm locks permanecem iguais. Não mover código para src/ nem criar microsserviços; App.vue será extraído progressivamente durante entregas operacionais com testes de caracterização, não nesta mudança de caminhos. Reversão: revert do PR, sem rollback de schema.
+
+## Verificação
+
+`python3 scripts/check_repository_structure.py` e `python3 -m unittest discover -s tests/probes -p test_repository_structure.py`. O verificador identifica colisões de caminho independente de caixa e namespace PSR-4 incompatível com o diretório. CI existente conserva auditorias, PHP lint/Pint/PHPUnit, TypeScript/build, integração PostgreSQL, Docker, backup e leitores. Ver [qualidade](TESTES_E_QUALIDADE.md) e [fluxo](FLUXO_GIT_CI_CD.md). Resultados devem ser consultados no SHA/PR real; este documento não presume aprovação da CI nem homologação. Nenhum host real antes da alpha.

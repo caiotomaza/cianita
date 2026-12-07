@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { normalizeTheme, themeKey, loadTheme, saveTheme, resolveTheme } from '../../resources/js/theme-preference.ts';
-import { accountMatches, filterNoteTitles, openTabId, visibleTabs, noteBreadcrumb, formatUpdatedAt, uiError } from '../../resources/js/workspace-ui.ts';
+import { normalizeTheme, themeKey, loadTheme, saveTheme, resolveTheme } from '../../resources/js/features/preferences/theme-preference.ts';
+import { accountMatches, filterNoteTitles, openTabId, visibleTabs, noteBreadcrumb, formatUpdatedAt, uiError } from '../../resources/js/features/workspace/workspace-ui.ts';
 
 test('temas válidos, fallback seguro e preferência do sistema', () => {
     for (const v of [null, '', 'LIGHT', 'unknown', {}, undefined]) assert.equal(normalizeTheme(v), 'system');

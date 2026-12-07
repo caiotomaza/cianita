@@ -2,7 +2,7 @@
 
 namespace Tests\Unit;
 
-use App\Services\LegacyMigrationPlanner;
+use App\Services\Notes\LegacyMigrationPlanner;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 

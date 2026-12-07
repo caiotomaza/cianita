@@ -57,6 +57,8 @@ Registro de mudanças integradas em português brasileiro. A seção [Não lanç
 
 ### Alterado
 
+- Reorganiza serviços PHP por responsabilidade e candidatos experimentais por domínio, módulos de frontend por funcionalidade/composable, probes de integração em tests/probes e smoke tests com nomes técnicos; elimina colisão de capitalização em Windows e adiciona verificação estrutural automatizada. Mantém rotas, migrations, dados, configuração de runtime e cobertura funcional; não ativa PoCs.
+
 - Regras obrigatórias de produto RP-01–06, guia normativo de design responsivo e padrões de desenvolvimento/DevOps vinculados ao contrato, com critérios de gestão, portabilidade, Docker e HTTPS. Objetivos aceitos sem ativar funcionalidades, aprovar em bloco ADRs ou homologar release.
 
 - Visão de bloco de notas avançado, instalação plug-and-play segura e cliente Android nativo Kotlin/APK planejado (RP-07/MOB-01–05), via LAN/VPN/HTTPS, sem nuvem obrigatória; licença AGPL-3.0-only preservada. Sem implementação móvel.

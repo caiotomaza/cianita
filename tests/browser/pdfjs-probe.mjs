@@ -135,7 +135,7 @@ try {
             contains: name === 'converted' ? ['cianita docx', 'tabela a', 'tabela b'] : name === 'normal' ? ['cianita probe'] : [],
             excludes: [],
         };
-        const probe = spawnSync('php', ['tests/integration/document_text_probe.php'], { input: JSON.stringify(input), timeout: 15000, maxBuffer: 4096 });
+        const probe = spawnSync('php', ['tests/probes/document_text_probe.php'], { input: JSON.stringify(input), timeout: 15000, maxBuffer: 4096 });
         assert.equal(probe.status, 0, 'Projeção de texto sintético recusada');
     }
     console.log('APROVADO: projeção de texto PDF/DOCX quando presente, imagem sem OCR e fixture ativa sem indexação.');

@@ -4,7 +4,7 @@ namespace App\Console\Commands;
 
 use App\Models\Note;
 use App\Models\NoteRevision;
-use App\Services\NoteWriteService;
+use App\Services\Notes\NoteWriteService;
 use Illuminate\Console\Command;
 use Throwable;
 

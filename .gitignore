@@ -31,3 +31,8 @@ Thumbs.db
 /backups/
 /.artifacts/
 /logs/
+
+# Python laboratory tooling
+__pycache__/
+*.py[cod]
+.pytest_cache/

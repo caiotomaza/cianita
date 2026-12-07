@@ -2,7 +2,7 @@
 
 namespace Tests\Unit;
 
-use App\Services\BackupRecoveryCandidate as Recovery;
+use App\Services\Backup\BackupRecoveryCandidate as Recovery;
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
 

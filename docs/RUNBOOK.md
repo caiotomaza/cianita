@@ -46,7 +46,7 @@ docker inspect --format '{{json .NetworkSettings.Ports}}' "$(docker compose ps -
 docker inspect --format '{{json .NetworkSettings.Ports}}' "$(docker compose ps -q redis)"
 ```
 
-O script `scripts/smoke_laboratorio.py` foi ligado ao job Docker da CI: usa usuários/notas fictícios, verifica CSRF, isolamento, CRUD, versão 409 e persistência após restart de serviços. Só é apropriado para **volumes novos e descartáveis**: `CIANITA_SMOKE_LAB=1 python3 scripts/smoke_laboratorio.py`. Não executar em instância com dados importantes, porque o script altera dados e reinicia serviços. A execução da CI é evidência limitada àquele runner e SHA; um host real/NAS continua **não testado**.
+O script `scripts/smoke_http.py` foi ligado ao job Docker da CI: usa usuários/notas fictícios, verifica CSRF, isolamento, CRUD, versão 409 e persistência após restart de serviços. Só é apropriado para **volumes novos e descartáveis**: `CIANITA_SMOKE_LAB=1 python3 scripts/smoke_http.py`. Não executar em instância com dados importantes, porque o script altera dados e reinicia serviços. A execução da CI é evidência limitada àquele runner e SHA; um host real/NAS continua **não testado**.
 
 ## Interrupção segura e coleta de evidências
 
@@ -81,7 +81,7 @@ O comando não recria objetos perdidos, não recupera rascunhos nunca persistido
 
 ## Ensaio de interrupção em ambiente descartável
 
-A CI acrescenta uma execução separada de **tests/integration/crash_notes_process.php**, com SIGKILL real em processo filho, PostgreSQL 17 de teste e arquivo privado sintético. O harness recusa execução fora de CI, sem chave de teste explícita, ou fora de banco PostgreSQL local com nome terminando em _test. Não executá-lo no NAS/host de dados reais. Ele não faz rollback ou limpeza de volumes; o runner CI é descartável.
+A CI acrescenta uma execução separada de **tests/probes/crash_notes_process.php**, com SIGKILL real em processo filho, PostgreSQL 17 de teste e arquivo privado sintético. O harness recusa execução fora de CI, sem chave de teste explícita, ou fora de banco PostgreSQL local com nome terminando em _test. Não executá-lo no NAS/host de dados reais. Ele não faz rollback ou limpeza de volumes; o runner CI é descartável.
 
 O ensaio foi aprovado no [SHA integrado da PR #13](https://github.com/caiotomaza/cianita/actions/runs/43769686204); mesmo com status verde, esse teste não cobre queda de energia, cache do controlador, fsync, backup/restore completo nem sincronismo físico do PostgreSQL com o storage. Tais itens permanecem bloqueadores de produção.
 
@@ -90,13 +90,13 @@ O ensaio foi aprovado no [SHA integrado da PR #13](https://github.com/caiotomaza
 O CLI `cianita:user:create` apenas provisiona contas locais; não promove administrador, não cria espaço pessoal e não redefine senha de conta existente. Não excluir usuário, manipular hash ou transferir propriedade manualmente para recuperar acesso. A [ADR candidata 0004](DECISOES/0004-identidade-e-espacos.md) descreve proposta pendente de política e ensaio. O smoke de laboratório acrescenta logout/CSRF/replay e limitação de tentativas com credenciais sintéticas; nunca usar o smoke em instância com dados importantes.
 
 ## Leitor XLSX — laboratório não operacional
-O ensaio `python3 tests/integration/xlsx_probe.py` é exclusivo de runner descartável com dados sintéticos; consulte [operação](INFRAESTRUTURA/OPERACAO_E_INCIDENTES.md) e [ADR 0008](DECISOES/0008-previews-isolados.md). Não disponibilizar leitor ou converter documentos reais antes dos gates P0 e decisões pendentes.
+O ensaio `python3 tests/probes/xlsx_probe.py` é exclusivo de runner descartável com dados sintéticos; consulte [operação](INFRAESTRUTURA/OPERACAO_E_INCIDENTES.md) e [ADR 0008](DECISOES/0008-previews-isolados.md). Não disponibilizar leitor ou converter documentos reais antes dos gates P0 e decisões pendentes.
 
 ## Busca textual — laboratório não operacional
 No job PostgreSQL descartável, CI=true e CIANITA_SEARCH_LAB=1, executar `vendor/bin/phpunit tests/Integration/SearchPostgresCandidateTest.php` seguido de `vendor/bin/phpunit tests/Integration/SearchCommittedRevocationTest.php`; somente banco/fixtures de teste. Tabela temporária em transação, sem migration; não executar com dados reais, não registrar termos/trechos/planos reais. Ver [ADR 0009](DECISOES/0009-busca-autorizada.md).
 
 ## Portabilidade — laboratório não operacional
-Somente em runner CI descartável: CI=true CIANITA_PORTABILITY_LAB=1 python3 tests/integration/portability_probe.py. Usa fixtures sintéticas e diretório temporário exclusivo; não aponta para cofres reais, não restaura instâncias. Ver [ADR 0010](DECISOES/0010-portabilidade-cofres.md).
+Somente em runner CI descartável: CI=true CIANITA_PORTABILITY_LAB=1 python3 tests/probes/portability_probe.py. Usa fixtures sintéticas e diretório temporário exclusivo; não aponta para cofres reais, não restaura instâncias. Ver [ADR 0010](DECISOES/0010-portabilidade-cofres.md).
 
 ## Tarefa 19 — readiness local
 Executar `docker compose exec -T app php artisan cianita:ready`; exit 0 significa dependências verificadas, 1 indisponibilidade; não comprova integridade ou backup. Investigar PG, Redis e storage sem apagar volumes. operation_probe.sh somente CI descartável (CI=true CIANITA_OPERATION_LAB=1), interrompe serviços e cria contêiner efêmero; nunca rodar em dados reais. Acesso remoto permanece bloqueado. Ver [ADR 0011](DECISOES/0011-hardening-operacional.md).
@@ -105,10 +105,10 @@ Executar `docker compose exec -T app php artisan cianita:ready`; exit 0 signific
 O ensaio de backup/restore do núcleo roda exclusivamente em CI descartável, com projetos/volumes novos, sem tocar instância real. Seguir [backup/restauração](INFRAESTRUTURA/BACKUP_E_RESTAURACAO.md) e [ADR 0012](DECISOES/0012-backup-pareado-laboratorio.md). Restore valida dump/árvore/ACL antes de tráfego e invalida sessões no destino sintético; não publicar cópia parcial, não restaurar sobre volume original. Em falha de migração preservar DB/FS, identificar se houve commit, recuperar par validado em ambiente distinto; git revert isolado é insuficiente. Disco cheio, perda de acesso, revogações posteriores ao snapshot e procedimentos de incidente dependem de política e teste no host alvo.
 
 ## Tarefa 21 — homologação bloqueada
-Ver [relatório](DESENVOLVIMENTO/HOMOLOGACAO_ALPHA.md) e [matriz](MATRIZ_HOMOLOGACAO_ERS.md). Usar somente o [laboratório descartável](INFRAESTRUTURA/IMPLANTACAO_E_AMBIENTES.md); não instalar sobre dados importantes. O ensaio observacional `tests/integration/homologation_probe.py` exige CI/GITHUB_ACTIONS=true e CIANITA_HOMOLOGATION_LAB=1, app/db/redis saudáveis após smokes, porta local 8080 e dados sintéticos. Não mede metas de produção. Host externo não executado; backup_probe continua exclusivo de CI. Não abrir proxy remoto ou promover main.
+Ver [relatório](DESENVOLVIMENTO/HOMOLOGACAO_ALPHA.md) e [matriz](MATRIZ_HOMOLOGACAO_ERS.md). Usar somente o [laboratório descartável](INFRAESTRUTURA/IMPLANTACAO_E_AMBIENTES.md); não instalar sobre dados importantes. O ensaio observacional `tests/probes/homologation_probe.py` exige CI/GITHUB_ACTIONS=true e CIANITA_HOMOLOGATION_LAB=1, app/db/redis saudáveis após smokes, porta local 8080 e dados sintéticos. Não mede metas de produção. Host externo não executado; backup_probe continua exclusivo de CI. Não abrir proxy remoto ou promover main.
 
 ## Tarefa 22 — busca documental de laboratório
-CI=true, CIANITA_SEARCH_LAB=1 e banco descartável cianita_test: `vendor/bin/phpunit tests/Integration/DocumentIndexLabTest.php` após migrations de CI. Os probes PDF.js/DOCX/XLSX verificam corpus e projeção; `CIANITA_DOCUMENT_LAB=1 python3 tests/integration/document_queue_probe.py` exclusivamente CI/GITHUB_ACTIONS=true, Redis descartável sem rede. Não executar sobre instância real nem registrar texto/termos. Sem comando operacional de indexação. [ADR 0009](DECISOES/0009-busca-autorizada.md).
+CI=true, CIANITA_SEARCH_LAB=1 e banco descartável cianita_test: `vendor/bin/phpunit tests/Integration/DocumentIndexLabTest.php` após migrations de CI. Os probes PDF.js/DOCX/XLSX verificam corpus e projeção; `CIANITA_DOCUMENT_LAB=1 python3 tests/probes/document_queue_probe.py` exclusivamente CI/GITHUB_ACTIONS=true, Redis descartável sem rede. Não executar sobre instância real nem registrar texto/termos. Sem comando operacional de indexação. [ADR 0009](DECISOES/0009-busca-autorizada.md).
 
 ## Tarefa 24 — automação não operacional
 

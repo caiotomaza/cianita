@@ -13,7 +13,7 @@ Usar arquitetura Laravel convencional e **módulos por responsabilidade**, sem c
 | `app/Http/Requests` (futuro) | Validação/autorizações de entrada de caso de uso |
 | `app/Policies` | Permissões por cofre e por ação |
 | `app/Models` | Persistência, relações e invariantes simples |
-| `app/Actions` ou `app/Services` (futuro) | Operações transacionais e integrações |
+| `app/Services` e `app/Actions` (quando necessário) | Operações transacionais e integrações |
 | `app/Jobs` / `app/Events` (futuro) | Processamento assíncrono e eventos idempotentes |
 | `database/migrations` | Alterações explícitas, seguras e revisáveis do esquema |
 | `resources/js` | Componentes Vue, estado e acessibilidade |
@@ -54,3 +54,7 @@ Componentes de apresentação Vue recebem somente metadados autorizados; App.vue
 - Mudança pequena, branch curta de develop, Conventional Commits e PR PT-BR, testes proporcionais (Unit/Feature/integração PostgreSQL/E2E/Compose conforme risco), análise de dependências e diff; PR só integra com checks exigidos no SHA correto. Não relaxar CI para passar.
 - Rastrear RP/RF/RNF/CX pertinentes, ADRs, contratos, runbook, riscos e testes. Atualizar changelog e documentação impactada no mesmo commit; evidências reais em .artifacts/ ou CI protegida com ID, fuso, SHA, ambiente e resultado. Não criar alterações artificiais. [DoD](DEFINICAO_DE_PRONTO.md) é gate.
 - Frontend segue [padrões de interface](../DESIGN/PADROES_DE_INTERFACE.md); não criar componentes paralelos por estética nem prometer funções não ativas. [Regras do produto](../REGRAS_DO_PRODUTO.md) estabelecem os objetivos de entrega. Referências: [PHP-FIG](https://www.php-fig.org/psr/), [OWASP ASVS](https://asvs.owasp.org/), [NIST SSDF](https://csrc.nist.gov/pubs/sp/800/218/final).
+
+## Convenções de nomes e limites de módulos
+
+A [estrutura do repositório](ESTRUTURA_DO_REPOSITORIO.md) é a referência de organização atual. PHP usa namespace PSR-4 e arquivo PascalCase da classe; métodos e variáveis camelCase, migrations e colunas snake_case. Vue usa componentes PascalCase, composables useX em camelCase, módulos TypeScript puros kebab-case; nomes e contratos internos em inglês técnico, interface e documentação PT-BR. Python e scripts de laboratório usam snake_case, diretórios de ferramentas em minúsculas; suites PHP preservam Unit, Feature e Integration. Não usar nomes distintos apenas por capitalização. Não criar pastas vazias nem renomear rotas, variáveis de ambiente, volumes, tabelas ou migrations para fins estéticos. Candidatos em Support/Experimental continuam não operacionais; promover apenas por implementação e testes reais.

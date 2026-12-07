@@ -2,7 +2,7 @@
 
 namespace Tests\Integration;
 
-use App\Support\Experimental\PortableVaultCandidate as Vault;
+use App\Support\Experimental\Portability\PortableVaultCandidate as Vault;
 use PHPUnit\Framework\TestCase;
 use ZipArchive;
 

@@ -2,8 +2,8 @@
 
 namespace Tests\Unit;
 
-use App\Support\Experimental\DocxConversionCandidate;
-use App\Support\Experimental\PreviewJobCandidate;
+use App\Support\Experimental\Documents\DocxConversionCandidate;
+use App\Support\Experimental\Documents\PreviewJobCandidate;
 use PHPUnit\Framework\TestCase;
 
 class DocxConversionCandidateTest extends TestCase

@@ -2,7 +2,7 @@
 
 namespace Tests\Unit;
 
-use App\Support\Experimental\GroupGovernance;
+use App\Support\Experimental\Access\GroupGovernance;
 use App\Support\VaultMembership;
 use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\DataProvider;

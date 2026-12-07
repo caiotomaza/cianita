@@ -2,7 +2,7 @@
 
 namespace Tests\Unit;
 
-use App\Services\BackupManifest;
+use App\Services\Backup\BackupManifest;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;

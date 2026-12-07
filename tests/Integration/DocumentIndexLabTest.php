@@ -4,7 +4,7 @@ namespace Tests\Integration;
 
 use App\Models\User;
 use App\Models\Vault;
-use App\Support\Experimental\DocumentTextCandidate;
+use App\Support\Experimental\Search\DocumentTextCandidate;
 use Illuminate\Support\Facades\DB;
 use Tests\Support\DocumentIndexLab;
 use Tests\TestCase;

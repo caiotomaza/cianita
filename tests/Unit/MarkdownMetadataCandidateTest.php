@@ -2,7 +2,7 @@
 
 namespace Tests\Unit;
 
-use App\Support\Experimental\MarkdownMetadataCandidate;
+use App\Support\Experimental\Knowledge\MarkdownMetadataCandidate;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 

@@ -48,6 +48,12 @@ php artisan test
 
 O `phpunit.xml` usa SQLite em memória; não substituir por ele a validação de migrations e HTTP contra PostgreSQL real no Compose. O `composer.lock` e o `package-lock.json` devem permanecer versionados. Em uma instalação limpa, usar `composer install` e `npm ci` (nunca resolver versões silenciosamente). Ver [atualização de dependências](../INFRAESTRUTURA/ATUALIZACAO_DE_DEPENDENCIAS.md). Ver [laboratório Docker](../INFRAESTRUTURA/IMPLANTACAO_E_AMBIENTES.md) para testes em contêiner.
 
+## Ambientes e registro de execução
+
+Até publicar a primeira alpha, executar apenas em CI, contêineres/VMs descartáveis, projetos/volumes separados e fixtures sintéticas. Nunca testar em máquina pessoal, NAS ou host físico de destino nesta etapa; restore independente pode usar segundo runner/VM. Testes físicos, energia, capacidade e RPO/RTO do destino ficam pós-release, não presumidos. Em cada regra alterada, unitários reais e integração/E2E conforme risco; N/A justificado para docs/config sem regra testável. Não ignorar falha de auditoria preexistente.
+
+Para execuções relevantes usar ID YYYY-MM-DD_HH-MM-SS__acao__alvo compartilhado entre .artifacts/logs/ID.log, .artifacts/relatorios/ID.relatorio.md e .artifacts/evidencias/ID.evidencias.json (fora de Git); backups protegidos em .artifacts/backups/. CI pode usar artefatos protegidos e run/job real. Registrar fuso, ambiente, SHA, comandos, exit codes, resultados e limitações sem conteúdo privado; não fabricar arquivos ausentes. Ver [AGENTS](../../AGENTS.md) e [continuidade](CONTEXTO_E_CONTINUIDADE.md).
+
 ## Evidências e gates
 
 Guardar logs **saneados**, resultados de CI e testes de recovery por commit/tag. Nunca anexar notas, cookies, senhas ou tokens a bugs públicos. Falhas críticas de autorização, integridade e restore bloqueiam promoção à `main` mesmo se build e testes comuns passarem.

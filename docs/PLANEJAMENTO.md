@@ -2,6 +2,10 @@
 
 > **Baseline verificada:** `develop` em 15/11/2026 (alpha). Este documento especifica sequência de execução e critérios de aceite; não marca como implementado o que está apenas planejado. Não há previsão de duração sem medições de esforço e ambiente.
 
+## Continuidade do plano
+
+O [roteiro de integração operacional v2](DESENVOLVIMENTO/ROTEIRO_ALPHA.md) detalha as 31 tarefas posteriores à primeira rodada de PoCs. O [checkpoint](DESENVOLVIMENTO/CONTEXTO_E_CONTINUIDADE.md) registra o estado real e bloqueadores. Não repetir a rodada original nem confundir integração com conclusão. Antes da primeira alpha, somente testes em CI, contêineres ou VMs descartáveis; máquina física de destino após publicação, mediante autorização. Formalizar política de pré-release e conciliar gates na tarefa 00; produção mantém requisitos completos.
+
 ## Objetivo e restrições
 
 Entregar uma plataforma web **self-hosted** de cofres Markdown para uso pessoal ou pequenos grupos, em NAS/homelab; não desenvolver SaaS, multiempresa ou serviços externos obrigatórios. Priorizar **integridade de dados > segurança > recuperabilidade > confiabilidade > manutenibilidade > usabilidade > desempenho**.

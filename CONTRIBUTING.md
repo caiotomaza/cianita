@@ -18,7 +18,13 @@ Após **merge confirmado**, excluir a branch temporária. Preferir a função na
 
 Formato de commits: `tipo(escopo opcional): descrição no imperativo em português`. Tipos aceitos: `feat`, `fix`, `refactor`, `test`, `docs`, `chore`, `ci`, `build`, `perf` e `revert`. Mudanças incompatíveis devem marcar `!` e explicar `BREAKING CHANGE:` no corpo.
 
+## Continuidade e ambiente de teste
+
+Antes de iniciar, consulte [AGENTS](AGENTS.md), [checkpoint](docs/DESENVOLVIMENTO/CONTEXTO_E_CONTINUIDADE.md) e [roteiro Alpha](docs/DESENVOLVIMENTO/ROTEIRO_ALPHA.md); valide develop/PRs/CI atuais. Até a primeira alpha, testes exclusivamente em ambientes controlados com dados sintéticos; máquina real de destino somente após publicação e autorização. Não mesclar com falha de CI, mesmo preexistente, nem avançar dependências bloqueadas. Registrar passagem de trabalho e evidências, sem depender de conversa externa.
+
 ## Qualidade mínima
+
+Cumprir [regras RP](docs/REGRAS_DO_PRODUTO.md), [design web](docs/DESIGN/PADROES_DE_INTERFACE.md) e gate móvel próprio quando aplicável; runtime suportado exclusivamente Docker Compose e HTTPS fora do loopback.
 
 1. Abrir uma issue ou documentar a motivação no PR, incluindo RF/RNF, riscos e critérios de aceite; CX da [baseline candidata](docs/BASELINE_ERS_001.md) não substituem IDs vigentes.
 2. Escrever testes de autorização negativa: usuário não membro, membro leitor e nota de outro cofre.

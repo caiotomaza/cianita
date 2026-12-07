@@ -1,0 +1,63 @@
+# Contexto e continuidade entre agentes
+
+**Checkpoint histórico verificado em 07/12/2026.** Atualizar quando mudar o estado de uma entrega, bloqueador ou decisão; conferir o GitHub antes de reutilizar qualquer informação. Este registro é memória técnica, não substitui requisitos, ADRs ou evidência do SHA.
+
+## Produto e fontes de verdade
+
+A Cianita é independente, self-hosted, para notas Markdown e acervo privado pessoal/coletivo; não SaaS. Prioridades e protocolo: [AGENTS.md](../../AGENTS.md). Visão: [produto](../VISAO_DO_PRODUTO.md). Arquitetura: [ARCHITECTURE](../ARCHITECTURE.md). Escopo aprovado: [RF/RNF](../ESCOPO_E_REQUISITOS.md); expansão candidata: [CIANITA-ERS-001 rev. 0.1](../BASELINE_ERS_001.md) (documento de referência de 21 páginas, SHA-256 do PDF cfb44f1e436647e4c4cb5924620526ff8c6f2af94e2ddceab8cdaeb4b26bd2f7 registrado na homologação; PDF original não incorporado por esta mudança). A pesquisa comparativa e UX em [PESQUISA](../PESQUISA/ESTUDO_OBSIDIAN.md) são não normativas. Não inventar aprovação de D01–D08.
+
+## Histórico e ponto de retomada
+
+| Marco | Evidência |
+| --- | --- |
+| Fundação Laravel/Vue/Docker e centralização documental | [#1](https://github.com/caiotomaza/cianita/pull/1), [#8](https://github.com/caiotomaza/cianita/pull/8), [#10](https://github.com/caiotomaza/cianita/pull/10) |
+| Lockfiles, bootstrap de laboratório, journal experimental | [#11](https://github.com/caiotomaza/cianita/pull/11), [#12](https://github.com/caiotomaza/cianita/pull/12), [#13](https://github.com/caiotomaza/cianita/pull/13) |
+| Primeira rodada de 25 prompts (00–24) | PRs #14, #16–19, #21–40; correção de dependências #20; integrados em develop. Muitos são PoCs, não features operacionais. |
+| Homologação histórica | [#37](https://github.com/caiotomaza/cianita/pull/37), [matriz](../MATRIZ_HOMOLOGACAO_ERS.md), [relatório](HOMOLOGACAO_ALPHA.md): BLOQUEADA |
+| Limpeza de branches antigas | Confirmada na auditoria de 07/12; antes de #41 só main/develop. Proteção/autoexclusão ainda pendentes #9. |
+| Segunda rodada v2 | Roteiro de integração operacional não iniciado no SHA de develop consultado; [roteiro local ao repo](ROTEIRO_ALPHA.md) preserva sequência e dependências. |
+| Identidade, pesquisa UX e continuidade | [PR #41](https://github.com/caiotomaza/cianita/pull/41), ainda aberto na consulta. Head anterior 043c1a59900f9f3f4a68591fbdabfc37994c8b6e. Esta nota está no trabalho documental do mesmo PR, não significa merge. |
+
+Baseline develop 0d9aaf247c1768771466603b42be729bbc912907; main 2f8b85127f9dbb9cc809b9021146658f5643f544. Última CI histórica de develop [46257158684](https://github.com/caiotomaza/cianita/actions/runs/46257158684), 29/11/2026, oito jobs aprovados. Nova CI [47818232544](https://github.com/caiotomaza/cianita/actions/runs/47818232544) do PR #41 **falhou em composer audit --locked**: 14 avisos em laravel/framework (1 high, 12 medium, 1 low); [job e logs](https://github.com/caiotomaza/cianita/actions/runs/47818232544/job/146625751867). O diff documental não mudou dependências. Não inferir explorabilidade. [Comentário de evidência](https://github.com/caiotomaza/cianita/pull/41#issuecomment-7481735211). Corrigir em PR de segurança separado de develop com resolução real do Composer, locks, auditoria, regressão e CI. Não ignorar advisories, fabricar lockfile ou mesclar docs com CI falhando. Reavaliar #41 sobre develop corrigida.
+
+## Atualização do checkpoint — conciliação de PRs
+
+Em 07/12/2026, develop avançou para [4a05ff6](https://github.com/caiotomaza/cianita/commit/4a05ff6daaedbc660fc9e2c9d39e4d2d3845f88c). [#43](https://github.com/caiotomaza/cianita/pull/43) integrado em 58884f39bff36f7740484e349f9292c0b6149d04, Laravel 13.45.0 e auditoria sem avisos na resolução; [#42](https://github.com/caiotomaza/cianita/pull/42) integrado em 4a05ff6daaedbc660fc9e2c9d39e4d2d3845f88c, formaliza [RP-01–07](../REGRAS_DO_PRODUTO.md), [design normativo](../DESIGN/PADROES_DE_INTERFACE.md) e [Android Kotlin futuro](../MOBILE/CLIENTE_ANDROID.md). As CIs pós-merge estavam em execução na consulta inicial; verificar resultado no SHA. Apenas #41 permanecia aberto; seus conflitos foram conciliados na branch de trabalho, preservando lockfile e regras integradas. S0 integrado, S1 em validação. Reconsultar estado antes de concluir limpeza. Não há aprovação integral de D01–D08 nem mudança de estado funcional.
+
+## Estado funcional delimitado
+
+Rotas web ativas: login/logout por sessão, cofres, CRUD de notas e restauração backend. Interface Vue com temas, abas, acesso direto e textarea. Cinco migrations, PostgreSQL metadados e Markdown privado; journal ativo experimental, sem migração legada operacional. Backup/restore do núcleo ensaiado em projetos descartáveis, não comando suportado. Grupos, espaços, pastas, ACL granular, leitores, busca, portabilidade, MFA e API não são fluxos operacionais completos. app/Support/Experimental e resources/js/experimental guardam candidatos; tests/Integration e tests/integration têm ensaios; não anunciar como features.
+
+Matriz de 80 RF/RNF (30 canônicos + 50 CX): 7 verificados em laboratório, 37 parciais, 29 PoCs, 6 diferidos, 1 pendente; 32 P0 na matriz (2 verificados em laboratório, 21 parciais, 9 PoCs). T01–T09 parciais, D01–D08 propostas. Classificação histórica, não porcentagem de conclusão ou homologação. Não rebaixar prioridades sem decisão.
+
+## Bloqueadores e próximas ações
+
+| Ordem | Ação | Referência |
+| --- | --- | --- |
+| S0 | Correção Laravel integrada via #43; confirmar CI e auditoria no SHA atual | [CI #41](https://github.com/caiotomaza/cianita/actions/runs/47818232544) |
+| S1 | Validar conciliação #41 com #42/#43, integrar se checks aprovados; confirmar CI e limpar branch se permitido | [PR #41](https://github.com/caiotomaza/cianita/pull/41) |
+| 00–01 | Conciliar ERS/decisões, política alpha, APP_KEY/bootstrap, PHP mínimo real e colisão de capitalização em testes | [roteiro](ROTEIRO_ALPHA.md) |
+| 02–04 | Backup/restore operacional, journal durável, revogação e migração legada | [#4](https://github.com/caiotomaza/cianita/issues/4), [#3](https://github.com/caiotomaza/cianita/issues/3) |
+| 05–09 | Identidade, grupos, árvore e ACL operacional | [#6](https://github.com/caiotomaza/cianita/issues/6) |
+| 10–25 | Jornadas completas, portabilidade, hardening, backup integral, aceite controlado | [#5](https://github.com/caiotomaza/cianita/issues/5), [roteiro](ROTEIRO_ALPHA.md) |
+| 26–27 | Pré-release autorizada e somente depois teste em máquina real | [DoD](DEFINICAO_DE_PRONTO.md) |
+| 28–30 | Evoluções opcionais após alpha | [#7](https://github.com/caiotomaza/cianita/issues/7) |
+
+[#9](https://github.com/caiotomaza/cianita/issues/9) permanece pendente de ação administrativa autorizada. Não alterar main, releases ou regras de GitHub por esta atualização documental. Nenhuma execução em host real antes da primeira alpha. Não repetir os 25 prompts originais.
+
+## Registro de raciocínio e passagem de trabalho
+
+A cada mudança relevante, registrar **por que**, alternativas consideradas, decisão (proposta/aceita), consequências, risco residual, critério de aceite, requisito e fonte. Use ADR existente ou nova para decisão duradoura, issue para trabalho pendente, changelog para mudança integrada, e esta nota para checkpoint de continuidade; não duplicar descrições extensas nem publicar raciocínio privado, dados pessoais ou logs brutos.
+
+Modelo de passagem (preencher com valores reais; omitir o que não se aplica com justificativa):
+
+- Data/fuso; tarefa/objetivo; modo e autorização; RF/RNF/CX/ADR/issue.
+- Base develop SHA; branch; head SHA; PR; estado de merge; SHA pós-merge e CI; limpeza de branch.
+- O que foi implementado e o que permaneceu proposto/experimental; arquivos e decisão técnica.
+- Validação: ambiente controlado, comandos, exit codes, run/job, evidências saneadas; testes não executados e motivo.
+- Riscos/bloqueadores, pré-requisitos, reversão (incluindo dados), docs/changelog atualizados.
+- Próxima ação concreta, dependências e gate de parada. Se não integrado, não registrar como concluído.
+
+## Como iniciar novo chat ou agente
+
+Leia AGENTS.md, esta nota e o roteiro, reconsulte develop, PRs, issues e CI e selecione somente a próxima tarefa desbloqueada. Não dependa do histórico de conversa nem da presença da skill; os procedimentos essenciais residem neste repo. Consultar o PDF original quando necessário para detalhe não reproduzido na baseline; não preencher lacunas de fonte por suposição. A atualização da nota é obrigatória quando o checkpoint mudar, não em toda edição cosmética.

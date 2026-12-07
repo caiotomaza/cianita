@@ -16,7 +16,7 @@ Classificação qualitativa inicial: **crítico** (perda/vazamento de dados), **
 | R-10 | Prometer produção por ter CI verde | Alto | Gatilhos separados: CI ≠ homologação ≠ restore ≠ release; checklist bloqueante | Maintainer |
 | R-11 | Proteções de branches não ativadas (aberto) | Médio | Configurar required checks e PR obrigatório no GitHub | Maintainer |
 | R-12 | Uso elevado de armazenamento/anexos sem quota | Médio | Cotas, limites de upload, métricas e alertas | Operação |
-| R-13 | Licenciamento e direitos de terceiros em componentes de UI | Médio | Atribuições e revisão de licenças; não copiar identidade do Obsidian | Maintainer |
+| R-13 | Licenciamento e direitos de terceiros em componentes de UI | Médio | Atribuições e revisão de licenças; identidade própria, sem copiar ativos, marcas ou identidade visual de terceiros; pesquisa separada das especificações | Maintainer |
 
 ## Rotina
 

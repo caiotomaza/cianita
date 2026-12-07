@@ -1,10 +1,12 @@
 # Cianita
 
-**Cianita** é uma aplicação web self-hosted para organizar conhecimento em cofres Markdown, inspirada na experiência de edição do Obsidian. O projeto utiliza **Laravel 13, PHP 8.4, Vue 3, TypeScript, PostgreSQL, Redis e Docker Compose**.
+**Cianita** é uma plataforma web independente e self-hosted para gestão de conhecimento pessoal e coletivo, organização de notas Markdown e acervos documentais privados, com controle de acesso, portabilidade, segurança e recuperação de dados. A aplicação está em desenvolvimento incremental; consulte o estado das funcionalidades abaixo. O projeto utiliza **Laravel 13, PHP 8.4, Vue 3, TypeScript, PostgreSQL, Redis e Docker Compose**.
 
-> **Estado: base inicial (alpha).** Ainda não é uma alternativa completa ao Obsidian nem está pronta para guardar dados insubstituíveis. Não há rotina automática de backup/restauração; os lockfiles PHP/Node já estão versionados, mas persistência e recuperação ainda exigem homologação.
+> **Estado: base inicial (alpha).** O núcleo está em desenvolvimento e ainda não está pronto para guardar dados insubstituíveis. Não há rotina automática de backup/restauração; os lockfiles PHP/Node já estão versionados, mas persistência e recuperação ainda exigem homologação.
 
 **Documentação do projeto:** [índice canônico](docs/README.md), [Handbook de engenharia](docs/HANDBOOK.md), [Runbook operacional](docs/RUNBOOK.md) e [plano de desenvolvimento/implantação](docs/PLANEJAMENTO.md). O estágio atual é alpha; as etapas propostas não representam funcionalidades implementadas.
+
+Para contribuir ou retomar o desenvolvimento com qualquer agente, consulte [AGENTS.md](AGENTS.md), [contexto e continuidade](docs/DESENVOLVIMENTO/CONTEXTO_E_CONTINUIDADE.md) e [roteiro Alpha](docs/DESENVOLVIMENTO/ROTEIRO_ALPHA.md). O checkpoint deve ser revalidado contra Git/CI atuais.
 
 ## O que funciona nesta base
 
@@ -88,7 +90,7 @@ docs/                          arquitetura e planejamento
 compose.yaml                   app, banco, cache e worker
 ```
 
-**Importante:** Notas novas usam objetos privados imutáveis sob `storage/app/private/vaults/{id}/notes/{uuid}/revisions/` conforme [ADR 0002](docs/DECISOES/0002-consistencia-de-notas.md); notas legadas no caminho anterior `storage/app/private/vaults/{id}/notes/{uuid}.md` permanecem de leitura até migração supervisionada. O PostgreSQL guarda títulos, associações, versões e permissões. Os arquivos não reproduzem ainda os caminhos originais de um cofre Obsidian: importação e exportação interoperáveis requerem desenvolvimento e validação adicionais.
+**Importante:** Notas novas usam objetos privados imutáveis sob `storage/app/private/vaults/{id}/notes/{uuid}/revisions/` conforme [ADR 0002](docs/DECISOES/0002-consistencia-de-notas.md); notas legadas no caminho anterior `storage/app/private/vaults/{id}/notes/{uuid}.md` permanecem de leitura até migração supervisionada. O PostgreSQL guarda títulos, associações, versões e permissões. Os arquivos físicos ainda não reproduzem a estrutura lógica de um acervo Markdown importado: importação e exportação interoperáveis requerem desenvolvimento e validação adicionais.
 
 ## Desenvolvimento e verificação
 

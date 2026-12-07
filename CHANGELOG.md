@@ -6,10 +6,6 @@ Registro de mudanças integradas em português brasileiro. A seção [Não lanç
 
 ### Adicionado
 
-- Visão de bloco de notas avançado, instalação plug-and-play segura e cliente Android nativo Kotlin/APK planejado (RP-07/MOB-01–05), via LAN/VPN/HTTPS, sem nuvem obrigatória; licença AGPL-3.0-only preservada. Sem implementação móvel.
-
-- Regras obrigatórias de produto RP-01–06, guia normativo de design responsivo e padrões de desenvolvimento/DevOps vinculados ao contrato, com critérios de gestão, portabilidade, Docker e HTTPS. Objetivos aceitos sem ativar funcionalidades, aprovar em bloco ADRs ou homologar release.
-
 - Tarefa 24 (F3/F4/P2): PoC desativada de escopos e validade de tokens, interseção com ACL atual, assinatura HMAC, classificação de duplicatas, destino HTTPS restrito e backoff. Sem rotas, credenciais reais, migrations, envio ou integração n8n. Refs [#7](https://github.com/caiotomaza/cianita/issues/7).
 
 - Tarefa 23 (F4/P2, CX-RF-24): PoC reversível de grafo por relações visíveis, outline Markdown por AST e favoritos por conta/cofre, com limites, invalidação por revogação observada e interface de laboratório por teclado. Sem dependências, schema, rotas, persistência ou ativação; RF-18 P3 e gate alpha preservados. Refs [#3](https://github.com/caiotomaza/cianita/issues/3), [#4](https://github.com/caiotomaza/cianita/issues/4) e [#6](https://github.com/caiotomaza/cianita/issues/6).
@@ -60,6 +56,14 @@ Registro de mudanças integradas em português brasileiro. A seção [Não lanç
 - PoC de portabilidade: manifesto versionado, prévia abort/skip, ZIP real sem extração, caminhos/colisões Unicode, filtro de escopo e ticket com expiração; ensaio externo Python e reempacotamento (tarefa 18, refs [#5](https://github.com/caiotomaza/cianita/issues/5)). Sem importação/exportação operacional, schema, dependências ou migração.
 
 ### Alterado
+
+- Regras obrigatórias de produto RP-01–06, guia normativo de design responsivo e padrões de desenvolvimento/DevOps vinculados ao contrato, com critérios de gestão, portabilidade, Docker e HTTPS. Objetivos aceitos sem ativar funcionalidades, aprovar em bloco ADRs ou homologar release.
+
+- Visão de bloco de notas avançado, instalação plug-and-play segura e cliente Android nativo Kotlin/APK planejado (RP-07/MOB-01–05), via LAN/VPN/HTTPS, sem nuvem obrigatória; licença AGPL-3.0-only preservada. Sem implementação móvel.
+
+- Consolida AGENTS.md como protocolo autossuficiente para agentes e colaboradores; registra checkpoint, roteiro operacional v2, regras de ambiente controlado pré-alpha, evidências, continuidade e templates de contribuição. Preserva requisitos, licença e gates de produção; política específica de publicação ainda depende da tarefa 00. Sem mudança de runtime.
+
+- Documentação de produto: posicionamento independente da Cianita, pesquisa pública comparativa de experiências de gestão de conhecimento e proposta própria de UX com fluxos, componentes, limites de autorização e critérios de teste. Referências técnicas de interoperabilidade e atribuições preservadas; nenhuma funcionalidade, prioridade, ADR ou licença alterada.
 
 - Governança de entregas: changelog obrigatório, rastreabilidade, revisão documental e evidências por SHA; sincronização do estado alpha, riscos e implantação com as PRs integradas.
 

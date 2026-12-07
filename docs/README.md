@@ -17,6 +17,9 @@ A branch `main` permanece reservada à produção, mas **não representa uma ver
 
 ## Pontos de entrada
 
+- [Contexto e continuidade entre agentes](DESENVOLVIMENTO/CONTEXTO_E_CONTINUIDADE.md) — checkpoint verificável, decisões, bloqueadores e passagem de trabalho.
+- [Roteiro Alpha v2](DESENVOLVIMENTO/ROTEIRO_ALPHA.md) — sequência de 31 tarefas, dependências, gates e prompt reutilizável.
+
 - [Handbook de engenharia](HANDBOOK.md) — mapa técnico do código, normas, decisões e processo de contribuição.
 - [Runbook operacional](RUNBOOK.md) — pré-verificações, operação de laboratório, incidentes e critérios de recuperação.
 - [Baseline candidata CIANITA-ERS-001 e matriz de rastreabilidade](BASELINE_ERS_001.md) — proposta, decisões em aberto e evidências.
@@ -37,6 +40,13 @@ O índice abaixo continua sendo a navegação canônica. Não criar uma segunda 
 5. [Registro de riscos](REGISTRO_DE_RISCOS.md) — ameaças ao projeto, mitigações e responsáveis por papel.
 6. [Glossário](GLOSSARIO.md) — terminologia usada nos documentos.
 7. [Guia do usuário — cofres e compartilhamentos atuais](GUIA_DO_USUARIO.md).
+
+### Pesquisa e experiência de uso (referência não normativa)
+
+- [Estudo comparativo do Obsidian](PESQUISA/ESTUDO_OBSIDIAN.md) — comportamento documentado, interface, jornadas, limitações, referências públicas e distinção de arquitetura.
+- [Proposta de UX da Cianita](PESQUISA/PROPOSTA_UX_CIANITA.md) — arquitetura de informação, wireframes próprios, design system candidato, fluxos, estados, acessibilidade e plano de validação.
+
+A pesquisa não é especificação de requisitos, aprovação de D01–D08, obrigação de paridade, nem evidência de implementação. Consulte [visão do produto](VISAO_DO_PRODUTO.md) e [requisitos](ESCOPO_E_REQUISITOS.md) antes de qualquer adoção.
 
 ### Arquitetura e dados
 

@@ -10,7 +10,7 @@ Usuários e equipes desejam centralizar anotações em Markdown sem terceirizar 
 
 ## Proposta de valor
 
-A Cianita deve oferecer uma experiência de conhecimento **inspirada** em editores como Obsidian, acrescentando:
+A Cianita é uma plataforma independente para organizar, produzir, relacionar, consultar e preservar conhecimento pessoal e coletivo em uma infraestrutura sob controle do operador. Sua proposta de valor reúne:
 
 1. Cofres separados por finalidade, equipe ou usuário, com privilégios independentes.
 2. Interface web responsiva, acessível em uma instalação Docker de propriedade do operador.
@@ -18,7 +18,7 @@ A Cianita deve oferecer uma experiência de conhecimento **inspirada** em editor
 4. API e webhooks governados por escopos para automações (incluindo n8n).
 5. Monitoramento, trilha de auditoria e recuperação confiável como requisitos operacionais — não recursos decorativos.
 
-**Não é** produto oficial ou derivado do Obsidian; compatibilidade com plugins, temas ou sincronização do Obsidian **não é promessa**. O objetivo é interoperabilidade de arquivos, após testes.
+**Identidade própria:** a Cianita define seus próprios fluxos, arquitetura, identidade visual e contratos. Estudos de produtos externos são referências comparativas de pesquisa, não dependências nem especificações normativas. A interoperabilidade se limita aos formatos e comportamentos efetivamente testados; não há promessa de compatibilidade com extensões, temas ou serviços de terceiros.
 
 ## Personas e jornadas
 
@@ -46,7 +46,11 @@ A Cianita deve oferecer uma experiência de conhecimento **inspirada** em editor
 
 O MVP pretende oferecer autenticação, cofres com papéis, edição Markdown competente, estruturas de pastas, anexos, importação/exportação e recuperação de notas. A operação confiável introduzirá backups validados, monitoramento, auditoria e integrações.
 
-Fora do MVP: edição simultânea em tempo real, sincronização offline multidispositivo, ecossistema de plugins compatível com o Obsidian, IA obrigatória, cluster Kubernetes, HA e busca semântica. Esses itens dependem de validação de demanda e novos ADRs.
+Fora do MVP: edição simultânea em tempo real, sincronização offline multidispositivo, compatibilidade com ecossistemas de plugins de terceiros, IA obrigatória, cluster Kubernetes, HA e busca semântica. Esses itens dependem de validação de demanda e novos ADRs.
+
+## Experiência de uso
+
+Priorizar leitura e escrita, navegação orientada a tarefas, contexto de acesso explícito, feedback de salvamento verificável e recuperação de erros. O acervo documental e os controles de compartilhamento serão integrados à experiência quando seus requisitos e gates de segurança forem atendidos. A [proposta de UX](PESQUISA/PROPOSTA_UX_CIANITA.md) é material de projeto não normativo: não altera escopo, prioridades, ADRs ou status de implementação.
 
 ## Métricas de sucesso (metas propostas, não resultados)
 
@@ -70,7 +74,7 @@ Os objetivos aprovados estão em [regras de produto](REGRAS_DO_PRODUTO.md): gest
 
 A Cianita é um bloco de notas avançado, de código aberto e auto-hospedado, pensado para organizar, produzir, consultar e preservar conhecimento pessoal ou de pequenos grupos em diferentes cenários concebidos por seus desenvolvedores e comunidade. Combina a simplicidade de um bloco de notas com Markdown, cofres, pastas, documentos, compartilhamento e gestão de acesso. Infraestrutura e dados permanecem sob controle do operador, sem serviço central obrigatório.
 
-A interface web deve ser familiar a usuários do Obsidian: fluxos, navegação, edição, hierarquia de painéis, densidade, design e estilo próximos dos padrões de interação documentados, com identidade original. Design responsivo, acessibilidade e padrões internacionais de frontend são requisitos. O servidor deve ser plug-and-play por Docker Compose, com configuração mínima segura, primeiro administrador, saúde verificável, HTTPS, atualização, backup e recuperação documentados.
+A interface web deve oferecer fluxos familiares a usuários de ferramentas maduras de conhecimento Markdown: navegação, edição, hierarquia de painéis, densidade e padrões de interação documentados, com identidade original e independente. Design responsivo, acessibilidade e padrões internacionais de frontend são requisitos. O servidor deve ser plug-and-play por Docker Compose, com configuração mínima segura, primeiro administrador, saúde verificável, HTTPS, atualização, backup e recuperação documentados.
 
 A evolução inclui aplicativo Android nativo em Kotlin, distribuído como APK assinado, para acessar a instância própria por LAN ou VPN gerenciada pelo operador de qualquer local com conectividade autorizada. Ver [cliente Android](MOBILE/CLIENTE_ANDROID.md); posterior aos gates do núcleo, não disponível hoje.
 

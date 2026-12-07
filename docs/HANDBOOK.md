@@ -4,6 +4,8 @@
 
 ## Orientação para desenvolvimento
 
+- **Retomada:** ler [AGENTS.md](../AGENTS.md), [contexto e continuidade](DESENVOLVIMENTO/CONTEXTO_E_CONTINUIDADE.md) e [roteiro Alpha](DESENVOLVIMENTO/ROTEIRO_ALPHA.md) antes de agir; conferir o estado Git/CI atual, não repetir PoCs nem depender de chats anteriores.
+
 - **Baseline candidata:** [ERS e rastreabilidade](BASELINE_ERS_001.md), sem substituir requisitos vigentes.
 - **Produto e limites:** [visão do produto](VISAO_DO_PRODUTO.md), [requisitos com IDs e status](ESCOPO_E_REQUISITOS.md) e [roadmap](ROADMAP.md).
 - **Ordem de implementação e entregas verificáveis:** [plano de desenvolvimento e implantação](PLANEJAMENTO.md), [riscos](REGISTRO_DE_RISCOS.md) e [definição de pronto](DESENVOLVIMENTO/DEFINICAO_DE_PRONTO.md).
@@ -11,6 +13,10 @@
 - **Segurança:** [autenticação e autorização](ARQUITETURA/AUTENTICACAO_E_AUTORIZACAO.md), [matriz de acesso](SEGURANCA/MATRIZ_DE_ACESSO.md) e [modelo de ameaças](SEGURANCA/MODELO_DE_AMEACAS.md).
 - **Engenharia:** [convenções de código](DESENVOLVIMENTO/PADROES_DE_CODIGO.md), [testes](DESENVOLVIMENTO/TESTES_E_QUALIDADE.md) e [Git/CI/CD](DESENVOLVIMENTO/FLUXO_GIT_CI_CD.md).
 - **Operação:** [runbook](RUNBOOK.md), [Docker](INFRAESTRUTURA/TOPOLOGIA_DOCKER.md), [configuração/segredos](INFRAESTRUTURA/CONFIGURACAO_E_SEGREDOS.md) e [backup/restauração](INFRAESTRUTURA/BACKUP_E_RESTAURACAO.md).
+
+## Pesquisa de produto e UX
+
+Consultar [estudo comparativo](PESQUISA/ESTUDO_OBSIDIAN.md) e [proposta de experiência própria](PESQUISA/PROPOSTA_UX_CIANITA.md) para desenvolver editor, navegação, acervo e fluxos de recuperação. São referências não normativas, subordinadas à ERS, às ADRs e aos gates de integridade/autorização. Não transformar padrões de terceiros em dependência ou copiar identidade visual.
 
 ## Estrutura real e limites entre camadas
 

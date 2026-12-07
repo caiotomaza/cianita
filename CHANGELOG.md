@@ -6,6 +6,10 @@ Registro de mudanças integradas em português brasileiro. A seção [Não lanç
 
 ### Adicionado
 
+- Visão de bloco de notas avançado, instalação plug-and-play segura e cliente Android nativo Kotlin/APK planejado (RP-07/MOB-01–05), via LAN/VPN/HTTPS, sem nuvem obrigatória; licença AGPL-3.0-only preservada. Sem implementação móvel.
+
+- Regras obrigatórias de produto RP-01–06, guia normativo de design responsivo e padrões de desenvolvimento/DevOps vinculados ao contrato, com critérios de gestão, portabilidade, Docker e HTTPS. Objetivos aceitos sem ativar funcionalidades, aprovar em bloco ADRs ou homologar release.
+
 - Tarefa 24 (F3/F4/P2): PoC desativada de escopos e validade de tokens, interseção com ACL atual, assinatura HMAC, classificação de duplicatas, destino HTTPS restrito e backoff. Sem rotas, credenciais reais, migrations, envio ou integração n8n. Refs [#7](https://github.com/caiotomaza/cianita/issues/7).
 
 - Tarefa 23 (F4/P2, CX-RF-24): PoC reversível de grafo por relações visíveis, outline Markdown por AST e favoritos por conta/cofre, com limites, invalidação por revogação observada e interface de laboratório por teclado. Sem dependências, schema, rotas, persistência ou ativação; RF-18 P3 e gate alpha preservados. Refs [#3](https://github.com/caiotomaza/cianita/issues/3), [#4](https://github.com/caiotomaza/cianita/issues/4) e [#6](https://github.com/caiotomaza/cianita/issues/6).

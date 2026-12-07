@@ -65,3 +65,15 @@ App/worker com cap-drop ALL, no-new-privileges e APP_DEBUG=false; backend intern
 Ensaio local adicional: cookies/headers HTTP reais, negação de Host não-loopback e spoof de protocolo, perda de acesso ao diretório privado efêmero e TLS direto em segundo contêiner Caddy com CA local verificada pelo cliente; sem proxy confiável, abertura de porta ou instalação de CA no host. Não homologa TLS remoto.
 
 A CI inicial (run 46183251144) encontrou EPERM/exit 126 na execução do FrankenPHP com cap-drop ALL. O Dockerfile runtime remove e verifica a capacidade de arquivo herdada, desnecessária em portas 8080/8443, em vez de aumentar os privilégios. Orientação oficial: https://frankenphp.dev/docs/docker/#running-with-no-capabilities. O ensaio confere CapEff/NoNewPrivs e ausência de file capabilities.
+
+## Regra normativa RP-06 — runtime e transporte
+
+- Docker Engine com Compose é o único modo oficialmente suportado para executar/implantar a instância e seus serviços; não exigir PHP, Node, Composer, PostgreSQL ou Redis nativos no host. Build/teste auxiliar no runner CI não configura implantação suportada fora do Docker. Manter volume persistente, redes privadas, health/readiness, imagens travadas, privilégios mínimos, segredos e recuperação. Não impor Kubernetes.
+- Acesso de cliente fora do loopback exige HTTPS com certificado confiável, TLS 1.2/1.3 (preferir 1.3), cookies seguros, origem/host e proxies confiáveis restritos; proibir protocolos TLS obsoletos. HTTP em claro somente laboratório loopback ou upstream isolado atrás de TLS. Redirecionamento seguro de HTTP quando aplicável; HSTS após validar domínio/certificados e operação de renovação.
+- Suportar HTTP/2 sobre TLS na entrada; HTTP/3 sobre QUIC é objetivo condicionado a suporte do Caddy/proxy, navegador, UDP 443 e rede; manter HTTP/1.1 sobre TLS como fallback. Não expor porta adicional sem avaliação nem exigir HTTP/3 para funcionar. VPN não substitui HTTPS na regra de acesso web.
+- Validar em host de referência: instalação/upgrade/restore Compose, saúde, rede, certificados e renovação, trusted proxy, redirecionamento, TLS/ALPN, negociação h2/h3 quando habilitado, fallback, headers/cookies e smoke autenticado. D06 (host, rede, certificados, RPO/RTO) segue pendente; este adendo não altera Compose/Caddy nem homologa HTTPS remoto.
+- Referências consultadas 07/12/2026: [Docker Compose em produção](https://docs.docker.com/compose/how-tos/production/), [Caddy HTTPS](https://caddyserver.com/docs/automatic-https), [protocolos](https://caddyserver.com/docs/json/apps/http/servers/protocols/), [TLS](https://caddyserver.com/docs/caddyfile/directives/tls). Ver [RP-06](../REGRAS_DO_PRODUTO.md).
+
+## Plug-and-play e acesso móvel
+
+Configuração mínima segura, provisionamento inicial, verificação funcional, atualização e recuperação são critérios de facilidade. Exclusividade Docker se aplica ao servidor e serviços, não ao Android. VPN externa administrada pelo operador não substitui HTTPS nem autorização. [Cliente Android](../MOBILE/CLIENTE_ANDROID.md). Nenhuma configuração de rede ou publicação automática de porta nesta nota.

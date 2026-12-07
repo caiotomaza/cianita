@@ -29,6 +29,9 @@ const noteFilter = ref('');
 // A abertura é efêmera, não depende de conteúdo e não é persistida.
 const narrowLayout = () => window.matchMedia('(max-width: 56rem)').matches;
 const panels = ref(initialPanels(narrowLayout()));
+type LayoutSize = 'compact' | 'normal' | 'wide';
+const panelSize = ref<LayoutSize>('normal');
+const readingSize = ref<LayoutSize>('normal');
 function toggleWorkspacePanel(panel: WorkspacePanel): void {
     panels.value = togglePanel(panels.value, panel, narrowLayout());
 }
@@ -337,12 +340,19 @@ onUnmounted(() => {
 </script>
 
 <template>
-    <div :class="['workspace', { 'workspace--vault-hidden': !panels.vault, 'workspace--notes-hidden': !panels.notes }]">
+    <div :class="['workspace', 'workspace--panels-' + panelSize, { 'workspace--vault-hidden': !panels.vault, 'workspace--notes-hidden': !panels.notes }]">
         <a class="skip-link" href="#editor-pane">Ir para o conteúdo</a>
         <header class="workspace-toolbar" aria-label="Painéis do workspace">
             <span class="brand"><span class="brand-symbol" aria-hidden="true">◆</span> Cianita</span>
             <AppButton aria-controls="vault-panel" :aria-expanded="panels.vault" @click="toggleWorkspacePanel('vault')">Cofres</AppButton>
             <AppButton aria-controls="notes-panel" :aria-expanded="panels.notes" @click="toggleWorkspacePanel('notes')">Notas</AppButton>
+            <label class="layout-control panel-width-control">Largura dos painéis
+                <select v-model="panelSize">
+                    <option value="compact">Compacta</option>
+                    <option value="normal">Padrão</option>
+                    <option value="wide">Ampla</option>
+                </select>
+            </label>
         </header>
         <VaultNavigation id="vault-panel" v-show="panels.vault" :groups="groups" :selected="currentVaultId" :busy="busy"
             @select="selectVault" @create="createVault" @refresh="loadVaults">
@@ -368,9 +378,16 @@ onUnmounted(() => {
                     <button type="button" :aria-label="'Fechar nota ' + tab.title" :disabled="busy" @click="closeTab(tab.id)">×</button>
                 </div>
             </nav>
-            <div v-if="currentNote" class="editor">
+            <div v-if="currentNote" :class="['editor', 'editor--' + readingSize]">
                 <div class="editor-top">
                     <div class="breadcrumb" aria-label="Localização">{{ breadcrumb.join(" / ") }}</div>
+                    <label class="layout-control reading-width-control">Largura de leitura
+                        <select v-model="readingSize">
+                            <option value="compact">Compacta</option>
+                            <option value="normal">Padrão</option>
+                            <option value="wide">Ampla</option>
+                        </select>
+                    </label>
                     <div class="actions">
                         <AppButton :disabled="busy || !canEdit" @click="archiveNote">Arquivar</AppButton>
                         <AppButton variant="primary" :disabled="busy || !dirty || !canEdit" @click="saveNote">

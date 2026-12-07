@@ -60,7 +60,7 @@ async function evaluate(expression) {
     return result.result.value;
 }
 async function ready() {
-    await until(() => evaluate("!!document.querySelector('select') && !document.querySelector('main[aria-busy=true]')"), 'aplicação pronta');
+    await until(() => evaluate("!!document.querySelector('.theme-control select') && !document.querySelector('main[aria-busy=true]')"), 'aplicação pronta');
 }
 async function login(account) {
     await send('Page.navigate', { url: base + '/login' });
@@ -75,7 +75,7 @@ async function click(selector) {
     await evaluate('document.querySelector(' + JSON.stringify(selector) + ').click();true');
 }
 async function theme(value, resolved = value) {
-    await evaluate('(()=>{const el=document.querySelector("select");el.value=' + JSON.stringify(value) + ';el.dispatchEvent(new Event("change",{bubbles:true}));return true})()');
+    await evaluate('(()=>{const el=document.querySelector(".theme-control select");el.value=' + JSON.stringify(value) + ';el.dispatchEvent(new Event("change",{bubbles:true}));return true})()');
     await until(() => evaluate('document.documentElement.dataset.theme===' + JSON.stringify(resolved)), 'tema aplicado');
 }
 async function fixture() {
@@ -120,7 +120,7 @@ async function contrast(label) {
         const visible=el=>el.getClientRects().length>0;
         const actual=[...document.querySelectorAll('button,input:not([type=hidden]),textarea,select,.section-heading,.helper,.breadcrumb,.editor-subtitle,.status-bar span,.login-card h1,.login-card p,.brand')]
             .filter(visible).map(el=>ratio(getComputedStyle(el).color,background(el)));
-        const borders=[...document.querySelectorAll('.login-form input,.theme-control select,.filter-label input,.button-subtle')]
+        const borders=[...document.querySelectorAll('.login-form input,.theme-control select,.filter-label input,.layout-control select,.button-subtle')]
             .filter(visible).map(el=>ratio(getComputedStyle(el).borderTopColor,background(el.parentElement)));
         return {text:Math.min(...text),nontext:Math.min(...nontext),actual:Math.min(...actual),border:borders.length?Math.min(...borders):null};
     })()`);
@@ -231,6 +231,13 @@ try {
     measurements.push({label:'abrir-nota-laboratorio',durationMs:Math.round(performance.now()-openStarted)});
     await contrast('nota-escura');
     await viewport(1440, 900);
+    const normalWidth = await evaluate('document.querySelector("#vault-panel").getBoundingClientRect().width');
+    await evaluate('(()=>{const el=document.querySelector(".panel-width-control select");el.value="wide";el.dispatchEvent(new Event("change",{bubbles:true}));return true})()');
+    await until(() => evaluate('document.querySelector("#vault-panel").getBoundingClientRect().width>' + normalWidth), 'largura de painel ajustável');
+    await evaluate('(()=>{const el=document.querySelector(".panel-width-control select");el.value="normal";el.dispatchEvent(new Event("change",{bubbles:true}));return true})()');
+    await evaluate('(()=>{const el=document.querySelector(".reading-width-control select");el.value="wide";el.dispatchEvent(new Event("change",{bubbles:true}));return true})()');
+    await until(() => evaluate('getComputedStyle(document.querySelector(".editor")).getPropertyValue("--read-width").trim()==="88ch"'), 'largura de leitura ajustável');
+    await evaluate('(()=>{const el=document.querySelector(".reading-width-control select");el.value="normal";el.dispatchEvent(new Event("change",{bubbles:true}));return true})()');
     await capture('workspace-escuro-1440');
     await theme('light'); await contrast('nota-clara');
     await capture('workspace-claro-1440');
@@ -253,7 +260,7 @@ try {
     assert.ok(await evaluate('document.activeElement!==document.body'), 'foco navegável por teclado');
     for (const [width,height] of [[1440,900],[1024,768],[768,1024],[375,812],[320,640],[812,375],[640,320]]) {
         await viewport(width,height,width<=896);
-        assert.ok(await evaluate('!!document.querySelector("textarea") && !!document.querySelector("select")'), 'layout mantém controles');
+        assert.ok(await evaluate('!!document.querySelector("textarea") && !!document.querySelector(".theme-control select")'), 'layout mantém controles');
     }
     await viewport(375,812,true);
     await panel('vault',false); await panel('notes',false);
@@ -267,17 +274,22 @@ try {
     await viewport(320,640,true);
     await capture('workspace-escuro-320');
     // Reflow em 320/640 CSS px: equivalente geométrico; não é zoom real da interface do navegador.
+    // Escalonamento de texto no documento a 200%, separado da ampliação do navegador.
+    await viewport(640,480,true);
+    await evaluate('document.documentElement.style.fontSize="200%";true');
+    assert.ok(await evaluate('document.documentElement.scrollWidth<=innerWidth+1 && parseFloat(getComputedStyle(document.querySelector("textarea")).fontSize)>=32'), 'texto 200% e reflow');
+    await evaluate('document.documentElement.style.removeProperty("font-size");true');
     await viewport(1280,800);
     await panel('vault',true); await panel('notes',true);
     await click('.logout');
     await until(() => evaluate('!!document.querySelector("#email")'), 'logout');
     await login(credentials[0]);
-    assert.equal(await evaluate('document.querySelector("select").value'), 'dark');
+    assert.equal(await evaluate('document.querySelector(".theme-control select").value'), 'dark');
     await click('.logout');
     await until(() => evaluate('!!document.querySelector("#email")'), 'segundo logout');
     await viewport(375,812,true);
     await login(credentials[1]);
-    assert.equal(await evaluate('document.querySelector("select").value'), 'system');
+    assert.equal(await evaluate('document.querySelector(".theme-control select").value'), 'system');
     assert.ok(await evaluate('!document.querySelector("#vault-panel").getClientRects().length && !document.querySelector("#notes-panel").getClientRects().length'), 'mobile inicia com painéis recolhidos');
     await panel('vault',true);
     assert.equal(await evaluate('document.body.textContent.includes("Cofre de interface A")'), false);
@@ -297,7 +309,7 @@ try {
     console.error('FALHA no ensaio: ' + (error instanceof Error ? error.message : 'erro inesperado'));
     if (ws?.readyState === WebSocket.OPEN) {
         try {
-            const state = await evaluate('({origin:location.origin, path:location.pathname, ready:document.readyState, login:!!document.querySelector("#email"), shell:!!document.querySelector("#app"), mounted:!!document.querySelector("select"), busy:!!document.querySelector("main[aria-busy=true]")})');
+            const state = await evaluate('({origin:location.origin, path:location.pathname, ready:document.readyState, login:!!document.querySelector("#email"), shell:!!document.querySelector("#app"), mounted:!!document.querySelector(".theme-control select"), busy:!!document.querySelector("main[aria-busy=true]")})');
             console.error('Diagnóstico redigido: ' + JSON.stringify({state, documentStatus, jsErrors, networkFailures, blocked:external.length}));
         } catch { console.error('Contexto do navegador indisponível para diagnóstico.'); }
     }

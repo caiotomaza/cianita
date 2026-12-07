@@ -57,6 +57,10 @@ Registro de mudanças integradas em português brasileiro. A seção [Não lanç
 
 ### Alterado
 
+- Regras obrigatórias de produto RP-01–06, guia normativo de design responsivo e padrões de desenvolvimento/DevOps vinculados ao contrato, com critérios de gestão, portabilidade, Docker e HTTPS. Objetivos aceitos sem ativar funcionalidades, aprovar em bloco ADRs ou homologar release.
+
+- Visão de bloco de notas avançado, instalação plug-and-play segura e cliente Android nativo Kotlin/APK planejado (RP-07/MOB-01–05), via LAN/VPN/HTTPS, sem nuvem obrigatória; licença AGPL-3.0-only preservada. Sem implementação móvel.
+
 - Consolida AGENTS.md como protocolo autossuficiente para agentes e colaboradores; registra checkpoint, roteiro operacional v2, regras de ambiente controlado pré-alpha, evidências, continuidade e templates de contribuição. Preserva requisitos, licença e gates de produção; política específica de publicação ainda depende da tarefa 00. Sem mudança de runtime.
 
 - Documentação de produto: posicionamento independente da Cianita, pesquisa pública comparativa de experiências de gestão de conhecimento e proposta própria de UX com fluxos, componentes, limites de autorização e critérios de teste. Referências técnicas de interoperabilidade e atribuições preservadas; nenhuma funcionalidade, prioridade, ADR ou licença alterada.
@@ -76,6 +80,8 @@ Registro de mudanças integradas em português brasileiro. A seção [Não lanç
 - Nega leitura, listagem e edição por vínculos com papel desconhecido, mantendo titularidade por owner_id e papéis viewer/editor. Refs [#6](https://github.com/caiotomaza/cianita/issues/6). Registros inválidos existentes deixam de conceder leitura; não são removidos nem promovidos.
 
 ### Segurança
+
+- Atualiza Laravel de 13.42.0 para 13.45.0 e dependências transitivas resolvidas pelo Composer, corrigindo os 14 avisos reportados em 07/12/2026. Lockfile gerado no laboratório de CI, sem ignorar advisories; ver [execução de resolução](https://github.com/caiotomaza/cianita/actions/runs/47820296930). Compatibilidade e regressão exigem a CI normal no SHA final.
 
 - Hardening da alpha local (tarefa 19): bloqueio de hosts não-loopback, CSP/no-store e demais headers, CORS externo desabilitado, cookies de sessão host-only/HttpOnly/SameSite=Lax e Secure em HTTPS reconhecido; readiness CLI, rede backend interna, cap-drop e no-new-privileges no app/worker; remove a capacidade de arquivo herdada do FrankenPHP para executar sem privilégios em porta alta. PoCs isoladas de TOTP/recuperação, revogação, sinais e auditoria; sem 2FA ativa, acesso remoto, schema ou migração. Refs RF-16/17, RNF-02/08/12; ADR 0011.
 

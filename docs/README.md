@@ -106,3 +106,19 @@ A pesquisa não é especificação de requisitos, aprovação de D01–D08, obri
 - Documentos usam português brasileiro, caminhos relativos e exemplos fictícios, sem dados privados.
 
 **Bloqueios atuais conhecidos:** journal/reconciliação experimentais e SIGKILL verificado na CI da PR #13, mas migração legada, disco cheio e durabilidade física pendentes ([#3](https://github.com/caiotomaza/cianita/issues/3)); backup/restore do núcleo ensaiado em CI, operação e host distinto pendentes ([#4](https://github.com/caiotomaza/cianita/issues/4)); proteção de branches ainda não configurada. Não usar a Cianita alpha como cópia única de notas importantes.
+
+## Regras obrigatórias — pontos de entrada
+
+| Domínio | Documento canônico |
+| --- | --- |
+| Produto e critérios obrigatórios | [Regras de produto RP-01–06](REGRAS_DO_PRODUTO.md) |
+| Desenvolvimento e arquitetura de código | [Padrões de desenvolvimento](DESENVOLVIMENTO/PADROES_DE_CODIGO.md) |
+| Design responsivo, UX e acessibilidade | [Padrões de interface web](DESIGN/PADROES_DE_INTERFACE.md) |
+| DevOps, CI/CD e entrega | [Fluxo Git/CI/CD](DESENVOLVIMENTO/FLUXO_GIT_CI_CD.md) e [DoD](DESENVOLVIMENTO/DEFINICAO_DE_PRONTO.md) |
+| Docker, rede e protocolos | [Topologia e regras Docker](INFRAESTRUTURA/TOPOLOGIA_DOCKER.md) |
+
+Regras são normativas para evolução, não comprovação de implementação. O índice e a matriz histórica continuam válidos.
+
+## Cliente móvel — evolução planejada
+
+- [Android nativo Kotlin](MOBILE/CLIENTE_ANDROID.md) — APK assinado, instância própria, LAN/VPN e limites de segurança. Não implementado.

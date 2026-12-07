@@ -65,3 +65,17 @@ Não definir metas de desempenho numéricas sem carga representativa e máquina 
 ## Ampliação de escopo em revisão
 
 A [baseline candidata CIANITA-ERS-001](BASELINE_ERS_001.md) propõe espaços pessoais e coletivos, grupos, ACL por pasta, acervo de originais privados com leitores PDF/DOCX/XLSX somente leitura, temas e busca básica. Não é aprovação de D01–D08 nem substituição do MVP vigente. Sem SaaS, edição Office, nuvem obrigatória ou compatibilidade com plugins. Preservar AGPL-3.0-only.
+
+## Compromissos obrigatórios de evolução
+
+Os objetivos aprovados estão em [regras de produto](REGRAS_DO_PRODUTO.md): gestão completa de identidades/grupos e permissões de cofre/pasta; workspace web ágil e responsivo, com experiência próxima a padrões de interação de ferramentas maduras de Markdown e identidade própria; importação/exportação por usuário/cofre/pasta; engenharia sustentável e runtime exclusivamente Docker/Compose, com HTTPS e protocolos atuais. [Guia de design](DESIGN/PADROES_DE_INTERFACE.md). Não representam recursos disponíveis nem aprovação de detalhes pendentes.
+
+## Identidade e visão de longo prazo — 07/12/2026
+
+A Cianita é um bloco de notas avançado, de código aberto e auto-hospedado, pensado para organizar, produzir, consultar e preservar conhecimento pessoal ou de pequenos grupos em diferentes cenários concebidos por seus desenvolvedores e comunidade. Combina a simplicidade de um bloco de notas com Markdown, cofres, pastas, documentos, compartilhamento e gestão de acesso. Infraestrutura e dados permanecem sob controle do operador, sem serviço central obrigatório.
+
+A interface web deve oferecer fluxos familiares a usuários de ferramentas maduras de conhecimento Markdown: navegação, edição, hierarquia de painéis, densidade e padrões de interação documentados, com identidade original e independente. Design responsivo, acessibilidade e padrões internacionais de frontend são requisitos. O servidor deve ser plug-and-play por Docker Compose, com configuração mínima segura, primeiro administrador, saúde verificável, HTTPS, atualização, backup e recuperação documentados.
+
+A evolução inclui aplicativo Android nativo em Kotlin, distribuído como APK assinado, para acessar a instância própria por LAN ou VPN gerenciada pelo operador de qualquer local com conectividade autorizada. Ver [cliente Android](MOBILE/CLIENTE_ANDROID.md); posterior aos gates do núcleo, não disponível hoje.
+
+A licença vigente é GNU Affero General Public License v3.0 only (AGPL-3.0-only), da família GPL; a seção 13 prevê oferta do código-fonte correspondente de versões modificadas a usuários que interagem pela rede. Não exige publicar notas ou segredos. GPL-3.0-only é outra licença; nenhuma relicença nesta revisão. O controle dos dados decorre também da arquitetura self-hosted. A comunidade pode propor melhorias por issues/PRs/ADRs, sujeitas a escopo, segurança, manutenção e testes; não prometer atender qualquer demanda, SaaS ou plugins irrestritos.

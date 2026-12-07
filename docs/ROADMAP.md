@@ -111,3 +111,11 @@ PoC reversível de navegação por relações visíveis, outline da AST e prefer
 
 ### Tarefa 24 — API e n8n (F3/F4/P2)
 PoC reversível de regras de token e webhook; API externa e automações permanecem diferidas. #7 aberta, decisão específica, ACL, recuperação, auditoria e gate alpha bloqueados. [ADR 0003](DECISOES/0003-api-e-eventos.md).
+
+## Regras de aceite de evolução — 07/12/2026
+
+[RP-01–06](REGRAS_DO_PRODUTO.md) passam a reger os próximos trabalhos e a homologação do produto inicial. F2 deve entregar gestão operacional de usuários/grupos/permissões por pasta, portabilidade por usuário/cofre/pasta e experiência de workspace responsiva com temas básicos; estes últimos não ficam condicionados a grafo/offline de F4. F0/F1/F3 preservam gates e exigem runtime exclusivamente Docker, HTTPS, segurança, operação e recuperação comprovadas. Não alterar prioridades históricas ou fechar D01–D08 em bloco; conciliar detalhes técnicos, testes e matriz antes de release. Não liberar implementação dependente de ADR pendente ou P0 aberto.
+
+## Evolução planejada — Android nativo
+
+Após F1/F2 e controles pertinentes F3, aprovar ADR de API/auth móvel, PoC Kotlin e implementação incremental MOB-01–05. Validar LAN/VPN/HTTPS, revogação, concorrência, falha de rede, acessibilidade e APK assinado. [Plano móvel](MOBILE/CLIENTE_ANDROID.md). Sem prazo/release fictícios, sem iniciar dependências operacionais antes de resolver P0.

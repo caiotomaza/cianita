@@ -8,7 +8,9 @@ use App\Models\User;
 use App\Models\Vault;
 use Closure;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
+use PDOException;
 use Throwable;
 
 class NoteWriteService
@@ -22,7 +24,7 @@ class NoteWriteService
         $actorId = $actor?->getKey();
         $requestId = $requestId === null ? null : strtolower($requestId);
         $hash = hash('sha256', $body);
-        $revision = DB::transaction(function () use ($vault, $note, $title, $hash, $expectedVersion, $actorId, $requestId): NoteRevision {
+        $revision = $this->transact(function () use ($vault, $note, $title, $hash, $expectedVersion, $actorId, $requestId): NoteRevision {
             $locked = JournalAuthorization::lock($vault->getKey(), $actorId);
             if ($requestId !== null) {
                 abort_unless(Str::isUuid($requestId), 422, 'Identificador de operacao invalido.');
@@ -87,7 +89,7 @@ class NoteWriteService
 
     private function complete(NoteRevision $revision, ?string $body = null): Note
     {
-        return DB::transaction(function () use ($revision, $body): Note {
+        return $this->transact(function () use ($revision, $body): Note {
             $actorId = $revision->actor_id;
             $locked = JournalAuthorization::lock($revision->vault_id, $actorId);
             $note = Note::withTrashed()->where('vault_id', $locked->getKey())->whereKey($revision->note_id)->lockForUpdate()->firstOrFail();
@@ -144,7 +146,7 @@ class NoteWriteService
     public function abortPrepared(NoteRevision $revision, string $reason): void
     {
         abort_unless(in_array($reason, self::ABORT_REASONS, true), 422, 'Motivo invalido.');
-        DB::transaction(function () use ($revision, $reason): void {
+        $this->transact(function () use ($revision, $reason): void {
             Vault::query()->whereKey($revision->vault_id)->lockForUpdate()->firstOrFail();
             $note = Note::withTrashed()->whereKey($revision->note_id)->lockForUpdate()->firstOrFail();
             $revision = NoteRevision::query()->whereKey($revision->getKey())->lockForUpdate()->firstOrFail();
@@ -189,7 +191,7 @@ class NoteWriteService
 
     public function archive(Note $note, int $version, bool $restore = false, ?User $actor = null): Note
     {
-        return DB::transaction(function () use ($note, $version, $restore, $actor): Note {
+        return $this->transact(function () use ($note, $version, $restore, $actor): Note {
             JournalAuthorization::lock($note->vault_id, $actor?->getKey());
             $note = Note::withTrashed()->whereKey($note->getKey())->lockForUpdate()->firstOrFail();
             abort_if($note->version !== $version || $note->version >= 2147483647 || $note->version === 0, 409, 'Versao desatualizada.');
@@ -220,6 +222,22 @@ class NoteWriteService
             return (new DurableMarkdown)->read($path);
         } catch (Throwable $error) {
             abort(503, 'Nao foi possivel ler o Markdown privado.');
+        }
+    }
+
+    private function transact(Closure $callback): mixed
+    {
+        try {
+            return DB::transaction($callback);
+        } catch (PDOException $error) {
+            // QueryException inclui SQL/bindings: nunca propagar título/hash
+            // ou detalhes privados em log. Commit incerto não é revertido por
+            // compensação de filesystem; reexecutar com chave ou reconciliar.
+            $state = (string) $error->getCode();
+            Log::warning('journal_transaction_unconfirmed', [
+                'sqlstate' => preg_match('/\A[0-9A-Z]{5}\z/', $state) === 1 ? $state : 'unknown',
+            ]);
+            abort(503, 'Transacao nao confirmada; preserve o rascunho e verifique o journal.');
         }
     }
 

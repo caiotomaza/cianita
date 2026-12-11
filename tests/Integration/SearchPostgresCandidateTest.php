@@ -9,6 +9,7 @@ use App\Services\Notes\NoteWriteService;
 use App\Support\Experimental\Search\PostgresSearchCandidate;
 use App\Support\Experimental\Search\SearchProjectionCandidate;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Foundation\Testing\RefreshDatabaseState;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use RuntimeException;
@@ -31,6 +32,9 @@ class SearchPostgresCandidateTest extends TestCase
         $this->assertTrue($this->app->environment('testing'));
         $this->assertSame('pgsql', DB::connection()->getDriverName());
         $this->assertSame('cianita_test', DB::selectOne('SELECT current_database() AS name')->name);
+        if (RefreshDatabaseState::$migrated) {
+            return;
+        }
         DB::statement('DROP FUNCTION IF EXISTS cianita_membership_epoch() CASCADE');
         DB::statement('DROP FUNCTION IF EXISTS cianita_owner_epoch() CASCADE');
     }

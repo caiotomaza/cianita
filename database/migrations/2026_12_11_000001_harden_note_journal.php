@@ -24,10 +24,14 @@ return new class extends Migration
             throw new RuntimeException('Journal existente divergente; preservar e investigar antes de migrar.');
         }
 
+        Schema::table('vaults', function (Blueprint $table): void {
+            $table->unsignedBigInteger('authorization_epoch')->default(0);
+        });
         Schema::table('note_revisions', function (Blueprint $table): void {
             // NULL somente para autoria histórica desconhecida.
             $table->foreignId('actor_id')->nullable()->constrained('users')->restrictOnDelete();
             $table->uuid('request_id')->nullable();
+            $table->unsignedBigInteger('authorization_epoch')->nullable();
             $table->string('abort_reason', 32)->nullable();
             $table->unique(['vault_id', 'actor_id', 'request_id'], 'journal_request_unique');
         });
@@ -41,7 +45,40 @@ return new class extends Migration
             DB::statement('ALTER TABLE note_revisions ADD CONSTRAINT journal_note_scope_fk FOREIGN KEY (note_id, vault_id) REFERENCES notes (id, vault_id) ON DELETE RESTRICT');
             DB::statement('ALTER TABLE notes ADD CONSTRAINT journal_pointer_scope_fk FOREIGN KEY (revision_id, id, vault_id) REFERENCES note_revisions (id, note_id, vault_id) ON DELETE RESTRICT');
             DB::statement('ALTER TABLE notes ADD CONSTRAINT journal_note_version_check CHECK (version >= 0)');
-            DB::statement("ALTER TABLE note_revisions ADD CONSTRAINT journal_transition_check CHECK (base_version >= 0 AND version::bigint = base_version::bigint + 1 AND ((operation = 'create' AND base_version = 0) OR (operation = 'update' AND base_version >= 1)) AND sha256 ~ '^[0-9a-f]{64}$' AND ((status IN ('prepared', 'committed') AND abort_reason IS NULL) OR (status = 'aborted' AND abort_reason IS NOT NULL AND abort_reason IN ('operator_discard', 'actor_revoked', 'missing_content', 'unknown_actor', 'divergent_content'))) AND (request_id IS NULL OR actor_id IS NOT NULL))");
+            // Toda mutação de grant invalida PREPARED antigos, mesmo revoke/regrant.
+            // O lock da linha vault é o ponto de serialização da publicação.
+            DB::unprepared(<<<'SQL'
+                CREATE FUNCTION cianita_membership_epoch() RETURNS trigger LANGUAGE plpgsql AS $
+                BEGIN
+                    IF TG_OP = 'DELETE' THEN
+                        UPDATE vaults SET authorization_epoch = authorization_epoch + 1 WHERE id = OLD.vault_id;
+                        RETURN OLD;
+                    ELSIF TG_OP = 'UPDATE' THEN
+                        IF OLD.vault_id <> NEW.vault_id THEN
+                            RAISE EXCEPTION 'Movimento de vinculo nao permitido';
+                        END IF;
+                    END IF;
+                    UPDATE vaults SET authorization_epoch = authorization_epoch + 1 WHERE id = NEW.vault_id;
+                    RETURN NEW;
+                END;
+                $;
+                CREATE TRIGGER journal_membership_epoch
+                    AFTER INSERT OR UPDATE OR DELETE ON vault_user
+                    FOR EACH ROW EXECUTE FUNCTION cianita_membership_epoch();
+                CREATE FUNCTION cianita_owner_epoch() RETURNS trigger LANGUAGE plpgsql AS $
+                BEGIN
+                    IF OLD.owner_id <> NEW.owner_id THEN
+                        NEW.authorization_epoch := OLD.authorization_epoch + 1;
+                    END IF;
+                    RETURN NEW;
+                END;
+                $;
+                CREATE TRIGGER journal_owner_epoch
+                    BEFORE UPDATE OF owner_id ON vaults
+                    FOR EACH ROW EXECUTE FUNCTION cianita_owner_epoch();
+                SQL);
+
+            DB::statement("ALTER TABLE note_revisions ADD CONSTRAINT journal_transition_check CHECK (base_version >= 0 AND version::bigint = base_version::bigint + 1 AND ((operation = 'create' AND base_version = 0) OR (operation = 'update' AND base_version >= 1)) AND sha256 ~ '^[0-9a-f]{64}$' AND ((status IN ('prepared', 'committed') AND abort_reason IS NULL) OR (status = 'aborted' AND abort_reason IS NOT NULL AND abort_reason IN ('operator_discard', 'actor_revoked', 'missing_content', 'unknown_actor', 'divergent_content'))) AND ((actor_id IS NULL AND authorization_epoch IS NULL AND request_id IS NULL) OR (actor_id IS NOT NULL AND authorization_epoch IS NOT NULL AND authorization_epoch >= 0)))");
         }
     }
 

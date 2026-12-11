@@ -2,7 +2,7 @@ name: Medição temporária do schema journal
 on:
   push:
     branches: [fix/journal-integridade-operacional]
-    paths: [.github/workflows/journal-schema.yml]
+    paths: [.github/workflows/journal-schema.yml, database/migrations/2026_12_11_000001_harden_note_journal.php]
 permissions:
   contents: read
 jobs:

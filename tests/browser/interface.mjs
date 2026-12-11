@@ -351,7 +351,7 @@ try {
     await until(() => evaluate('!!document.querySelector("button[name=decision][value=accept]")'), 'convite individual recebido');
     await click('button[name=decision][value=accept]');
     await until(() => evaluate('!!document.querySelector("#my-groups") && [...document.querySelectorAll("a")].some(x=>x.textContent==="Grupo de interface")'), 'aceite de convite');
-    await click('a[href^="/groups/"]');
+    await click('section[aria-labelledby="my-groups"] a');
     await until(() => evaluate('document.querySelector("#selected-group")?.textContent==="Grupo de interface"'), 'grupo acessível ao membro');
     assert.ok(await evaluate('document.body.textContent.includes("Nenhum cofre acessível neste espaço.")'), 'grupo sem acesso implícito');
     await click('a[href="/"]');

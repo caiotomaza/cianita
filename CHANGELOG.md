@@ -5,6 +5,7 @@ Registro de mudanças integradas em português brasileiro. A seção [Não lanç
 ## [Não lançado]
 
 ### Adicionado
+- Corrige seletor E2E de grupo para funcionar com URLs absolutas geradas por route() do Laravel, mantendo o aceite e a leitura autorizada no navegador.
 - Rastreabilidade de requisitos, roadmap e matriz de grupos (06); registra integração de identidade (05) e limites de ACL.
 - Documentação técnica de grupos, modelo, fronteira de autorização, operação, UX, riscos e evidências de teste.
 - Registro core-v5/contrato 6 com fingerprints medidos no PostgreSQL 17 (CI 48872809225) e seleção de convite de teste por destinatário/estado.

@@ -104,6 +104,7 @@ Registro de mudanças integradas em português brasileiro. A seção [Não lanç
 - Registra propostas de integridade de escopo, resolução auditada e idempotência de criação na ADR 0002; CI mantém provas separadas. Refs [#18](https://github.com/caiotomaza/cianita/pull/18).
 
 ### Corrigido
+- Usa caminho único para criação e cálculo de SHA-256 das duas notas legadas sintéticas no ensaio de upgrade core-v5 → core-v6; mantém verificação integral após migration.
 - Tarefa 01: bootstrap seguro sem sobrescrita de `.env`, geração de chave apenas em instalação nova, preflight PostgreSQL/Redis/storage e migrations explícitas; `composer setup` somente leitura, retirada do scaffolding Composer de servidor nativo e hooks destrutivos. Alinha PHP ^8.4.1 ao lock gerado pelo Composer e verifica Node/plataforma efetiva. Contexto Docker por allowlist, proteção de arquivos privados e testes de processo, contexto real e preservação de dados sintéticos. Sem alteração de schema, licença, deploy ou homologação física (ADR 0015).
 
 - Preserva espaços, tabulações, CRLF/LF, Unicode e quebras finais do corpo Markdown nas rotas HTTP existentes, excluindo `body` de TrimStrings. Mantém normalização de títulos e revisões anteriores; regressão Feature de criação, edição, corpo vazio e hashes. Sem migração ou reconstrução de bytes já perdidos. Ref [#26](https://github.com/caiotomaza/cianita/pull/26).

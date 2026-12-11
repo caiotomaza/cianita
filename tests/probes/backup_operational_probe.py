@@ -83,10 +83,26 @@ def artifact_name(kind):
     return "backup-" + kind + "-" + os.environ["GITHUB_RUN_ID"] + "-" + os.environ["GITHUB_RUN_ATTEMPT"]
 
 
+def producer_failed(kind, jobs):
+    """Somente a tentativa atual; um produtor terminado sem sucesso não publicará o artefato."""
+    producer = {
+        "recipient": "backup-restore",
+        "encrypted": "backup-capture",
+        "post-recipient": "legacy-post-restore",
+        "post-migration": "backup-restore",
+    }[kind]
+    matches = [job for job in jobs if job.get("name") == producer]
+    check(len(matches) <= 1, "Produtor ambíguo na tentativa atual.")
+    return bool(matches and matches[0].get("status") == "completed"
+                and matches[0].get("conclusion") not in (None, "success"))
+
+
 def wait_artifact(kind, expected_files, destination):
     """Artefato imutável do mesmo run; conferir digest do ZIP antes de extrair."""
     base = "/repos/" + os.environ["GITHUB_REPOSITORY"] + "/actions"
     endpoint = base + "/runs/" + os.environ["GITHUB_RUN_ID"] + "/artifacts?per_page=100"
+    jobs_endpoint = (base + "/runs/" + os.environ["GITHUB_RUN_ID"] + "/attempts/"
+                     + os.environ["GITHUB_RUN_ATTEMPT"] + "/jobs?per_page=100")
     deadline = time.monotonic() + 1800
     while time.monotonic() < deadline:
         try:
@@ -112,6 +128,15 @@ def wait_artifact(kind, expected_files, destination):
                     save(destination / name, archive.read(name))
             print("Transferência autenticada no run e digest verificado: " + kind, flush=True)
             return
+        # Consultar a tentativa exata somente se o artefato ainda não existe.
+        # Se a API estiver indisponível, preservar o timeout e a validação normal.
+        try:
+            raw_jobs, _ = run("gh", "api", jobs_endpoint, timeout=30)
+        except (RuntimeError, subprocess.SubprocessError):
+            pass
+        else:
+            check(not producer_failed(kind, json.loads(raw_jobs)["jobs"]),
+                  "Produtor do artefato terminou sem sucesso nesta tentativa: " + kind)
         time.sleep(5)
     raise RuntimeError("Timeout do intercâmbio entre runners.")
 

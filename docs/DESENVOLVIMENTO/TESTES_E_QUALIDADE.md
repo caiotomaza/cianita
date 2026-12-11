@@ -202,3 +202,5 @@ CI 48865335692, head 581a02889232bc6a77cd2554fe477003e7526bfb, merge de teste a5
 ### Correção do harness de identidade
 
 A CI 48866094880 revelou falha FK 23503 na remoção de conta sintética após asserções de revogação de busca. Nos três testes PG sem RefreshDatabase, remover apenas o espaço pessoal pertencente às fixtures antes da conta; manter proteção do schema no runtime. Docker 504 na consulta de manifesto: retry limitado de leitura, sem ignorar exit code, e limpeza somente se houver configuração. Probe de backup discrimina fases sem expor argv/SQL/credenciais; não reexecutar restore sobre destino parcial. Gate 05 permanece pendente e 06 bloqueada.
+
+O intercâmbio de artefatos dos três runners consulta o produtor pelo nome e pela tentativa exata se o artefato ainda não existe. Produtor terminal sem sucesso encerra a prova imediatamente em falha; API indisponível conserva limite e validação criptográfica. Teste unitário cobre isolamento de produtor, falha, cancelamento, timeout, sucesso e ambiguidade. Não retomar somente consumidor em nova tentativa sem os produtores da mesma tentativa.

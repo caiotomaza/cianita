@@ -191,6 +191,10 @@ def capture_job():
         lab.app_run("source", "php", "artisan", "migrate", "--force")
         lab.start_app("source")
         accounts, path, archived, legacy, owner = lab.fixture("source")
+        # Fixture de identidade sem senha utilizável; não pertence a cofre.
+        lab.sql("source", "INSERT INTO users(name,email,password,is_active,is_instance_admin,credential_epoch) VALUES ('Fixture desativada','backup-disabled@example.invalid','not-a-password-hash',false,false,7);")
+        lab.sql("source", "UPDATE users SET is_instance_admin=true WHERE email='backup-revoked@example.invalid';")
+        check(lab.sql("source", "SELECT count(*) FROM users u JOIN personal_spaces s ON s.user_id=u.id WHERE NOT u.is_active AND u.credential_epoch=7;") == "1", "Fixture de identidade incompleta.")
         # O lock do servidor deve sobreviver ao exec do FrankenPHP.
         lab.compose("source", "run", "--rm", "--no-deps", "-T", "--entrypoint",
                     "/usr/local/bin/cianita-backup-guard", "app", "capture", failure=True, timeout=20)

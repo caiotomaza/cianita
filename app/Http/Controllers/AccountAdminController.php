@@ -9,6 +9,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 
 class AccountAdminController extends Controller
 {
@@ -42,9 +43,7 @@ class AccountAdminController extends Controller
         Gate::authorize('administer', User::class);
         try {
             $this->accounts->status($request->user(), $account, false);
-        } catch (\Symfony\Component\HttpKernel\Exception\ConflictHttpException $exception) {
-            return redirect()->route('admin.accounts')->withErrors(['account' => $exception->getMessage()]);
-        } catch (\Symfony\Component\HttpKernel\Exception\HttpException $exception) {
+        } catch (HttpException $exception) {
             if ($exception->getStatusCode() !== 409) {
                 throw $exception;
             }

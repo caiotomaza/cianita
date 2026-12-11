@@ -77,7 +77,7 @@ class NoteWriteService
         $this->checkpoint('before_file_write');
         // Locks são mantidos durante a escrita e publicação. Abort/reconcile
         // concorrentes não conseguem invalidar a revisão durante este trecho.
-        $result = $this->complete($revision, $body);
+        $result = $this->complete($revision, $body, $credentialEpoch);
         $this->checkpoint('after_commit');
 
         return $result;
@@ -88,11 +88,11 @@ class NoteWriteService
         return $this->complete($revision);
     }
 
-    private function complete(NoteRevision $revision, ?string $body = null): Note
+    private function complete(NoteRevision $revision, ?string $body = null, ?int $credentialEpoch = null): Note
     {
-        return $this->transact(function () use ($revision, $body): Note {
+        return $this->transact(function () use ($revision, $body, $credentialEpoch): Note {
             $actorId = $revision->actor_id;
-            $locked = JournalAuthorization::lock($revision->vault_id, $actorId);
+            $locked = JournalAuthorization::lock($revision->vault_id, $actorId, credentialEpoch: $credentialEpoch);
             $note = Note::withTrashed()->where('vault_id', $locked->getKey())->whereKey($revision->note_id)->lockForUpdate()->firstOrFail();
             $revision = NoteRevision::query()->whereKey($revision->getKey())->lockForUpdate()->firstOrFail();
             abort_if($revision->vault_id !== $note->vault_id || $revision->note_id !== $note->getKey() || $revision->actor_id !== $actorId, 503, 'Escopo divergente.');

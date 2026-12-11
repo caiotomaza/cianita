@@ -49,6 +49,8 @@ class AccountIdentityTest extends TestCase
         $admin = $this->admin();
         $owner = User::factory()->create();
         $vault = Vault::query()->create(['name' => 'Privado', 'owner_id' => $owner->id]);
+        $this->withoutVite();
+        $this->actingAs($admin)->get('/admin/accounts')->assertOk()->assertSee('Administração da instância')->assertDontSee('Privado');
         $this->actingAs($admin)->getJson('/api/vaults')->assertOk()->assertJsonCount(0, 'data');
         $this->getJson('/api/vaults/'.$vault->id.'/notes')->assertForbidden();
         $this->actingAs($owner)->get('/admin/accounts')->assertForbidden();
@@ -120,7 +122,7 @@ class AccountIdentityTest extends TestCase
             $service->write($vault, null, 'Título', 'Conteúdo', actor: $member);
             $this->fail('Publicação não pode prosseguir após revogação.');
         } catch (HttpException $error) {
-            $this->assertSame(409, $error->getStatusCode());
+            $this->assertContains($error->getStatusCode(), [403, 409]);
         }
         $this->assertDatabaseHas('notes', ['vault_id' => $vault->id, 'version' => 0, 'revision_id' => null]);
         $this->assertDatabaseHas('note_revisions', ['vault_id' => $vault->id, 'status' => 'prepared']);

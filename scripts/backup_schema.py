@@ -29,7 +29,15 @@ SCHEMAS = {
         "schema_sha256": "35d3800a063923250a23588fef24a67592717ca1d3159ad4244bbe1d9ed9b565",
         "restored_schema_sha256": "664277255112d63c46e6825d9ac0d796a45633787fb15de0c1be73496f647f81",
         "contract_version": 4,
-    }
+    },
+    # DDL real e pg_restore no PostgreSQL 17 pinado, CI 48864911200.
+    "core-v4": {
+        "postgres_major": 17,
+        "migrations_sha256": "a6ec7f6f4f256e020014510a9e2fe07b75f0f3cc6976049ebb240288a18e39c0",
+        "schema_sha256": "32023987226cabcec8d6cd37a6352ccf77b5c778c37fa577b7005126f5cce4b5",
+        "restored_schema_sha256": "7d530051bb6367f7832d074ca021801bd3ae41e5122a500d823e317a5e9ef938",
+        "contract_version": 5,
+    },
 }
 
 

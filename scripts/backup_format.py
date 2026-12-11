@@ -55,7 +55,8 @@ def private_directory(path):
 
 def regular(path):
     info = path.lstat()
-    require(stat.S_ISREG(info.st_mode) and info.st_nlink == 1,
+    require(stat.S_ISREG(info.st_mode) and info.st_nlink == 1
+            and info.st_uid == os.geteuid() and info.st_mode & 0o077 == 0,
             "Objeto não regular ou com links.")
     return info
 
@@ -96,7 +97,7 @@ def sha256(path):
 
 
 def valid_relative(name):
-    if not isinstance(name, str) or not name or "\\" in name:
+    if not isinstance(name, str) or not name or "\\" in name or ":" in name:
         return False
     try:
         name.encode("utf-8", errors="strict")
@@ -105,7 +106,7 @@ def valid_relative(name):
     path = PurePosixPath(name)
     return (not path.is_absolute() and str(path) == name
             and path.parts and path.parts[0] == "private"
-            and all(part not in ("", ".", "..") for part in path.parts)
+            and all(part not in ("", ".", "..") and not part.endswith((".", " ")) for part in path.parts)
             and all(ord(c) >= 32 and ord(c) != 127 for c in name))
 
 
@@ -141,11 +142,15 @@ def inventory(root):
                 "sha256": sha256(root / "database.dump")}]
     require(entries[0]["size"] > 0, "Dump vazio.")
     directories = ["private"]
-    for directory, dirs, files in os.walk(root / "private", followlinks=False):
+    def fail(error):
+        raise BackupError("Diretório privado ilegível.") from None
+
+    for directory, dirs, files in os.walk(root / "private", followlinks=False, onerror=fail):
         for name in sorted(dirs):
             path = Path(directory) / name
             relative = path.relative_to(root).as_posix()
-            require(stat.S_ISDIR(path.lstat().st_mode) and valid_relative(relative),
+            require(stat.S_ISDIR(path.lstat().st_mode) and valid_relative(relative)
+                    and path.stat().st_uid == os.geteuid() and path.stat().st_mode & 0o077 == 0,
                     "Diretório privado inseguro.")
             directories.append(relative)
         for name in sorted(files):

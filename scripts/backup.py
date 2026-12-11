@@ -53,7 +53,7 @@ def run(args, *, data=None, input_file=None, output_file=None, timeout=300, expe
                                 stderr=subprocess.PIPE, timeout=timeout, check=False)
     except (OSError, subprocess.SubprocessError):
         raise BackupError("Falha ou timeout de operação externa.") from None
-    require(result.returncode == expect, "Comando externo rejeitado na fase atual.")
+    require(result.returncode == expect, f"Comando externo rejeitado na fase atual (exit {result.returncode}).")
     return result.stdout
 
 
@@ -82,6 +82,7 @@ class Instance:
                 "Override Compose presente.")
         self.project = project
         self.commit = commit
+        self.app_key = app_key
         self.storage = project + "_cianita_storage"
         self.prefix = ["docker", "compose", "-p", project, "-f", "compose.yaml",
                        "--env-file", ".env", "--profile", "workers"]
@@ -124,14 +125,20 @@ class Instance:
 
     def stop_writers(self):
         # Não permitir backup sobre runtime antigo sem o guard de storage.
+        writers = []
         for container in self.project_ids(True):
             info = self.inspect(container)
             service = info["Config"]["Labels"].get("com.docker.compose.service")
             if service in ("app", "worker"):
+                writers.append(container)
+                actual_env = dict(item.split("=", 1) for item in info["Config"]["Env"] if "=" in item)
+                require(actual_env.get("APP_KEY") == self.app_key, "Chave efetiva do escritor difere da configuração.")
                 require(info["Image"] == self.image
                         and info["Config"]["Entrypoint"] == ["/usr/local/bin/cianita-storage-guard"],
                         "Runtime existente sem guard/commit esperado.")
         self.compose("stop", "-t", "90", "app", "worker", timeout=150)
+        require(all(self.inspect(c)["State"]["ExitCode"] != 137 for c in writers),
+                "Escritor encerrado à força; inspecione journal antes de capturar.")
         active = [self.inspect(c)["Config"]["Labels"].get("com.docker.compose.service")
                   for c in self.project_ids()]
         require(sorted(active) == ["db", "redis"], "Escritores ou serviços inesperados ativos.")
@@ -160,7 +167,9 @@ class Instance:
             if started:
                 # Não reiniciar origem nem abrir destino automaticamente.
                 try:
-                    run(["docker", "stop", "--time", "10", self.guard], timeout=30)
+                    remaining = self.docker_ids("name=^/" + self.guard + "$", True)
+                    if remaining:
+                        run(["docker", "stop", "--time", "10", self.guard], timeout=30)
                 except BackupError:
                     raise BackupError("Liberação do lock incerta; inspecione o projeto sem reiniciar serviços.") from None
 
@@ -187,6 +196,22 @@ class Instance:
                     for c in ids}
         require(set(services.values()) == {"app", "db", "redis"} and len(ids) == 3,
                 "Serviço concorrente ou inesperado.")
+        expected_mounts = {"app": ("cianita_storage", "/app/storage"),
+                           "db": ("cianita_pgdata", "/var/lib/postgresql/data"),
+                           "redis": ("cianita_redisdata", "/data")}
+        for cid, service in services.items():
+            inspected = self.inspect(cid)
+            source, target = expected_mounts[service]
+            require(any(m.get("Type") == "volume" and m.get("Name") == self.project + "_" + source
+                        and m.get("Destination") == target for m in inspected["Mounts"]),
+                    "Mount efetivo não corresponde ao projeto.")
+            require(not inspected["HostConfig"].get("PortBindings"), "Serviço de recuperação publicado.")
+            if service == "db":
+                actual_env = dict(item.split("=", 1) for item in inspected["Config"]["Env"] if "=" in item)
+                required_env = self.config["services"]["db"]["environment"]
+                require(all(actual_env.get(k) == required_env[k] for k in
+                            ("POSTGRES_DB", "POSTGRES_USER", "POSTGRES_PASSWORD")),
+                        "Configuração PostgreSQL efetiva divergente.")
         network = json.loads(run(["docker", "network", "inspect", self.project + "_backend"]))[0]
         require(network["Internal"] is True and set(network["Containers"]) == ids,
                 "Rede de banco não exclusiva.")
@@ -281,6 +306,10 @@ def capture(instance, target, key, app_key, schema):
         with instance.exclusive("capture"):
             phase("capture")
             captured_at = datetime.datetime.now(datetime.timezone.utc).isoformat()
+            instance.exec("php", "artisan", "cianita:bootstrap")
+            instance.exec("sh", "-c", 'test ! -L /app/storage/app/public && '
+                          '(test ! -e /app/storage/app/public || '
+                          '(test -d /app/storage/app/public && test -z "$(find /app/storage/app/public -mindepth 1 -print -quit)"))')
             before = instance.state(schema)
             instance.read_tree(staging)
             instance.dump(staging / "database.dump")
@@ -369,8 +398,9 @@ def main():
         private_directory(args.snapshot.parent)
         require(args.snapshot.is_absolute() and args.snapshot.resolve() == args.snapshot
                 and not args.key_file.is_relative_to(args.snapshot.parent)
-                and not args.snapshot.is_relative_to(ROOT / "storage")
-                and not args.snapshot.is_relative_to(ROOT / "public"),
+                and not args.key_file.is_relative_to(ROOT)
+                and (not args.snapshot.is_relative_to(ROOT)
+                     or args.snapshot.is_relative_to(ROOT / ".artifacts/backups")),
                 "Destino de backup ou canal de segredo inseguros.")
         if args.action == "capture":
             capture(Instance(args.project, commit, app_key), args.snapshot, key, app_key, schema)
@@ -387,7 +417,7 @@ def main():
                           "commit": commit, "action": args.action, "result": "ok",
                           "seconds": round(time.monotonic() - start, 3)}))
         return 0
-    except (BackupError, BootstrapError, OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as error:
+    except Exception as error:
         message = str(error) if isinstance(error, (BackupError, BootstrapError)) else "Falha de I/O ou contrato; preserve os dados."
         print(json.dumps({"id": operation, "utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
                           "commit": commit, "action": args.action, "result": "blocked", "phase": PHASE,

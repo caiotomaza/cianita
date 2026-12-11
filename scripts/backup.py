@@ -80,6 +80,11 @@ class Instance:
                         for name in ("compose.override.yaml", "compose.override.yml",
                                      "docker-compose.override.yaml", "docker-compose.override.yml")),
                 "Override Compose presente.")
+        context_name = text(["docker", "context", "show"])
+        context = json.loads(run(["docker", "context", "inspect", context_name]))[0]
+        endpoint = os.environ.get("DOCKER_HOST") or context["Endpoints"]["docker"]["Host"]
+        require(endpoint.startswith("unix://"), "Backup exige daemon Docker Linux local.")
+        self.docker_root = Path(text(["docker", "info", "--format", "{{.DockerRootDir}}"])).resolve()
         self.project = project
         self.commit = commit
         self.app_key = app_key
@@ -88,6 +93,9 @@ class Instance:
                        "--env-file", ".env", "--profile", "workers"]
         self.config = json.loads(self.compose("config", "--format", "json"))
         validate_config(self.config, app_key, project)
+        require(all(volume.get("driver", "local") == "local" and not volume.get("driver_opts")
+                    for volume in self.config["volumes"].values()),
+                "Volumes com driver ou opções externos não suportados.")
         env = self.config["services"]["app"]["environment"]
         require(str(env.get("REDIS_DB", "0")) == "0"
                 and str(env.get("REDIS_CACHE_DB", "1")) == "1",
@@ -100,6 +108,20 @@ class Instance:
         self.image = image["Id"]
         self.guard = None
         self.guard_id = None
+
+    def require_external(self, *paths):
+        require(all(not p.is_relative_to(self.docker_root) for p in paths),
+                "Snapshot, staging e segredos devem ficar fora da área Docker.")
+        names = set(text(["docker", "volume", "ls", "--format", "{{.Name}}"]).splitlines())
+        for suffix in ("cianita_storage", "cianita_pgdata", "cianita_redisdata"):
+            name = self.project + "_" + suffix
+            if name in names:
+                volume = json.loads(run(["docker", "volume", "inspect", name]))[0]
+                require(volume["Driver"] == "local" and not volume.get("Options"),
+                        "Volume efetivo fora do contrato local.")
+                mount = Path(volume["Mountpoint"])
+                require(all(not p.is_relative_to(mount) for p in paths),
+                        "Caminho de recuperação sobre volume primário.")
 
     def compose(self, *args, **kwargs):
         return run([*self.prefix, *args], **kwargs)
@@ -277,8 +299,22 @@ class Instance:
             self.exec("tar", "-C", "/app/storage/app", "-cf", "-", "private", output_file=output)
             output.flush()
             os.fsync(output.fileno())
+        digest = hashlib.sha256()
+        with archive.open("rb") as source:
+            for chunk in iter(lambda: source.read(1024 * 1024), b""):
+                digest.update(chunk)
         unpack_private(archive, destination)
         archive.unlink()
+        return digest.hexdigest()
+
+    def tree_digest(self):
+        digest = hashlib.sha256()
+        with tempfile.TemporaryFile() as output:
+            self.exec("tar", "-C", "/app/storage/app", "-cf", "-", "private", output_file=output)
+            output.seek(0)
+            for chunk in iter(lambda: output.read(1024 * 1024), b""):
+                digest.update(chunk)
+        return digest.hexdigest()
 
     def dump(self, path):
         with path.open("xb") as output:
@@ -303,6 +339,7 @@ class Instance:
 
 
 def capture(instance, target, key, app_key, schema):
+    instance.require_external(target)
     require(not target.exists() and not target.is_symlink(), "Snapshot de destino já existe.")
     staging = Path(tempfile.mkdtemp(prefix=".partial-", dir=target.parent))
     try:
@@ -316,9 +353,10 @@ def capture(instance, target, key, app_key, schema):
                           '(test ! -e /app/storage/app/public || '
                           '(test -d /app/storage/app/public && test -z "$(find /app/storage/app/public -mindepth 1 -print -quit)"))')
             before = instance.state(schema)
-            instance.read_tree(staging)
+            source_tree = instance.read_tree(staging)
             instance.dump(staging / "database.dump")
-            require(instance.state(schema) == before, "Estado lógico mudou durante captura.")
+            require(instance.state(schema) == before and instance.tree_digest() == source_tree,
+                    "Estado lógico ou árvore de origem mudou durante captura.")
             contract = instance.contract(staging, before)
             _, dirs = inventory(staging)
             manifest = create_manifest(key, app_key, secrets.token_hex(16), instance.project,
@@ -337,6 +375,8 @@ def capture(instance, target, key, app_key, schema):
 
 
 def restore(instance, snapshot, work, key, app_key, schema):
+    instance.require_external(snapshot, work)
+    require(not work.is_relative_to(snapshot), "Staging não pode ficar dentro do snapshot.")
     phase("verify-before-restore")
     original = verify_manifest(snapshot, key, app_key, instance.commit, schema)
     require(original["source_project"] != instance.project and instance.project.startswith("cianita-restore-"),
@@ -408,7 +448,9 @@ def main():
                      or args.snapshot.is_relative_to(ROOT / ".artifacts/backups")),
                 "Destino de backup ou canal de segredo inseguros.")
         if args.action == "capture":
-            capture(Instance(args.project, commit, app_key), args.snapshot, key, app_key, schema)
+            instance = Instance(args.project, commit, app_key)
+            instance.require_external(args.snapshot, args.key_file)
+            capture(instance, args.snapshot, key, app_key, schema)
         else:
             private_directory(args.snapshot)
             if args.action == "verify":
@@ -416,8 +458,13 @@ def main():
             else:
                 require(args.work_dir is not None, "Restore exige staging privado explícito.")
                 private_directory(args.work_dir)
-                restore(Instance(args.project, commit, app_key), args.snapshot, args.work_dir,
-                        key, app_key, schema)
+                require(not args.work_dir.is_relative_to(args.snapshot)
+                        and (not args.work_dir.is_relative_to(ROOT)
+                             or args.work_dir.is_relative_to(ROOT / ".artifacts")),
+                        "Staging deve ser separado do snapshot e das fontes.")
+                instance = Instance(args.project, commit, app_key)
+                instance.require_external(args.snapshot, args.work_dir, args.key_file)
+                restore(instance, args.snapshot, args.work_dir, key, app_key, schema)
         print(json.dumps({"id": operation, "utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
                           "commit": commit, "action": args.action, "result": "ok",
                           "seconds": round(time.monotonic() - start, 3)}))

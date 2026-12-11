@@ -298,6 +298,9 @@ def restore_job():
         run("docker", "compose", "build", "--build-arg", "CIANITA_SOURCE_SHA=" + commit, "app", timeout=900)
         PHASE = "negative-target"
         cli("verify", TARGET, snapshot, key_path)
+        cli("restore", TARGET, snapshot, key_path, snapshot / "private", failure=True)
+        cli("verify", TARGET, snapshot, key_path)
+        op.Instance(TARGET, commit, app_key).new_project()
         env_original = (ROOT / ".env").read_bytes()
         # Chave diferente, somente na configuração sintética deste runner.
         (ROOT / ".env").write_bytes(env_original.replace(app_key.encode(), b"x" * 32))

@@ -96,7 +96,7 @@ Manifesto portátil candidato contém apenas caminhos lógicos, bytes e metadado
 
 ### Preparação e segregação de segredos
 
-Confirmar checkout limpo e SHA exato, projeto padrão ou nome `cianita-*`, sem override de Compose, volumes locais nomeados, PostgreSQL 17 pinado e `.env` regular com permissão 0600. O runtime de origem deve ter sido criado com a imagem deste SHA, guard ativo e mesma configuração efetiva; não reconstruir ou recriar instância com dados reais para satisfazer esse pré-requisito. Em laboratório novo:
+Confirmar checkout limpo e SHA exato, projeto padrão ou nome `cianita-*`, sem override de Compose, volumes locais nomeados, PostgreSQL 17 pinado, daemon Docker local Unix e `.env` regular com permissão 0600. O runtime de origem deve ter sido criado com a imagem deste SHA, guard ativo e mesma configuração efetiva; não reconstruir ou recriar instância com dados reais para satisfazer esse pré-requisito. Em laboratório novo:
 
 ```bash
 docker compose build --build-arg CIANITA_SOURCE_SHA="$(git rev-parse HEAD)" app
@@ -122,9 +122,9 @@ python3 scripts/backup.py verify --exclusive-lab --project cianita \
   --snapshot /caminho/backups/snapshot-001 --key-file /caminho/segredos/backup.key
 ```
 
-O caminho final deve ser inexistente; stage exclusivo `.partial-*` no mesmo filesystem protegido, inventário de bytes e diretórios vazios, schema e estado lógico, SHA-256, contrato v2, HMAC do envelope v3 e publicação Linux sem substituição. Journal PREPARED, arquivo/histórico ausente, schema divergente, symlink/hardlink e falha de I/O bloqueiam publicação. Objetos opacos regulares são preservados, não interpretados como acervo aprovado. Timeout de comandos é limite operacional conservador do laboratório, não quota de produto.
+O caminho final deve ser inexistente; stage exclusivo `.partial-*` no mesmo filesystem protegido, inventário de bytes e diretórios vazios, dupla leitura da árvore, schema e estado lógico, SHA-256, contrato v2, HMAC do envelope v3 e publicação Linux sem substituição. Journal PREPARED, arquivo/histórico ausente, schema divergente, symlink/hardlink e falha de I/O bloqueiam publicação. Objetos opacos regulares são preservados, não interpretados como acervo aprovado. Timeout de comandos é limite operacional conservador do laboratório, não quota de produto.
 
-Em segundo ambiente limpo, recuperar a configuração original por canal protegido, verificar o **mesmo checkout/commit** e imagem, preparar staging privado (0700) e escolher um nome novo `cianita-restore-*` sem contêineres, redes ou volumes anteriores. O exemplo não cria `.env` nem gera outra chave.
+Em segundo ambiente limpo, recuperar a configuração original por canal protegido, verificar o **mesmo checkout/commit** e imagem, preparar staging privado (0700), fora do snapshot e da área gerenciada pelo Docker e escolher um nome novo `cianita-restore-*` sem contêineres, redes ou volumes anteriores. O exemplo não cria `.env` nem gera outra chave.
 
 ```bash
 python3 scripts/backup.py restore --exclusive-lab --project cianita-restore-001 \

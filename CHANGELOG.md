@@ -4,6 +4,8 @@ Registro de mudanças integradas em português brasileiro. A seção [Não lanç
 
 ## [Não lançado]
 
+- Identidade: contas ativas/inativas, administrador explícito via CLI, espaço pessoal único, gestão web isolada, recuperação local e revogação de sessões/journal; transferência de titularidade restrita e backup core-v4/contrato 5 (05, validação integral pendente).
+
 ### Adicionado
 - Tarefa 04 — migração supervisionada de notas legadas: CLI offline `plan-legacy` e `apply-legacy` com snapshot HMAC, comprovante de restore independente, plan-id e checkpoint autenticado publicados sem substituição, guard exclusivo e marcador persistente. DDL aditivo e operação `baseline` sem incrementar versão ou inventar autoria, objetos determinísticos duráveis, transação de lote PostgreSQL, revalidação de escopo/epoch/metadados/hashes e retomada; preserva título, UUID, cofre, timestamps, arquivamento e originais. Reconciliação verifica baseline e original; core-v3/contrato v4 com fingerprints medidos na CI 48855128907. Testes de classificação, rollback, concorrência, revogação, ENOSPC e fluxo backup/restore/migração/edição/restore em três runners descartáveis; aceite condicionado aos 11 jobs do SHA da PR #51. #3/#4 permanecem para gates remanescentes, sem homologação física, release ou deploy.
 

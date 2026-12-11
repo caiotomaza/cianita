@@ -124,3 +124,7 @@ RF-13, RNF-03/07/10, CX-RNF-09/10/11 e T04/T07/T09: [ADR 0016](DECISOES/0016-bac
 Tarefa 04 (parcial): RF-05/06/13, RNF-03/07/10, CX-RF-19/20 e CX-RNF-09–11 — pré-verificação offline de legado, sem publicação ou alteração de schema; T03/T04/T07 ainda não homologados. Prioridades e IDs preservados.
 
 Evolução tarefa 04: baseline legada sem edição fictícia, migração supervisionada autenticada e recuperação; RF-05/06/13 e RNF-03/07/10 mantêm prioridades e aceite condicionado a T03/T04/T07.
+
+### Atualização da tarefa 05 — 11/12/2026
+
+Tarefa 05: RF-01/02/03/04/07, RNF-01/02/08 — identidade, administração e espaço pessoal implementados na branch; validação integral pendente. Não estende grupos/ACL nem MFA.

@@ -111,3 +111,7 @@ Tarefa 04: aplicação com receipt HMAC e checkpoint, reconciliação do origina
 CI 48856411972: Pint apontou importação de QueryException no teste de lock; corrigido, revalidar sem dispensar gate.
 
 A CI 48856669392 aprovou PHP e PostgreSQL (6 testes do serviço, 36 testes/325 assertions no filtro total); resultado do novo head necessário. Consolidação do changelog e hardening de publicação de receipt/checkpoint, pré-validação de independência e contrato de originais preservados. Não declarar gate concluído por CI intermediária.
+
+### Atualização da tarefa 05 — 11/12/2026
+
+Checkpoint 11/12/2026 — 04 integrada em develop ab345cbeae254b3df02778f95a08b589e9628813 (#51). 05 em feat/identidade-operacional (#52), com D01 implementada, incluindo status, papel global, espaço, sessões, recuperação CLI e transferência. CI 48865335692: PHP 564/1845 e PostgreSQL direcionado 43/387 aprovados, job PG falhou em etapa FTS por função residual (corrigida no harness), Docker falhou em auth 504 externo. DDL medido em 48864911200. Gate integral, merge e limpeza dependem de evidência; não avançar 06 antes. Sem host real, release ou deploy.

@@ -48,3 +48,7 @@ Os ensaios de DOCX/PDF/XLSX que não carregam Composer usam listas explícitas d
 `resources/css/tokens.css` concentra tokens semânticos; `resources/css/app.css` aplica os tokens. `resources/js/components/AppButton.vue` compartilha o botão nativo; os demais componentes e composables permanecem nas áreas existentes. `docs/DESIGN/README.md` indexa o Design System; `tests/frontend/design-tokens.test.mjs`, `tests/frontend/workspace-ui.test.mjs` e `tests/browser/interface.mjs` exercitam a fundação. Não criar árvore paralela de componentes nem catálogo de estados fictícios.
 
 Tarefa 04: `app/Services/Notes/LegacyMigrationService.php` publica baselines sob lock e `scripts/migrate_legacy.php` é bridge interno do guard exclusivo, não rota HTTP. O operador usa `scripts/backup.py`; testes PG em `tests/Feature/LegacyMigrationServiceTest.php` e provas operacionais em `tests/probes/backup_operational_probe.py`.
+
+### Atualização da tarefa 05 — 11/12/2026
+
+05: app/Services/Identity/AccountService.php centraliza identidade; app/Models/PersonalSpace.php, RequireActiveAccount, UserPolicy e FormRequests/Controllers de contas/transferência; telas em resources/views/admin e resources/views/vaults; navegação Vue existente; tests/Feature/AccountIdentityTest.php e probes atualizados. Migrations e backup schema versionados.

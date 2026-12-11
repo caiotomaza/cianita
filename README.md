@@ -123,3 +123,7 @@ Histórico de mudanças: [CHANGELOG.md](CHANGELOG.md). Propostas de evolução: 
 ### Migração supervisionada de notas legadas (laboratório)
 
 Consulte o [procedimento de backup e migração](docs/INFRAESTRUTURA/BACKUP_E_RESTAURACAO.md). A aplicação exige snapshot autenticado, comprovante de restore independente, dry-run e plan-id exato. Não execute sobre dados reais; aceite condicionado às evidências da CI.
+
+### Identidade e administração (tarefa 05, em validação)
+
+O administrador é concedido explicitamente pelo operador local, sem leitura implícita de cofres. A interface administrativa é separada do workspace. Consulte o [Runbook](docs/RUNBOOK.md) para provisionamento e recuperação administrativa; não há cadastro público ou MFA nesta etapa. Uso em host real ainda bloqueado.

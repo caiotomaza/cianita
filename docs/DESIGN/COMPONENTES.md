@@ -13,3 +13,7 @@ Usar HTML semântico, Vue tipado e estilos de [tokens](DESIGN_TOKENS.md). Não c
 | Status | Rodapé role=status, texto e tom por estado real | Não anunciar sucesso antes da confirmação; ver [interação](USABILIDADE_E_INTERACAO.md) |
 
 Diálogos de criação/confirmação atuais ainda usam prompt/confirm nativos. Diálogo Vue futuro deve gerenciar nome, foco inicial, Escape, contenção quando modal, retorno de foco e confirmação de ação destrutiva. Menus, árvore de pastas com teclado, abas semânticas complexas e notificações específicas são contratos planejados quando houver jornada real; não usar role=menu/tree/tablist como decoração nem duplicar a biblioteca. Preferir padrões HTML/APG, testando leitores de tela e foco em 19/24. Não montar HTML importado como código executável.
+
+## Grupos e convites (06)
+
+Tela separada do workspace com confirmação de rascunho na saída, formulários/labels, feedback, navegação por teclado, papéis, sucessão explícita e associação. Grupo não implica acesso ao conteúdo: mensagem permanente e somente cofres diretamente autorizados. Jornada real de navegador em validação.

@@ -10,28 +10,28 @@ class VaultPolicy
 {
     public function viewAny(User $user): bool
     {
-        return true;
+        return $user->activeNow();
     }
 
     public function create(User $user): bool
     {
-        return true;
+        return $user->activeNow();
     }
 
     public function view(User $user, Vault $vault): bool
     {
-        return $vault->owner_id === $user->getKey()
-            || $vault->members()->whereKey($user->getKey())->wherePivotIn('role', VaultMembership::rolesFor('view'))->exists();
+        return $user->activeNow() && ($vault->owner_id === $user->getKey()
+            || $vault->members()->whereKey($user->getKey())->wherePivotIn('role', VaultMembership::rolesFor('view'))->exists());
     }
 
     public function update(User $user, Vault $vault): bool
     {
-        return $vault->owner_id === $user->getKey()
-            || $vault->members()->whereKey($user->getKey())->wherePivotIn('role', VaultMembership::rolesFor('update'))->exists();
+        return $user->activeNow() && ($vault->owner_id === $user->getKey()
+            || $vault->members()->whereKey($user->getKey())->wherePivotIn('role', VaultMembership::rolesFor('update'))->exists());
     }
 
     public function delete(User $user, Vault $vault): bool
     {
-        return $vault->owner_id === $user->getKey();
+        return $user->activeNow() && $vault->owner_id === $user->getKey();
     }
 }

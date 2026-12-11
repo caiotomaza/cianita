@@ -16,7 +16,7 @@ final class JournalAuthorization
         $vault = Vault::query()->whereKey($vaultId)->lockForUpdate()->first();
         abort_if($vault === null, 403);
         $actor = User::query()->whereKey($actorId)->lockForUpdate()->first();
-        abort_if($actor === null, 403);
+        abort_if($actor === null || ! $actor->is_active, 403);
         // No PostgreSQL, trigger de grant serializa sua mutação na mesma linha
         // de vault. Não tomar lock de pivot em ordem inversa ao trigger.
         $role = DB::table('vault_user')->where('vault_id', $vaultId)

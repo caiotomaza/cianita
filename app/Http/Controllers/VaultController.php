@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
 use App\Models\Vault;
 use App\Support\VaultMembership;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
 class VaultController extends Controller
@@ -42,10 +44,14 @@ class VaultController extends Controller
         Gate::authorize('create', Vault::class);
         $validated = $request->validate(['name' => ['required', 'string', 'min:1', 'max:120']]);
 
-        $vault = Vault::query()->create([
-            'name' => $validated['name'],
-            'owner_id' => $request->user()->getKey(),
-        ]);
+        $vault = DB::transaction(function () use ($request, $validated): Vault {
+            $actor = User::query()->whereKey($request->user()->getKey())->lockForUpdate()->firstOrFail();
+            abort_unless($actor->is_active && $actor->credential_epoch === $request->user()->credential_epoch, 403);
+
+            return $actor->personalSpace()->firstOrFail()->vaults()->create([
+                'name' => $validated['name'],
+            ]);
+        });
 
         $access = VaultMembership::visibleAccess($vault->owner_id, $request->user()->getKey(), null);
 

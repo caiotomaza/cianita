@@ -59,3 +59,7 @@ R-01/R-03: fsync, hardlink exclusivo, constraints compostas, epoch e autorizaç�
 Tarefa 04 parcial — R-01/R-02: dry-run compara origem com snapshot autenticado sob exclusividade; não autoriza publicação. Risco de falsa autoria/versão se reutilizar update e de aplicar sem prova de recuperação exige nova operação de journal, receipt de restore e testes de falha. Sem encerramento de risco.
 
 R-01/R-02: marcador persistente, checkpoint HMAC, transação de lote, digest normalizado e objetos determinísticos reduzem risco de perda durante migração. Lote inteiro em memória/locks, espaço físico, comprometimento da chave/root, objetos temporários ambíguos e mudança de ponto impedem aplicação/reexecução automática. Verificar CI; sem homologação física.
+
+## Tarefa 05 — identidade
+
+A separação admin/cofre e revogação por geração mitigam escalada e reuso de sessão. Permanecem riscos de operador local comprometido, canal de entrega de credencial inadequado, serialização administrativa de muitos cofres e titular sem editor elegível; procedimento seguro, recusa padrão e escopo de pequenos grupos reduzem exposição. A ausência de MFA/recuperação pública é explícita; tarefa 20 permanece. Restore, navegação real e regressões PostgreSQL são gates da mudança de schema; indisponibilidade de infraestrutura de CI não comprova segurança. Não fechar #6 nem liberar produção.

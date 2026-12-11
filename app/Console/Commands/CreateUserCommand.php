@@ -3,8 +3,8 @@
 namespace App\Console\Commands;
 
 use App\Models\User;
+use App\Services\Identity\AccountService;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 
 class CreateUserCommand extends Command
@@ -23,7 +23,7 @@ class CreateUserCommand extends Command
             return self::FAILURE;
         }
 
-        if (User::query()->where('email', $email)->exists()) {
+        if (User::query()->whereRaw('lower(trim(email)) = ?', [$email])->exists()) {
             $this->error('Ja existe uma conta com esse e-mail.');
 
             return self::FAILURE;
@@ -40,11 +40,7 @@ class CreateUserCommand extends Command
             return self::FAILURE;
         }
 
-        User::query()->create([
-            'name' => $name,
-            'email' => $email,
-            'password' => Hash::make($password),
-        ]);
+        app(AccountService::class)->create($name, $email, $password);
 
         $this->info('Conta criada.');
 

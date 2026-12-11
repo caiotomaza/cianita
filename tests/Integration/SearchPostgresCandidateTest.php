@@ -37,6 +37,7 @@ class SearchPostgresCandidateTest extends TestCase
         }
         DB::statement('DROP FUNCTION IF EXISTS cianita_membership_epoch() CASCADE');
         DB::statement('DROP FUNCTION IF EXISTS cianita_owner_epoch() CASCADE');
+        DB::statement('DROP FUNCTION IF EXISTS cianita_personal_space() CASCADE');
     }
 
     protected function setUp(): void

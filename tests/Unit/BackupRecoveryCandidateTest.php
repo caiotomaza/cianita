@@ -34,6 +34,34 @@ class BackupRecoveryCandidateTest extends TestCase
         ];
     }
 
+    public function test_identity_contract_requires_exact_spaces_and_active_vault_owner(): void
+    {
+        [$files, $core] = self::fixture();
+        $core['migrations'] = Recovery::IDENTITY_MIGRATIONS;
+        $core['users'] = [
+            ['id' => 1, 'is_active' => true, 'is_instance_admin' => false, 'credential_epoch' => 0],
+            ['id' => 2, 'is_active' => false, 'is_instance_admin' => true, 'credential_epoch' => 7],
+        ];
+        $core['spaces'] = [['user_id' => 1], ['user_id' => 2]];
+        $core['revisions'][0] += ['actor_id' => null, 'authorization_epoch' => null, 'request_id' => null, 'abort_reason' => null];
+        $hash = hash('sha256', 'logical');
+        $manifest = Recovery::create(self::COMMIT, 17, $files, $core, $hash);
+        $this->assertSame(5, $manifest['format_version']);
+        Recovery::verify($manifest, self::COMMIT, 17, $files, $core, $hash);
+        $invalid = $core;
+        $invalid['spaces'][1]['user_id'] = 1;
+        $inactiveOwner = $core;
+        $inactiveOwner['users'][0]['is_active'] = false;
+        foreach ([$invalid, $inactiveOwner] as $candidate) {
+            try {
+                Recovery::create(self::COMMIT, 17, $files, $candidate, $hash);
+                $this->fail('Identidade divergente aceita.');
+            } catch (InvalidArgumentException) {
+                $this->addToAssertionCount(1);
+            }
+        }
+    }
+
     public function test_preserves_opaque_bytes_and_all_revisions_with_acl(): void
     {
         [$files, $core] = self::fixture();

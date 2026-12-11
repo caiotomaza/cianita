@@ -22,10 +22,11 @@ class NoteWriteService
     public function write(Vault $vault, ?Note $note, string $title, string $body, ?int $expectedVersion = null, ?User $actor = null, ?string $requestId = null): Note
     {
         $actorId = $actor?->getKey();
+        $credentialEpoch = $actor?->credential_epoch;
         $requestId = $requestId === null ? null : strtolower($requestId);
         $hash = hash('sha256', $body);
-        $revision = $this->transact(function () use ($vault, $note, $title, $hash, $expectedVersion, $actorId, $requestId): NoteRevision {
-            $locked = JournalAuthorization::lock($vault->getKey(), $actorId);
+        $revision = $this->transact(function () use ($vault, $note, $title, $hash, $expectedVersion, $actorId, $requestId, $credentialEpoch): NoteRevision {
+            $locked = JournalAuthorization::lock($vault->getKey(), $actorId, credentialEpoch: $credentialEpoch);
             if ($requestId !== null) {
                 abort_unless(Str::isUuid($requestId), 422, 'Identificador de operacao invalido.');
                 $existing = NoteRevision::query()->where('vault_id', $locked->getKey())
@@ -76,7 +77,7 @@ class NoteWriteService
         $this->checkpoint('before_file_write');
         // Locks são mantidos durante a escrita e publicação. Abort/reconcile
         // concorrentes não conseguem invalidar a revisão durante este trecho.
-        $result = $this->complete($revision, $body);
+        $result = $this->complete($revision, $body, $credentialEpoch);
         $this->checkpoint('after_commit');
 
         return $result;
@@ -87,11 +88,11 @@ class NoteWriteService
         return $this->complete($revision);
     }
 
-    private function complete(NoteRevision $revision, ?string $body = null): Note
+    private function complete(NoteRevision $revision, ?string $body = null, ?int $credentialEpoch = null): Note
     {
-        return $this->transact(function () use ($revision, $body): Note {
+        return $this->transact(function () use ($revision, $body, $credentialEpoch): Note {
             $actorId = $revision->actor_id;
-            $locked = JournalAuthorization::lock($revision->vault_id, $actorId);
+            $locked = JournalAuthorization::lock($revision->vault_id, $actorId, credentialEpoch: $credentialEpoch);
             $note = Note::withTrashed()->where('vault_id', $locked->getKey())->whereKey($revision->note_id)->lockForUpdate()->firstOrFail();
             $revision = NoteRevision::query()->whereKey($revision->getKey())->lockForUpdate()->firstOrFail();
             abort_if($revision->vault_id !== $note->vault_id || $revision->note_id !== $note->getKey() || $revision->actor_id !== $actorId, 503, 'Escopo divergente.');
@@ -192,7 +193,7 @@ class NoteWriteService
     public function archive(Note $note, int $version, bool $restore = false, ?User $actor = null): Note
     {
         return $this->transact(function () use ($note, $version, $restore, $actor): Note {
-            JournalAuthorization::lock($note->vault_id, $actor?->getKey());
+            JournalAuthorization::lock($note->vault_id, $actor?->getKey(), credentialEpoch: $actor?->credential_epoch);
             $note = Note::withTrashed()->whereKey($note->getKey())->lockForUpdate()->firstOrFail();
             abort_if($note->version !== $version || $note->version >= 2147483647 || $note->version === 0, 409, 'Versao desatualizada.');
             abort_if($this->hasPending($note), 409, 'Gravacao pendente de reconciliacao.');

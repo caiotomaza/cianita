@@ -239,6 +239,9 @@ def main():
     password_a, password_b = secrets.token_urlsafe(24), secrets.token_urlsafe(24)
     provision(email_a, "Usuário artificial A", password_a)
     provision(email_b, "Usuário artificial B", password_b)
+    subprocess.run(["docker", "compose", "exec", "-T", "app", "php", "artisan",
+                    "cianita:user:manage", "admin", email_a], input="yes\n", text=True,
+                   check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=60)
     owner, outsider = (Session(base).login(email_a, password_a),
                        Session(base).login(email_b, password_b))
     owner.api("POST", "/api/vaults", {"name": "Sem CSRF"}, expected=419, csrf=False)
@@ -273,6 +276,33 @@ def main():
     owner.api("GET", f"/storage/app/private/vaults/{vid}/notes/{nid}.md", expected=404)
     owner.api("DELETE", path, {"version": 2})
     owner.api("GET", path, expected=404)
+    status, _, _ = outsider.request("GET", "/admin/accounts")
+    assert_status(status, 403, "Administração negada ao usuário comum")
+    status, _, _ = owner.request("GET", "/admin/accounts", form=True)
+    assert_status(status, 200, "Administração autorizada")
+    account_id = subprocess.check_output(
+        ["docker", "compose", "exec", "-T", "db", "sh", "-c",
+         'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -At -c "$1"', "sh",
+         f"SELECT id FROM users WHERE email = '{email_b}'"], text=True, timeout=15).strip()
+    if not account_id.isdecimal():
+        raise RuntimeError("Conta sintética não localizada")
+    action = f"/admin/accounts/{account_id}"
+    prior = outsider.replay()
+    status, _, _ = owner.request("POST", action + "/deactivate", {}, csrf=False, form=True)
+    assert_status(status, 419, "Desativação sem CSRF")
+    status, html, _ = owner.request("POST", action + "/deactivate", {}, form=True)
+    assert_status(status, 200, "Desativação")
+    if "Conta desativada." not in html:
+        raise RuntimeError("Desativação não confirmada")
+    outsider.api("GET", "/api/vaults", expected=401)
+    status, html, _ = owner.request("POST", action + "/reactivate", {}, form=True)
+    assert_status(status, 200, "Reativação")
+    if "Conta reativada." not in html:
+        raise RuntimeError("Reativação não confirmada")
+    prior.api("GET", "/api/vaults", expected=401)
+    outsider = Session(base).login(email_b, password_b)
+    outsider.api("GET", "/api/vaults")
+    print("APROVADO: desativação/reativação com CSRF e revogação de sessão real")
     verify_logout(owner)
     verify_logout(outsider)
     verify_login_rejections(base, email_a)

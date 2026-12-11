@@ -58,3 +58,7 @@ A listagem de cofre retorna a origem e o papel do próprio usuário (somente pro
 
 ## Tarefa 19 — proteção local implementada, 2FA candidata
 Middleware global com hosts loopback, CSP same-origin, proteção de framing/no-store e cookies de sessão host-only, HttpOnly/SameSite=Lax, Secure em HTTPS reconhecido. Sem CORS externo. Não expor por proxy, TLS/proxy real e D06 pendentes. SecondFactorCandidate valida vetores TOTP, replay por contador, recuperação por digest e geração/expiração em snapshot; não há 2FA ou recuperação ativa. Ver [ADR 0011](../DECISOES/0011-hardening-operacional.md).
+
+## Identidade operacional — tarefa 05
+
+A seção de propostas anterior descreve o estado histórico. A implementação em `Services/Identity/AccountService`, `RequireActiveAccount`, `UserPolicy` e `VaultPolicy` separa usuário ativo, administrador da instância e titular/editor/leitor do cofre. O login normaliza e-mail e exige conta ativa; sessão persistida carrega `credential_epoch` e é rejeitada quando a geração muda. Desativação e recuperação revogam sessões, tokens de reset antigos e publicação pendente; reativação não restaura sessões antigas. O journal revalida o ator sob lock na preparação/publicação e o arquivamento exige geração atual. Não há cadastro público, MFA ou tokens de recuperação nesta etapa; o operador confiável usa o procedimento CLI da ADR 0004. A transferência exige titular atual, senha e editor ativo já vinculado. Ver matriz de acesso e Runbook. Homologação ainda não concluída.

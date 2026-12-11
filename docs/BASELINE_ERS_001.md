@@ -223,3 +223,7 @@ A visão de 07/12/2026 inclui [RP-07/MOB-01–05](MOBILE/CLIENTE_ANDROID.md), cl
 ### Rastreabilidade complementar — 00A
 
 A [ADR 0014](DECISOES/0014-fundacao-design-system.md) formaliza o Design System próprio para a fundação das jornadas existentes, sem redefinir RF/RNF/CX ou promover sua homologação. Tokens, temas, estado, navegação responsiva e controles compõem evidência parcial de UX; ver [testes visuais](DESIGN/TESTES_VISUAIS.md) e consultar CI no SHA exato. T08 continua dependente de jornadas integradas, tecnologias assistivas, zoom e evidências posteriores.
+
+### Atualização da tarefa 05 — 11/12/2026
+
+Tarefa 05: D01 (ADR 0013) materializada em contas ativas/inativas, papel global explícito, espaço pessoal único e transferência restrita. CX-RF-01/04/05/06/09 e CX-RNF-01/02/03/13: implementação candidata; T01/T02 e RP-01 ainda sujeitos à evidência integral. IDs/prioridades preservados.

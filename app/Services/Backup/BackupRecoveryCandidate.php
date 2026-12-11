@@ -21,18 +21,21 @@ final class BackupRecoveryCandidate
 
     public const BASELINE_MIGRATIONS = [...self::JOURNAL_MIGRATIONS, '2026_12_11_000002_allow_legacy_baseline'];
 
+    public const IDENTITY_MIGRATIONS = [...self::BASELINE_MIGRATIONS, '2026_12_11_000003_add_account_identity'];
+
     public static function create(string $commit, int $postgresMajor, array $entries, array $core, string $logicalHash): array
     {
         $inventory = BackupManifest::create($commit, $postgresMajor, $entries);
         self::require(preg_match('/\A[0-9a-f]{64}\z/', $logicalHash) === 1);
         $migrations = $core['migrations'] ?? null;
-        self::require(in_array($migrations, [self::MIGRATIONS, self::JOURNAL_MIGRATIONS, self::BASELINE_MIGRATIONS], true));
+        self::require(in_array($migrations, [self::MIGRATIONS, self::JOURNAL_MIGRATIONS, self::BASELINE_MIGRATIONS, self::IDENTITY_MIGRATIONS], true));
         $journal = $migrations !== self::MIGRATIONS;
-        $baseline = $migrations === self::BASELINE_MIGRATIONS;
-        $types = self::validateCore($inventory['entries'], $core, $journal, $baseline);
+        $identity = $migrations === self::IDENTITY_MIGRATIONS;
+        $baseline = $identity || $migrations === self::BASELINE_MIGRATIONS;
+        $types = self::validateCore($inventory['entries'], $core, $journal, $baseline, $identity);
 
         return [
-            'format_version' => $baseline ? 4 : ($journal ? 3 : 2),
+            'format_version' => $identity ? 5 : ($baseline ? 4 : ($journal ? 3 : 2)),
             'state' => 'complete',
             'inventory' => $inventory,
             'logical_sha256' => $logicalHash,
@@ -47,9 +50,9 @@ final class BackupRecoveryCandidate
     }
 
     /** Valida o modelo efetivamente persistido, sem inferir grupos ou ACL futura. */
-    private static function validateCore(array $entries, array $core, bool $journal, bool $baseline): array
+    private static function validateCore(array $entries, array $core, bool $journal, bool $baseline, bool $identity): array
     {
-        self::require(count($core) === 6);
+        self::require(count($core) === ($identity ? 7 : 6));
         $users = self::index($core['users'] ?? null);
         $vaults = self::index($core['vaults'] ?? null);
         $notes = self::index($core['notes'] ?? null);
@@ -59,8 +62,24 @@ final class BackupRecoveryCandidate
         foreach ($users as $user) {
             self::require(is_int($user['id']) && $user['id'] > 0);
         }
+        if ($identity) {
+            $spaces = $core['spaces'] ?? null;
+            self::require(is_array($spaces) && array_is_list($spaces) && count($spaces) === count($users));
+            $seenSpaces = [];
+            foreach ($spaces as $space) {
+                self::require(is_array($space) && is_int($space['user_id'] ?? null) && isset($users[$space['user_id']]) && ! isset($seenSpaces[$space['user_id']]));
+                $seenSpaces[$space['user_id']] = true;
+            }
+            foreach ($users as $user) {
+                self::require(is_bool($user['is_active'] ?? null) && is_bool($user['is_instance_admin'] ?? null)
+                    && is_int($user['credential_epoch'] ?? null) && $user['credential_epoch'] >= 0);
+            }
+        }
         foreach ($vaults as $vault) {
             self::require(is_int($vault['id']) && $vault['id'] > 0 && is_int($vault['owner_id'] ?? null) && isset($users[$vault['owner_id']]));
+            if ($identity) {
+                self::require($users[$vault['owner_id']]['is_active']);
+            }
         }
         $members = $core['members'] ?? null;
         self::require(is_array($members) && array_is_list($members));

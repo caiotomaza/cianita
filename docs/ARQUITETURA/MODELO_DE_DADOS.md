@@ -143,3 +143,7 @@ Migration incremental `2026_12_11_000001_harden_note_journal`: vault.authorizati
 ### Baseline de legado
 
 A operação de journal `baseline` é COMMITTED e preserva versão lógica, título, UUID, cofre, timestamps e estado arquivado; base_version = version >= 1, autor/epoch/request_id nulos para não inventar autoria. O objeto legado permanece no caminho anterior e deve corresponder ao hash da baseline. O ponteiro muda em transação de lote; objetos novos são imutáveis e o marcador de migração protege commit incerto. Ver [ADR 0002](../DECISOES/0002-consistencia-de-notas.md) e [backup](../INFRAESTRUTURA/BACKUP_E_RESTAURACAO.md).
+
+## Identidade e espaço pessoal (schema core-v4)
+
+A migração `2026_12_11_000003_add_account_identity` acrescenta `users.is_active`, `is_instance_admin`, `credential_epoch` (não negativo), índice único de e-mail normalizado, e `personal_spaces(user_id)` como PK/FK restritiva. O backfill cria uma linha por conta existente; trigger garante criação junto ao usuário. Cofres pessoais são derivados de `vaults.owner_id`, cuja FK PostgreSQL passa a RESTRICT. Não muda IDs, autoria, concessões ou arquivos; transferência explícita muda apenas titular e geração. Contas antigas permanecem ativas sem elevação automática. Migração invalida sessões/tokens antigos. Colisão de e-mail normalizado bloqueia o DDL; não corrige identidades por inferência. Rollback operacional requer backup pareado anterior, restaurado em projeto independente com build compatível; não executar down destrutivo. Não há modelo de espaço coletivo nesta tarefa.

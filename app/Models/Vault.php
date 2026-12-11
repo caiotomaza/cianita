@@ -35,6 +35,10 @@ class Vault extends Model
 
     public function scopeVisibleTo(Builder $query, User $user): Builder
     {
+        if (! $user->activeNow()) {
+            return $query->whereRaw('1 = 0');
+        }
+
         return $query->where(function (Builder $query) use ($user): void {
             $query->where('owner_id', $user->getKey())
                 ->orWhereHas('members', fn (Builder $members) => $members->whereKey($user->getKey())

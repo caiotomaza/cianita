@@ -19,7 +19,7 @@ from smoke_http import Session, await_http, provision  # noqa: E402
 
 TABLES = ("users", "password_reset_tokens", "sessions", "cache", "cache_locks",
           "jobs", "job_batches", "failed_jobs", "vaults", "vault_user", "notes",
-          "note_revisions", "migrations")
+          "note_revisions", "migrations", "personal_spaces")
 PORTS = {"source": 18080, "target": 18081, "failure": 18082}
 PROJECTS = {}
 PHASE = "preflight"
@@ -150,7 +150,8 @@ def state(kind):
     digest.update(seq.encode())
     core = json.loads(sql(kind, """SELECT json_build_object(
         'migrations',(SELECT json_agg(migration ORDER BY migration) FROM migrations),
-        'users',(SELECT COALESCE(json_agg(t ORDER BY id),'[]'::json) FROM (SELECT id FROM users) t),
+        'users',(SELECT COALESCE(json_agg(t ORDER BY id),'[]'::json) FROM (SELECT id,is_active,is_instance_admin,credential_epoch FROM users) t),
+        'spaces',(SELECT COALESCE(json_agg(t ORDER BY user_id),'[]'::json) FROM personal_spaces t),
         'vaults',(SELECT COALESCE(json_agg(t ORDER BY id),'[]'::json) FROM (SELECT id,owner_id FROM vaults) t),
         'members',(SELECT COALESCE(json_agg(t ORDER BY vault_id,user_id),'[]'::json)
           FROM (SELECT vault_id,user_id,role FROM vault_user) t),

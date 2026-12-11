@@ -83,10 +83,26 @@ def artifact_name(kind):
     return "backup-" + kind + "-" + os.environ["GITHUB_RUN_ID"] + "-" + os.environ["GITHUB_RUN_ATTEMPT"]
 
 
+def producer_failed(kind, jobs):
+    """Somente a tentativa atual; um produtor terminado sem sucesso não publicará o artefato."""
+    producer = {
+        "recipient": "backup-restore",
+        "encrypted": "backup-capture",
+        "post-recipient": "legacy-post-restore",
+        "post-migration": "backup-restore",
+    }[kind]
+    matches = [job for job in jobs if job.get("name") == producer]
+    check(len(matches) <= 1, "Produtor ambíguo na tentativa atual.")
+    return bool(matches and matches[0].get("status") == "completed"
+                and matches[0].get("conclusion") not in (None, "success"))
+
+
 def wait_artifact(kind, expected_files, destination):
     """Artefato imutável do mesmo run; conferir digest do ZIP antes de extrair."""
     base = "/repos/" + os.environ["GITHUB_REPOSITORY"] + "/actions"
     endpoint = base + "/runs/" + os.environ["GITHUB_RUN_ID"] + "/artifacts?per_page=100"
+    jobs_endpoint = (base + "/runs/" + os.environ["GITHUB_RUN_ID"] + "/attempts/"
+                     + os.environ["GITHUB_RUN_ATTEMPT"] + "/jobs?per_page=100")
     deadline = time.monotonic() + 1800
     while time.monotonic() < deadline:
         try:
@@ -112,6 +128,15 @@ def wait_artifact(kind, expected_files, destination):
                     save(destination / name, archive.read(name))
             print("Transferência autenticada no run e digest verificado: " + kind, flush=True)
             return
+        # Consultar a tentativa exata somente se o artefato ainda não existe.
+        # Se a API estiver indisponível, preservar o timeout e a validação normal.
+        try:
+            raw_jobs, _ = run("gh", "api", jobs_endpoint, timeout=30)
+        except (RuntimeError, subprocess.SubprocessError):
+            pass
+        else:
+            check(not producer_failed(kind, json.loads(raw_jobs)["jobs"]),
+                  "Produtor do artefato terminou sem sucesso nesta tentativa: " + kind)
         time.sleep(5)
     raise RuntimeError("Timeout do intercâmbio entre runners.")
 
@@ -186,16 +211,26 @@ def capture_job():
         commit = op.git_commit()
         app_key = read_key(ROOT / ".env")
         schema = select_schema(migration_digest(ROOT / "database/migrations"))
-        PHASE = "fixture"
+        PHASE = "fixture-db-redis"
         lab.start_db("source")
+        PHASE = "fixture-migrations"
         lab.app_run("source", "php", "artisan", "migrate", "--force")
+        PHASE = "fixture-http-start"
         lab.start_app("source")
+        PHASE = "fixture-http-accounts-notes"
         accounts, path, archived, legacy, owner = lab.fixture("source")
+        PHASE = "fixture-identity"
+        # Fixture de identidade sem senha utilizável; não pertence a cofre.
+        lab.sql("source", "INSERT INTO users(name,email,password,is_active,is_instance_admin,credential_epoch) VALUES ('Fixture desativada','backup-disabled@example.invalid','not-a-password-hash',false,false,7);")
+        lab.sql("source", "UPDATE users SET is_instance_admin=true WHERE email='backup-revoked@example.invalid';")
+        check(lab.sql("source", "SELECT count(*) FROM users u JOIN personal_spaces s ON s.user_id=u.id WHERE NOT u.is_active AND u.credential_epoch=7;") == "1", "Fixture de identidade incompleta.")
+        PHASE = "fixture-lock"
         # O lock do servidor deve sobreviver ao exec do FrankenPHP.
         lab.compose("source", "run", "--rm", "--no-deps", "-T", "--entrypoint",
                     "/usr/local/bin/cianita-backup-guard", "app", "capture", failure=True, timeout=20)
         print("Lock exclusivo recusado com servidor HTTP ativo.", flush=True)
         lab.compose("source", "stop", "app")
+        PHASE = "fixture-inventory"
         before = original_state()
         instance = op.Instance(SOURCE, commit, app_key)
         PHASE = "concurrency"
@@ -575,13 +610,22 @@ def main():
     if action == "recipient":
         key_setup()
         return
+    failed = False
     try:
         {"capture": capture_job, "restore": restore_job, "post-restore": post_restore_job}[action]()
+    except BaseException:
+        failed = True
+        raise
     finally:
         # Se a transferência falhou antes de .env, não há projeto criado.
         if (ROOT / ".env").is_file():
             for kind in reversed(tuple(lab.PROJECTS)):
-                lab.compose(kind, "down", timeout=90)
+                try:
+                    lab.compose(kind, "down", timeout=90)
+                except (RuntimeError, subprocess.SubprocessError):
+                    if not failed:
+                        raise
+                    print("Limpeza do projeto sintético falhou; preservada a falha primária.", file=sys.stderr)
         # Runner descartável; remover apenas chaves/configuração sintética local da transferência.
         if action in ("restore", "post-restore"):
             (ROOT / ".env").unlink(missing_ok=True)

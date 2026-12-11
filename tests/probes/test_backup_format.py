@@ -16,6 +16,29 @@ from backup_format import (BackupError, create_manifest, inventory, publish, rea
 from backup_schema import SCHEMAS, migration_digest, schema_digest, schema_matches, select_schema
 
 
+class BackupTransferTest(unittest.TestCase):
+    def test_failed_producer_stops_only_its_own_exchange(self):
+        from backup_operational_probe import producer_failed
+
+        jobs = [
+            {"name": "backup-capture", "status": "completed", "conclusion": "failure"},
+            {"name": "backup-restore", "status": "in_progress", "conclusion": None},
+            {"name": "legacy-post-restore", "status": "completed", "conclusion": "success"},
+        ]
+        self.assertTrue(producer_failed("encrypted", jobs))
+        self.assertFalse(producer_failed("recipient", jobs))
+        self.assertFalse(producer_failed("post-migration", jobs))
+        self.assertFalse(producer_failed("post-recipient", jobs))
+        self.assertFalse(producer_failed("encrypted", []))
+        for outcome in ("cancelled", "timed_out", "skipped"):
+            with self.subTest(outcome=outcome):
+                self.assertTrue(producer_failed("post-migration", [
+                    {"name": "backup-restore", "status": "completed", "conclusion": outcome},
+                ]))
+        with self.assertRaises(RuntimeError):
+            producer_failed("encrypted", [jobs[0], jobs[0]])
+
+
 class BackupFormatTest(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -162,7 +185,7 @@ class BackupFormatTest(unittest.TestCase):
             read_secret(key)
 
     def test_schema_registry_is_explicit_and_extensible(self):
-        self.assertEqual(self.schema["id"], "core-v3")
+        self.assertEqual(self.schema["id"], "core-v4")
         with self.assertRaises(BackupError):
             select_schema("0" * 64)
         future = dict(self.schema, migrations_sha256="f" * 64)

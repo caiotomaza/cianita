@@ -19,6 +19,7 @@ type Note = NoteSummary & { body: string };
 type Envelope<T> = { data: T };
 
 const csrfToken = document.querySelector<HTMLMetaElement>('meta[name="csrf-token"]')?.content ?? '';
+const instanceAdmin = document.querySelector<HTMLMetaElement>('meta[name="cianita-admin"]')?.content === '1';
 const accountId = document.querySelector<HTMLMetaElement>('meta[name="cianita-account"]')?.content ?? '';
 const { preference, persistenceAvailable, setPreference } = useTheme(accountId);
 const requestLifetime = new AbortController();
@@ -381,6 +382,9 @@ onUnmounted(() => {
             <p v-if="suspendedDraft" class="helper">Rascunho oculto em memória, sem recuperação disponível. Sair ou recarregar a página pode perdê-lo.</p>
             <div class="sidebar-bottom">
                 <span class="sidebar-version">Cianita · base inicial</span>
+                <a v-if="currentVault?.access_origin === 'owned'" :href="'/vaults/' + currentVault.id + '/transfer'"
+                    @click="(event) => { if (busy || !canDiscard()) event.preventDefault(); }">Transferir titularidade</a>
+                <a v-if="instanceAdmin" href="/admin/accounts" @click="(event) => { if (busy || !canDiscard()) event.preventDefault(); }">Administração da instância</a>
                 <form method="post" action="/logout" @submit="submitLogout">
                     <input type="hidden" name="_token" :value="csrfToken">
                     <button type="submit" class="logout" :disabled="busy">Sair da conta</button>

@@ -1,9 +1,12 @@
 <?php
 
+use App\Http\Controllers\AccountAdminController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\NoteController;
 use App\Http\Controllers\VaultController;
+use App\Http\Controllers\VaultTransferController;
 use App\Http\Middleware\PreventPrivateResponseCaching;
+use App\Http\Middleware\RequireActiveAccount;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function (): void {
@@ -15,8 +18,21 @@ Route::middleware('guest')->group(function (): void {
 Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])
     ->middleware('auth')->name('logout');
 
-Route::middleware('auth')->group(function (): void {
+Route::middleware(['auth', RequireActiveAccount::class])->group(function (): void {
     Route::view('/', 'app')->middleware(PreventPrivateResponseCaching::class)->name('app');
+
+    Route::get('/vaults/{vault}/transfer', [VaultTransferController::class, 'create'])
+        ->middleware(PreventPrivateResponseCaching::class)->name('vaults.transfer');
+    Route::post('/vaults/{vault}/transfer', [VaultTransferController::class, 'store'])
+        ->middleware([PreventPrivateResponseCaching::class, 'throttle:5,1'])->name('vaults.transfer.store');
+
+    Route::prefix('admin')->middleware([PreventPrivateResponseCaching::class, 'throttle:30,1'])->group(function (): void {
+        Route::get('/accounts', [AccountAdminController::class, 'index'])->name('admin.accounts');
+        Route::post('/accounts', [AccountAdminController::class, 'store'])->name('admin.accounts.store');
+        Route::put('/accounts/{account}', [AccountAdminController::class, 'update'])->whereNumber('account')->name('admin.accounts.update');
+        Route::post('/accounts/{account}/deactivate', [AccountAdminController::class, 'deactivate'])->whereNumber('account')->name('admin.accounts.deactivate');
+        Route::post('/accounts/{account}/reactivate', [AccountAdminController::class, 'reactivate'])->whereNumber('account')->name('admin.accounts.reactivate');
+    });
 
     Route::prefix('api')->middleware(PreventPrivateResponseCaching::class)->group(function (): void {
         Route::get('/vaults', [VaultController::class, 'index']);

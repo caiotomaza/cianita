@@ -91,7 +91,7 @@ A pesquisa não é especificação de requisitos, aprovação de D01–D08, obri
 - [ADR 0001 — monólito modular](DECISOES/0001-monolito-modular.md) — aceita.
 - [ADR 0002 — consistência DB/filesystem](DECISOES/0002-consistencia-de-notas.md) — decisão experimental em validação, não homologada.
 - [ADR 0003 — API e integração](DECISOES/0003-api-e-eventos.md) — proposta.
-- [ADR 0004 — identidade, espaço pessoal e titularidade](DECISOES/0004-identidade-e-espacos.md) — proposta D01, não aprovada.
+- [ADR 0004 — identidade, espaço pessoal e titularidade](DECISOES/0004-identidade-e-espacos.md) — D01 decidido na ADR 0013; identidade operacional em validação (05).
 - [ADR 0005 — caminhos lógicos e árvore](DECISOES/0005-caminhos-logicos.md) — proposta, não aprovada.
 - [ADR 0006 — ACL de cofre e pasta](DECISOES/0006-acl-cofres-pastas.md) — proposta D02, não aprovada.
 - [Atribuições e licenças de terceiros](THIRD_PARTY.md).

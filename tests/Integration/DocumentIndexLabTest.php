@@ -114,6 +114,7 @@ class DocumentIndexLabTest extends TestCase
             DB::transaction(function () use ($owner, $viewer, $outsider, $vault, $other): void {
                 DB::table('vault_user')->whereIn('vault_id', [$vault->id, $other->id])->delete();
                 DB::table('vaults')->whereIn('id', [$vault->id, $other->id])->delete();
+                DB::table('personal_spaces')->whereIn('user_id', [$owner->id, $viewer->id, $outsider->id])->delete();
                 DB::table('users')->whereIn('id', [$owner->id, $viewer->id, $outsider->id])->delete();
             });
         }

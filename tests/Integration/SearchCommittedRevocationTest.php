@@ -66,6 +66,7 @@ class SearchCommittedRevocationTest extends TestCase
                 Note::query()->whereKey($note->id)->where('vault_id', $vault->id)->forceDelete();
                 DB::table('vault_user')->where('vault_id', $vault->id)->where('user_id', $actor->id)->delete();
                 DB::table('vaults')->where('id', $vault->id)->where('owner_id', $owner->id)->delete();
+                DB::table('personal_spaces')->whereIn('user_id', [$owner->id, $actor->id])->delete();
                 DB::table('users')->whereIn('id', [$owner->id, $actor->id])->delete();
             });
         }

@@ -2,7 +2,7 @@
 FROM node:22-bookworm-slim@sha256:e9f565d32859f0cbfb52125eafe8be39390f24dac302dc3cdf566e8ba3ab21ee AS frontend
 WORKDIR /app
 COPY package.json package-lock.json ./
-RUN npm ci --no-audit --no-fund
+RUN node --version && npm ci --engine-strict --no-audit --no-fund
 COPY resources ./resources
 COPY public ./public
 COPY vite.config.ts tsconfig.json ./
@@ -14,8 +14,19 @@ RUN install-php-extensions pdo_pgsql pdo_sqlite intl zip opcache pcntl redis mbs
 FROM php-base AS dependencies
 WORKDIR /app
 COPY --from=composer:2@sha256:ca11f643d7791ebdd90a34fc20caf11380d434007ae539a9ea75cd9212e13dca /usr/bin/composer /usr/local/bin/composer
-COPY . /app
-RUN composer install --no-dev --prefer-dist --no-interaction --no-progress --no-scripts --optimize-autoloader
+COPY composer.json composer.lock artisan LICENSE ./
+COPY app ./app
+COPY bootstrap ./bootstrap
+COPY config ./config
+COPY database ./database
+COPY lang ./lang
+COPY resources ./resources
+COPY routes ./routes
+COPY public ./public
+COPY docs/THIRD_PARTY.md ./docs/THIRD_PARTY.md
+RUN php -v && composer validate --strict --no-check-publish \
+    && composer install --no-dev --prefer-dist --no-interaction --no-progress --no-scripts --optimize-autoloader \
+    && composer check-platform-reqs --no-dev
 
 FROM php-base AS runtime
 WORKDIR /app

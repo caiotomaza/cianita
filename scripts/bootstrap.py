@@ -114,9 +114,9 @@ def read_key(path):
     return value
 
 
-def validate_config(config, key):
+def validate_config(config, key, project=PROJECT):
     try:
-        require(config["name"] == PROJECT, "Projeto Compose inesperado.")
+        require(config["name"] == project, "Projeto Compose inesperado.")
         services = config["services"]
         for name in ("app", "worker"):
             env = services[name]["environment"]
@@ -147,7 +147,7 @@ def validate_config(config, key):
                     and mounts[0].get("source") == source and mounts[0].get("target") == target,
                     "Volume Compose inesperado; não prosseguir.")
             volume = config["volumes"][source]
-            require(volume.get("name") == f"{PROJECT}_{source}" and not volume.get("external"),
+            require(volume.get("name") == f"{project}_{source}" and not volume.get("external"),
                     "Volume externo ou namespace inesperado.")
         require(not any(services[n].get("ports") for n in ("db", "redis", "worker")),
                 "Portas privadas não podem ser publicadas.")

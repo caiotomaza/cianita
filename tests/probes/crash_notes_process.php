@@ -347,14 +347,22 @@ function testJournalDatabaseConstraints(): void
     requireState($writer->read(Note::findOrFail($note->id)) === 'Original', 'constraints preservam versao anterior');
 }
 
-testNewNoteCut();
-testUpdateCut('after_file_write');
-testUpdateCut('before_commit');
-testUpdateCut('after_commit');
-testUpdateCut('before_file_write');
-testConcurrentEditors();
-testRevocationBetweenPrepareAndPublication();
-testRevocationLockDuringPublication();
-testJournalDatabaseConstraints();
+try {
+    testNewNoteCut();
+    testUpdateCut('after_file_write');
+    testUpdateCut('before_commit');
+    testUpdateCut('after_commit');
+    testUpdateCut('before_file_write');
+    testConcurrentEditors();
+    testRevocationBetweenPrepareAndPublication();
+    testRevocationLockDuringPublication();
+    testJournalDatabaseConstraints();
 
-fwrite(STDOUT, "APROVADO: SIGKILL real em criacao, escrita, pre-commit, pos-commit, objeto ausente, dois editores reais, revoke/regrant, constraints PG e reconciliacao repetida.\n");
+    fwrite(STDOUT, "APROVADO: SIGKILL real em criacao, escrita, pre-commit, pos-commit, objeto ausente, dois editores reais, revoke/regrant, constraints PG e reconciliacao repetida.\n");
+    exit(0);
+} catch (Throwable $error) {
+    // O handler global Laravel pode imprimir a exceção sem exit code não-zero.
+    // Não deixar uma invariante violada parecer aprovada, nem imprimir SQL.
+    fwrite(STDERR, "FALHA: invariante do ensaio de journal nao confirmada.\n");
+    exit(1);
+}

@@ -249,7 +249,9 @@ jobs:
           CIANITA_CRASH_TEST: '1'
         run: |
           php artisan migrate --force
-          php tests/probes/crash_notes_process.php
+          set -o pipefail
+          php tests/probes/crash_notes_process.php | tee /tmp/cianita-journal-probe.log
+          grep -q '^APROVADO: SIGKILL real' /tmp/cianita-journal-probe.log
 
   preview-sandbox-probe:
     runs-on: ubuntu-24.04

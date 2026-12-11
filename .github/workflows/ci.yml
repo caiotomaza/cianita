@@ -33,7 +33,8 @@ jobs:
           composer check-platform-reqs --lock
           python3 -m unittest discover -s tests/probes -p test_bootstrap.py
           python3 -m unittest discover -s tests/probes -p test_backup_format.py
-          sh -n docker/storage-guard.sh docker/backup-guard.sh
+          sh -n docker/storage-guard.sh
+          sh -n docker/backup-guard.sh
       - name: Instalar dependências PHP travadas
         run: |
           composer install --no-interaction --prefer-dist --no-progress

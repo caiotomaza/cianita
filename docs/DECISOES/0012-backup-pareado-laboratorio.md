@@ -21,3 +21,7 @@ Destino com DB vazio, Redis e storage novos; validar manifesto antes de restore,
 ## Evidência, riscos e reversão
 
 Unit BackupRecoveryCandidateTest, bridge CLI restrita ao teste e backup_probe.py no job Docker; verificar resultado efetivo no SHA da PR. Tempos observados de captura/restore total do ensaio são medidas de laboratório, não RPO/RTO. Nenhuma migration de aplicação, rota, modelo ou mudança de dependência. Reverter por PR não apaga volumes; git revert não restaura DB/FS. Restore em host físico limpo, cópia off-host, criptografia/retention, crash/disco cheio, upgrade entre versões reais, backup/restore de acervo/ACL/MFA e metas RPO/RTO acordadas/medidas permanecem bloqueadores #4. Não liberar dados importantes, fechar issue ou homologar.
+
+## Evolução operacional — tarefa 02
+
+O [ADR 0016](0016-backup-operacional.md) introduz o envelope autenticado v3, guard de runtime e comandos manuais de laboratório. Mantém o contrato v2 como validação interna do núcleo atual e o ensaio anterior como regressão. Não converter esta evidência histórica em restore físico ou upgrade homologado.

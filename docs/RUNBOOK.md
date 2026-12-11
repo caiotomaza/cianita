@@ -1,6 +1,6 @@
 # Runbook operacional — Cianita
 
-> **Estado: alpha — uso de laboratório.** Este documento é o ponto de entrada operacional e remete aos procedimentos especializados. Não há backup/restauração implementados e validados, deploy de produção, política operacional de RPO/RTO ou reversão de migrações comprovada.
+> **Estado: alpha — uso de laboratório.** Este documento é o ponto de entrada operacional e remete aos procedimentos especializados. Backup/restore manual do núcleo em validação de laboratório; não há deploy de produção, RPO/RTO físicos ou upgrade entre builds comprovados.
 
 ## Ambientes e fontes
 
@@ -8,7 +8,7 @@
 - [Topologia Docker e redes](INFRAESTRUTURA/TOPOLOGIA_DOCKER.md): contêineres, portas e volumes.
 - [Configuração e segredos](INFRAESTRUTURA/CONFIGURACAO_E_SEGREDOS.md): `.env`, `APP_KEY`, permissões e acesso.
 - [Operação e incidentes](INFRAESTRUTURA/OPERACAO_E_INCIDENTES.md): diagnóstico, evidência e interrupção segura.
-- [Backup e restauração](INFRAESTRUTURA/BACKUP_E_RESTAURACAO.md): **especificação proposta**, não procedimento homologado.
+- [Backup e restauração](INFRAESTRUTURA/BACKUP_E_RESTAURACAO.md): procedimento manual do núcleo em laboratório, não homologado em produção.
 - [Observabilidade](INFRAESTRUTURA/OBSERVABILIDADE.md): estado atual e controles planejados.
 - [Gates de release](DESENVOLVIMENTO/DEFINICAO_DE_PRONTO.md): critérios para promover versões.
 
@@ -122,3 +122,7 @@ Não cadastrar tokens ou destinos reais nem abrir egress/proxy. Unit: `vendor/bi
 ## Bootstrap e atualização — tarefa 01
 
 Com DB/Redis disponíveis, `docker compose run --rm --no-deps app php artisan cianita:bootstrap` inspeciona o estado sem migrar. `--initial` exige estado novo; retorno não zero bloqueia sequência. Instância existente: preservar dados e configuração, revisar migrations e exigir plano de recuperação com backup/restore validado antes de autorizar upgrade. Falta de `.env`/chave ou divergência DB/storage: interromper e recuperar a configuração e o par de dados originais, sem regenerar chaves ou apagar volumes. Ver [procedimento](INFRAESTRUTURA/IMPLANTACAO_E_AMBIENTES.md) e [ADR 0015](DECISOES/0015-bootstrap-seguro.md).
+
+## Backup operacional — tarefa 02
+
+Seguir [procedimento](INFRAESTRUTURA/BACKUP_E_RESTAURACAO.md) e [ADR 0016](DECISOES/0016-backup-operacional.md). Em falha: preservar origem parada, snapshots completos e volumes; investigar fase/exit code, lock e marcador de destino. Nunca retirar `.cianita-restore-incomplete` para tentar reparar, nem apagar volume/órfão ou regenerar APP_KEY. Um destino parcial é inelegível; novo ensaio somente em outro projeto vazio. Registro JSON redigido do CLI, run/job e SHA são evidências; sem anexar manifestos, dumps ou segredos em logs. Nenhuma abertura automática de HTTP depois de restore; operador valida revogações posteriores, configuração e smoke em laboratório antes de iniciar tráfego. Não testar em host real pré-alpha.

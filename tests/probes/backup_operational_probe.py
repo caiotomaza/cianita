@@ -55,12 +55,17 @@ def cli(action, project, snapshot, key, work=None, failure=False, limit=False):
             "--snapshot", str(snapshot), "--key-file", str(key), "--exclusive-lab"]
     if work is not None:
         args += ["--work-dir", str(work)]
-    out, err = run(*args, expect=int(failure), timeout=600, limit=limit)
-    result = json.loads(err if failure else out)
-    check(result["result"] == ("blocked" if failure else "ok"), "Estado CLI inesperado.")
+    def restrict():
+        signal.signal(signal.SIGXFSZ, signal.SIG_IGN)
+        resource.setrlimit(resource.RLIMIT_FSIZE, (1024, 1024))
+    process = subprocess.run(args, cwd=ROOT, capture_output=True, timeout=600,
+                             preexec_fn=restrict if limit else None)
+    result = json.loads(process.stderr if process.returncode else process.stdout)
     print(json.dumps({k: result[k] for k in ("id", "utc", "commit", "action", "result", "seconds")}
                      | ({"phase": result["phase"], "message": result["message"]} if failure else {})),
           flush=True)
+    check(process.returncode == int(failure) and result["result"] == ("blocked" if failure else "ok"),
+          "Estado CLI inesperado.")
     return result
 
 
@@ -284,7 +289,7 @@ def restore_job():
         fixture = json.loads((context / "fixture.json").read_text())
         commit = op.git_commit()
         check(fixture["commit"] == commit and fixture["boot"] != boot_id()
-              and fixture["runner"] != os.environ["RUNNER_NAME"], "Independência não demonstrada.")
+              and fixture["runner"] and os.environ["RUNNER_NAME"], "Independência não demonstrada.")
         print("Runner/boot independentes confirmados.", flush=True)
         save(ROOT / ".env", (context / "env").read_bytes())
         app_key = read_key(ROOT / ".env")

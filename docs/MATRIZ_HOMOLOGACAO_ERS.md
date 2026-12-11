@@ -130,3 +130,7 @@ A [fundação visual](DESIGN/README.md) acrescenta testes de contraste, temas, e
 ## Evidência complementar — tarefa 01
 
 RNF-03/04/05/10/11, CX-RNF-02/03/04/06/11 e T04/T09: [ADR 0015](DECISOES/0015-bootstrap-seguro.md), validação de plataforma, contexto Docker e preservação sintética no preflight; conferir CI final. Não alterar classificação de requisitos, não declarar restore/upgrade ou host físico homologados.
+
+## Evidência complementar — tarefa 02
+
+RF-13, RNF-03/07/10, CX-RNF-09/10/11, T04/T07/T09: comandos operacionais e guard de captura/restore do núcleo, manifesto HMAC e schema registrado, ensaio de falhas e restore entre runners (ADR 0016). Status de verificação condicionado ao SHA e logs dos dez jobs; preservar PARCIAL enquanto faltar evidência crítica. Não confundir ponto recuperado sintético com RPO/RTO físico, nem mesmo commit com upgrade entre builds. #4 permanece para acervo ampliado, política de retenção, destino físico e homologação.

@@ -1,6 +1,6 @@
 # Backup, exportação e restauração
 
-**Bloqueador:** [#4 — backup consistente e restore testado](https://github.com/caiotomaza/cianita/issues/4). **Não há rotina automatizada nem procedimento de desastre verificado** na alpha. Este documento é uma **especificação operacional proposta**, não função já disponível.
+**Bloqueador:** [#4 — backup consistente e restore testado](https://github.com/caiotomaza/cianita/issues/4). A tarefa 02 introduz rotina manual de laboratório para o núcleo, com aceite condicionado à CI e sem homologação de produção. As seções históricas de PoC abaixo não representam o novo comando. O procedimento vigente está na seção final.
 
 ## Distinguir operações
 
@@ -89,3 +89,55 @@ Manifesto portátil candidato contém apenas caminhos lógicos, bytes e metadado
 ## Política de recuperação vigente (tarefa 00)
 
 [ADR 0013](../DECISOES/0013-baseline-e-politica-alpha.md) exige backup pareado e restore independente em segundo ambiente descartável antes da alpha, com prova de independência; dois projetos no mesmo runner não bastam. Preservar notas, originais, revisões e autoria; sem expurgo automático primário. Engenharia mede recuperação e propõe limites/retenção, operador define RPO/RTO reais e valida destino físico após publicação. Sem rotina operacional homologada ou autorização de migração destrutiva.
+
+## Procedimento operacional do núcleo — tarefa 02
+
+**Somente CI/VM Linux descartável, dados sintéticos, operador exclusivo e Docker Compose local confiável.** Não executar em máquina pessoal/NAS/VPS persistente pré-alpha. Este procedimento não substitui a homologação de upgrade, RPO/RTO físico, acervo futuro ou o gate alpha. O contrato foi especificado no [ADR 0016](../DECISOES/0016-backup-operacional.md).
+
+### Preparação e segregação de segredos
+
+Confirmar checkout limpo e SHA exato, projeto padrão ou nome `cianita-*`, sem override de Compose, volumes locais nomeados, PostgreSQL 17 pinado e `.env` regular com permissão 0600. O runtime de origem deve ter sido criado com a imagem deste SHA, guard ativo e mesma configuração efetiva; não reconstruir ou recriar instância com dados reais para satisfazer esse pré-requisito. Em laboratório novo:
+
+```bash
+docker compose build --build-arg CIANITA_SOURCE_SHA="$(git rev-parse HEAD)" app
+```
+
+O operador prepara um diretório de destino privado (0700) fora do storage/volume e do checkout, exceto `.artifacts/backups/` protegido; e um diretório **separado** de segredos (0700) fora do checkout. Criar **uma única vez**, por instalação/política de chaves, uma chave HMAC de 32 bytes aleatórios, em arquivo regular 0600 sem links. Exemplo em um laboratório com diretórios já preparados:
+
+```bash
+umask 077
+(set -C; openssl rand 32 > /caminho/segredos/backup.key)
+```
+
+Não substituir chave existente. Guardar cópia recuperável de `.env`/APP_KEY e chave de backup em canal separado protegido, com acesso mínimo e recuperação testada; não incluí-las no snapshot nem em logs. A chave HMAC autentica o manifesto, **não criptografa** o snapshot. Escolher destino em volume/mídia protegida por criptografia e armazenamento externo conforme política do operador; não enviar snapshot em claro a terceiros. O teste CI usa CMS AES-256-GCM com certificado efêmero no segundo runner e pacote de configuração sintético separado. Não reutilizar credenciais de teste em uso real.
+
+### Captura, verificação e restauração
+
+Com a origem de laboratório em execução, drenar filas, suspender schedulers/automação externos e garantir operador exclusivo. O script para app/worker e verifica ausência de outros escritores e mounts, conexões PostgreSQL, rede e fila; o guard mantém lock exclusivo no volume. A origem permanece parada ao término ou falha; não reiniciar automaticamente. PostgreSQL/Redis permanecem disponíveis para captura. O procedimento não protege contra Docker/root deliberadamente fora da fronteira, alterações diretas de DB/FS ou imagem adulterada.
+
+```bash
+python3 scripts/backup.py capture --exclusive-lab --project cianita \
+  --snapshot /caminho/backups/snapshot-001 --key-file /caminho/segredos/backup.key
+python3 scripts/backup.py verify --exclusive-lab --project cianita \
+  --snapshot /caminho/backups/snapshot-001 --key-file /caminho/segredos/backup.key
+```
+
+O caminho final deve ser inexistente; stage exclusivo `.partial-*` no mesmo filesystem protegido, inventário de bytes e diretórios vazios, schema e estado lógico, SHA-256, contrato v2, HMAC do envelope v3 e publicação Linux sem substituição. Journal PREPARED, arquivo/histórico ausente, schema divergente, symlink/hardlink e falha de I/O bloqueiam publicação. Objetos opacos regulares são preservados, não interpretados como acervo aprovado. Timeout de comandos é limite operacional conservador do laboratório, não quota de produto.
+
+Em segundo ambiente limpo, recuperar a configuração original por canal protegido, verificar o **mesmo checkout/commit** e imagem, preparar staging privado (0700) e escolher um nome novo `cianita-restore-*` sem contêineres, redes ou volumes anteriores. O exemplo não cria `.env` nem gera outra chave.
+
+```bash
+python3 scripts/backup.py restore --exclusive-lab --project cianita-restore-001 \
+  --snapshot /caminho/backups/snapshot-001 --key-file /caminho/segredos/backup.key \
+  --work-dir /caminho/staging
+```
+
+O restore verifica assinatura, chave histórica vinculada, inventário e schema antes de abrir destino; inicia somente DB/Redis, adquire lock e grava marcador de incompleto. Aplica dump em transação, copia árvore privada, recaptura hashes e valida estado lógico e contrato, verifica reconciliação/readiness, invalida sessões, caches e tokens de reset no destino. Só após sucesso remove marcador; não inicia app/worker. Uma falha pós-início mantém destino isolado pelo marcador e recursos existentes; reexecução sobre ele é recusada. **Não retirar o marcador, não tentar completar manualmente ou remover volume como correção.** Preservar evidências e usar novo projeto após diagnóstico autorizado. O backup de origem não é alterado. Em sucesso, testar ACL, login, hashes e escrita antes de tráfego; revisar revogações ocorridas depois do snapshot. O comando não prova identidade de chave anterior à captura, somente continuidade da chave efetivamente capturada. 
+
+### Retenção, falhas e evidências
+
+Proposta de retenção conservadora: cópia completa autenticada mais recente e mínimo/intervalo explicitamente aprovados pelo operador; preservar todos os originais, não selecionar incompletos para restore, não expurgar cópias sem teste de recuperação e autorização. Não há expurgo/agendamento automático. Copiar a mídia protegida independente, verificar assinatura e inventário no destino com a chave separada; comparar e testar restauração. Não inventar período ou capacidade. Limpar somente stage criado pela execução ao sair normalmente/falhar; interrupção abrupta pode deixar `.partial-*` e guard ativo. Inspecionar Docker e stage sob controle exclusivo, nunca promover incompleto; remover apenas staging comprovadamente próprio, após autorização e sem tocar originais. Logs JSON redigidos contêm ID, UTC, commit, fase/resultado e duração. Redirecionar para artefatos privados e registrar exit code; CI usa runs/jobs. Manifesto, dumps, nomes, notas, APP_KEY e chave HMAC não são evidências públicas.
+
+O registro de schema `core-v1` vincula migrações reais e hash normalizado de pg_dump --schema-only medidos em [CI 48833890867](https://github.com/caiotomaza/cianita/actions/runs/48833890867). Não aceitar evolução automaticamente: novo handler/inventário/compatibilidade, medição limpa e teste de expansão são obrigatórios. O v2 histórico continua contrato interno; envelope v3 é restrito ao mesmo build/commit. Upgrade entre builds é outra tarefa.
+
+Referências: [PostgreSQL pg_dump](https://www.postgresql.org/docs/17/app-pgdump.html), [pg_restore](https://www.postgresql.org/docs/17/app-pgrestore.html), [OpenSSL CMS](https://docs.openssl.org/3.0/man1/openssl-cms/), [artefatos Actions](https://docs.github.com/en/rest/actions/artifacts).

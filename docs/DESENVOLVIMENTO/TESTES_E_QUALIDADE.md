@@ -184,3 +184,5 @@ NoteConsistencyTest: replay idempotente, mudança de payload, ator, revogação 
 No harness FTS, `migrate:fresh` não remove funções PostgreSQL independentes; limpeza explícita das duas funções de teste só no banco sintético `cianita_test`, CI e flag de laboratório. Não se altera o protocolo de migration em runtime. Fixtures de serviço passam ator explícito, sem fabricar identidade no serviço.
 
 O harness SIGKILL exige código de saída zero **e** linha final APROVADO. Foi identificado no run 48844263304 que o handler global Laravel podia registrar invariante falha e retornar zero; não utilizar esse resultado como aprovação do crash. Hook de setup corrigido; execução 48844418637 confirmou linha final e os cenários. Catch explícito falha com código 1 sem SQL e o workflow exige marcador de conclusão. Validar novamente no SHA integrado.
+
+Em restore esperado como sucesso, o probe também emite fase e mensagem redigida se o CLI retornar bloqueio; não suprimir diagnóstico do gate.

@@ -62,7 +62,7 @@ def cli(action, project, snapshot, key, work=None, failure=False, limit=False):
                              preexec_fn=restrict if limit else None)
     result = json.loads(process.stderr if process.returncode else process.stdout)
     print(json.dumps({k: result[k] for k in ("id", "utc", "commit", "action", "result", "seconds")}
-                     | ({"phase": result["phase"], "message": result["message"]} if failure else {})),
+                     | ({"phase": result["phase"], "message": result["message"]} if result["result"] == "blocked" else {})),
           flush=True)
     check(process.returncode == int(failure) and result["result"] == ("blocked" if failure else "ok"),
           "Estado CLI inesperado.")

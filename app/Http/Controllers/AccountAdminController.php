@@ -40,7 +40,17 @@ class AccountAdminController extends Controller
     public function deactivate(Request $request, int $account): RedirectResponse
     {
         Gate::authorize('administer', User::class);
-        $this->accounts->status($request->user(), $account, false);
+        try {
+            $this->accounts->status($request->user(), $account, false);
+        } catch (\Symfony\Component\HttpKernel\Exception\ConflictHttpException $exception) {
+            return redirect()->route('admin.accounts')->withErrors(['account' => $exception->getMessage()]);
+        } catch (\Symfony\Component\HttpKernel\Exception\HttpException $exception) {
+            if ($exception->getStatusCode() !== 409) {
+                throw $exception;
+            }
+
+            return redirect()->route('admin.accounts')->withErrors(['account' => $exception->getMessage()]);
+        }
 
         return redirect()->route('admin.accounts')->with('status', 'Conta desativada.');
     }

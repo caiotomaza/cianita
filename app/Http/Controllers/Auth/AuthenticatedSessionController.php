@@ -8,6 +8,7 @@ use App\Services\Identity\AccountService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
@@ -25,10 +26,15 @@ class AuthenticatedSessionController extends Controller
             'password' => ['required', 'string'],
         ]);
 
-        $normalized = AccountService::email($credentials['email']);
-        $credentials['email'] = User::query()->whereRaw('lower(trim(email)) = ?', [$normalized])->value('email') ?? $normalized;
-        $credentials['is_active'] = true;
-        if (! Auth::attempt($credentials)) {
+        $authenticated = DB::transaction(function () use ($credentials): bool {
+            $normalized = AccountService::email($credentials['email']);
+            $account = User::query()->whereRaw('lower(trim(email)) = ?', [$normalized])->lockForUpdate()->first();
+            $credentials['email'] = $account?->email ?? $normalized;
+            $credentials['is_active'] = true;
+
+            return Auth::attempt($credentials);
+        });
+        if (! $authenticated) {
             throw ValidationException::withMessages(['email' => 'Credenciais inválidas.']);
         }
 

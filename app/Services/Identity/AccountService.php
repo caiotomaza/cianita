@@ -73,10 +73,15 @@ final class AccountService
         $user = $this->transaction(function () use ($email): User {
             $user = $this->byEmail($email);
             abort_unless($user->is_active, 409, 'Conta inativa.');
+            if ($user->is_instance_admin) {
+                return $user;
+            }
             $user->is_instance_admin = true;
             $user->credential_epoch++;
+            $user->remember_token = null;
             $user->save();
             DB::table('sessions')->where('user_id', $user->id)->delete();
+            DB::table('password_reset_tokens')->where('email', $user->email)->delete();
 
             return $user;
         });

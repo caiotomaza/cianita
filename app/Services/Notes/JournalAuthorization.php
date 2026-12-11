@@ -10,13 +10,13 @@ use Illuminate\Support\Facades\DB;
 /** Dentro de transação: vault -> conta -> nota -> revisão. */
 final class JournalAuthorization
 {
-    public static function lock(int $vaultId, ?int $actorId, ?int $epoch = null): Vault
+    public static function lock(int $vaultId, ?int $actorId, ?int $epoch = null, ?int $credentialEpoch = null): Vault
     {
         abort_if($actorId === null, 403, 'Autor da operacao desconhecido.');
         $vault = Vault::query()->whereKey($vaultId)->lockForUpdate()->first();
         abort_if($vault === null, 403);
         $actor = User::query()->whereKey($actorId)->lockForUpdate()->first();
-        abort_if($actor === null || ! $actor->is_active, 403);
+        abort_if($actor === null || ! $actor->is_active || ($credentialEpoch !== null && $actor->credential_epoch !== $credentialEpoch), 403);
         // No PostgreSQL, trigger de grant serializa sua mutação na mesma linha
         // de vault. Não tomar lock de pivot em ordem inversa ao trigger.
         $role = DB::table('vault_user')->where('vault_id', $vaultId)

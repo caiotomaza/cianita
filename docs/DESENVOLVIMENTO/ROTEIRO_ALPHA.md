@@ -83,3 +83,5 @@ Para 26 e 27, este modelo não é autorização de publicação/deploy/acesso f�
 ## Continuidade 31–35
 
 Sequência de gates sem inventar prompts detalhados ausentes: 31–33 estabilização pós-alpha, correções, consolidação de evidências físicas e preparação de candidata final (escopo/branches específicos em pedidos próprios); 34 PR develop → main, revisão humana independente e CI/gates completos; 35 publicação v1.0.0 estável sobre main homologada, autorização separada, sem deploy implícito. 28–30 condicionais, Android gate separado; beta/RC público opcional. 00A formaliza design próprio a partir de pesquisa não normativa.
+
+Checkpoint tarefa 04: PR #51 implementa aplicação e validações; confirmar CI de 11 jobs e critérios específicos antes de avançar 05.

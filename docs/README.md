@@ -136,3 +136,5 @@ Regras são normativas para evolução, não comprovação de implementação. O
 [ADR 0013](DECISOES/0013-baseline-e-politica-alpha.md) — decisões delimitadas, escopo e gates distintos. [Matriz](MATRIZ_HOMOLOGACAO_ERS.md) permanece bloqueada.
 
 - [ADR 0017 — Journal durável e autorização](DECISOES/0017-journal-duravel-autorizado.md): evolução operacional do protocolo, sem prova física.
+
+- [Migração supervisionada de legado](INFRAESTRUTURA/BACKUP_E_RESTAURACAO.md#aplicação-supervisionada-de-legado-tarefa-04): operação de laboratório com comprovante, checkpoint e recuperação; verificar PR #51 e CI antes de declarar aceite.

@@ -132,3 +132,5 @@ A [ADR 0014](DECISOES/0014-fundacao-design-system.md) define a fundação visual
 ### Tarefa 04 operacional — parcial
 
 Inventário e dry-run autenticado em laboratório. Aplicação de baseline sem incremento, compatibilidade de schema/backup, prova de restore por snapshot, retomada e falhas permanecem P0. Não avançar 05; refs #3/#4.
+
+Tarefa 04: aplicação de baseline e ensaios operacionais adicionados; aceite condicionado à CI integral, fault injection e evidência de restore pós-migração. Não avançar tarefa 05 enquanto o gate 04 não estiver comprovado.

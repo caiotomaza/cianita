@@ -77,3 +77,7 @@ O [ADR 0016](DECISOES/0016-backup-operacional.md) introduz comandos de operador 
 ## Journal operacional — tarefa 03
 
 [ADR 0017](DECISOES/0017-journal-duravel-autorizado.md): toda publicação usa vault → ator → nota → revisão; mutações de grants PostgreSQL serializam no vault e invalidam epoch. Extensão de contas/grupos/pastas deverá preservar a fronteira transacional. Não criar pendência em nome de ator implícito; preservar autoria histórica nula. Backup core-v2, testes PostgreSQL e restore independente exigidos. Ver [runbook](RUNBOOK.md).
+
+### Migração de legado
+
+O operador confiável usa `plan-legacy` e `apply-legacy` conforme [backup](INFRAESTRUTURA/BACKUP_E_RESTAURACAO.md), com operação baseline e marcador de falha. Não usar API, não atribuir autoria, não publicar sem restore independente do ponto.

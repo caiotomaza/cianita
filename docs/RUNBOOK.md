@@ -134,3 +134,7 @@ Somente laboratório antes da alpha. Após backup/restore comprovado, interrompe
 ## Inventário offline de legado (tarefa 04 parcial)
 
 Usar exclusivamente o comando `plan-legacy` descrito no [procedimento de backup](INFRAESTRUTURA/BACKUP_E_RESTAURACAO.md). Origem fica parada; saída contém contagens e identificador opaco, sem título, corpo, caminhos ou UUID de notas. Não autoriza migração, não remove dados; em divergência preservar evidência e verificar o ponto pareado, sem regenerar chave ou reiniciar escritores automaticamente.
+
+## Aplicação e recuperação supervisionadas de legado
+
+Seguir [procedimento de backup](INFRAESTRUTURA/BACKUP_E_RESTAURACAO.md#aplicação-supervisionada-de-legado-tarefa-04). `apply-legacy` exige plan-id e comprovante do snapshot restaurado em boot distinto. Marcador persistente de migração incompleta bloqueia runtime; nunca retirá-lo para contornar falha. Retomar com o mesmo checkpoint autenticado ou restaurar em novo ambiente. Não reiniciar automaticamente; preservar originais e verificar CI/aceite antes de tráfego.

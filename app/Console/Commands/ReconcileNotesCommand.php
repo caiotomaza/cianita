@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Models\Note;
 use App\Models\NoteRevision;
+use App\Services\Notes\DurableMarkdown;
 use App\Services\Notes\JournalInspection;
 use App\Services\Notes\NoteWriteService;
 use Illuminate\Console\Command;
@@ -67,6 +68,17 @@ class ReconcileNotesCommand extends Command
                         }
 
                         continue;
+                    }
+                    if ($revision->operation === 'baseline') {
+                        if ($revision->status !== 'committed' || $revision->actor_id !== null
+                            || $revision->authorization_epoch !== null || $revision->request_id !== null
+                            || $revision->abort_reason !== null
+                            || NoteRevision::query()->where('note_id', $note->id)->where('operation', 'baseline')->count() !== 1
+                            || NoteRevision::query()->where('note_id', $note->id)->where('status', 'committed')
+                                ->where('version', '<', $revision->version)->exists()
+                            || ! hash_equals($revision->sha256, hash('sha256', (new DurableMarkdown)->read($note->storagePath())))) {
+                            throw new \RuntimeException('Baseline ou original legado divergente.');
+                        }
                     }
                     $body = $storage->readRevision($revision);
                     $state = JournalInspection::inspect(

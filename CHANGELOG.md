@@ -5,6 +5,8 @@ Registro de mudanças integradas em português brasileiro. A seção [Não lanç
 ## [Não lançado]
 
 ### Adicionado
+- Reconciliação verifica unicidade/ordem de baseline e integridade do arquivo legado preservado; contrato, modelo de dados, runbook, riscos, testes, roteiro e checkpoint da tarefa 04 atualizados.
+
 - Cenários de revogação efetiva, lock concorrente PostgreSQL NOWAIT, versão zero e ENOSPC real em tmpfs privado do guard; exigir prova de que a falha atingiu o serviço e preservou os metadados.
 
 - Gate legacy-post-restore em terceiro runner descartável: captura após migração e edição, transferência cifrada e restauração de baselines/ACL/conteúdo. Aceite depende da CI de 11 jobs.

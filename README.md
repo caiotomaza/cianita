@@ -119,3 +119,7 @@ Histórico de mudanças: [CHANGELOG.md](CHANGELOG.md). Propostas de evolução: 
 ### Journal de notas — tarefa 03
 
 [ADR 0017](docs/DECISOES/0017-journal-duravel-autorizado.md): objetos privados exclusivos com sincronização, ator e epoch persistidos, autorização transacional, idempotência e aborto supervisionado sem apagar conteúdo. O backup passa a registrar core-v2 e contrato de recuperação v3. Migração legada e durabilidade física permanecem pendentes; verificar CI no SHA real.
+
+### Migração supervisionada de notas legadas (laboratório)
+
+Consulte o [procedimento de backup e migração](docs/INFRAESTRUTURA/BACKUP_E_RESTAURACAO.md). A aplicação exige snapshot autenticado, comprovante de restore independente, dry-run e plan-id exato. Não execute sobre dados reais; aceite condicionado às evidências da CI.

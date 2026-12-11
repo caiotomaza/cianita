@@ -105,3 +105,5 @@ Probe de restauração agora ensaia migração e edição após restore independ
 Gate legacy-post-restore acrescentado para o fluxo pós-edição em terceiro runner; confirmar os 11 checks e prova real do SHA atual. #9 permanece aberto.
 
 Cenários adicionais de revogação, lock PG e ENOSPC em tmpfs privado, sem encher volume original. A CI anterior 48855991721 confirmou 4 casos do serviço PG (34 testes/319 assertions no filtro total); revalidar todos no head novo.
+
+Tarefa 04: aplicação com receipt HMAC e checkpoint, reconciliação do original, registro core-v3/v4, ensaios PostgreSQL e três runners estão na PR #51. CI de 11 jobs deve validar a jornada; o ensaio 48855991721 confirmou 4 casos iniciais do serviço PG, mas não substitui a CI final. Tarefas 02/03 integradas; sem alteração de main, produção, host pessoal ou release. Não avançar 05 até integração e critérios comprovados. Não confundir transferência e DDL anteriores com homologação.

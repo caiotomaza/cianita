@@ -139,3 +139,7 @@ Grafo e outline são derivados reconstruíveis da nota ativa/versão/hash e snap
 ## Journal operacional — tarefa 03
 
 Migration incremental `2026_12_11_000001_harden_note_journal`: vault.authorization_epoch (incrementada por mutação de grant/titularidade no PostgreSQL), note_revisions.actor_id (FK restritiva, NULL para legado desconhecido), authorization_epoch, request_id opcional UUID único no escopo vault/actor, abort_reason enumerado. Índice parcial de PREPARED por nota e versão committed única, FKs compostas entre nota/revisão/cofre, checks de sequência, estado e hash. ABORTED terminal preserva metadados e bytes sem publicar; criação abortada versão 0 invisível. `notes.revision_id` continua ponteiro do conteúdo confirmado; versão lógica inclui archive/restore. Sem backfill de autoria. Ver [ADR 0017](../DECISOES/0017-journal-duravel-autorizado.md).
+
+### Baseline de legado
+
+A operação de journal `baseline` é COMMITTED e preserva versão lógica, título, UUID, cofre, timestamps e estado arquivado; base_version = version >= 1, autor/epoch/request_id nulos para não inventar autoria. O objeto legado permanece no caminho anterior e deve corresponder ao hash da baseline. O ponteiro muda em transação de lote; objetos novos são imutáveis e o marcador de migração protege commit incerto. Ver [ADR 0002](../DECISOES/0002-consistencia-de-notas.md) e [backup](../INFRAESTRUTURA/BACKUP_E_RESTAURACAO.md).

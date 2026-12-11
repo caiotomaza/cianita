@@ -5,6 +5,7 @@ Registro de mudanças integradas em português brasileiro. A seção [Não lanç
 ## [Não lançado]
 
 ### Adicionado
+- Tarefa 07: árvore lógica persistente com FKs por cofre, raiz implícita, NFC/case fold, versões, proteção contra ciclos e arquivamento sem cascata; movimentação de notas apenas em metadados e aviso de links, sem tocar Markdown.
 - Corrige carregamento do contrato de grupos no bridge PHP independente do ensaio de backup; regressão em subprocesso sem autoload do Composer.
 - Corrige seletor E2E de grupo para funcionar com URLs absolutas geradas por route() do Laravel, mantendo o aceite e a leitura autorizada no navegador.
 - Rastreabilidade de requisitos, roadmap e matriz de grupos (06); registra integração de identidade (05) e limites de ACL.

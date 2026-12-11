@@ -200,6 +200,8 @@ class NoteWriteService
             abort_if($restore ? ! $note->trashed() : $note->trashed(), 409, 'Estado de arquivamento divergente.');
             $this->read($note);
             if ($restore) {
+                abort_if($note->folder_id !== null && ! DB::table('folders')->where('vault_id', $note->vault_id)
+                    ->where('id', $note->folder_id)->whereNull('archived_at')->exists(), 409, 'Restaure a pasta antes da nota.');
                 $note->restore();
             } else {
                 $note->delete();

@@ -19,7 +19,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->prepend(LocalSecurityHeaders::class);
         // O corpo Markdown é conteúdo, não um campo de texto a normalizar.
-        $middleware->trimStrings(except: ['body']);
+        $middleware->trimStrings(except: ['body', 'folder_name']);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

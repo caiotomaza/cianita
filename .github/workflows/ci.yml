@@ -242,10 +242,11 @@ jobs:
           # Acervo sintético do schema imediatamente anterior, inclusive arquivado.
           docker exec "$PG_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U cianita_ci -d cianita_identity_origin -c "INSERT INTO notes(id,vault_id,title,version,created_at,updated_at,deleted_at) VALUES ('00000000-0000-4000-8000-000000000071',1,'Legado',4,now(),now(),NULL), ('00000000-0000-4000-8000-000000000072',1,'Legado arquivado',2,now(),now(),now());"
           legacy_dir="$(mktemp -d)"
-          mkdir -p "$legacy_dir/app/private/vaults/1/notes"
-          printf 'legado\r\n[[link]]\n' > "$legacy_dir/app/private/vaults/1/notes/00000000-0000-4000-8000-000000000071.md"
-          printf 'arquivado\n' > "$legacy_dir/app/private/vaults/1/notes/00000000-0000-4000-8000-000000000072.md"
-          sha256sum "$legacy_dir"/private/vaults/1/notes/*.md > "$legacy_dir/hashes"
+          legacy_notes="$legacy_dir/app/private/vaults/1/notes"
+          mkdir -p "$legacy_notes"
+          printf 'legado\r\n[[link]]\n' > "$legacy_notes/00000000-0000-4000-8000-000000000071.md"
+          printf 'arquivado\n' > "$legacy_notes/00000000-0000-4000-8000-000000000072.md"
+          sha256sum "$legacy_notes/00000000-0000-4000-8000-000000000071.md" "$legacy_notes/00000000-0000-4000-8000-000000000072.md" > "$legacy_dir/hashes"
           docker exec "$PG_CONTAINER" psql -X -qAt -v ON_ERROR_STOP=1 -U cianita_ci -d cianita_identity_origin -c "SELECT to_jsonb(n)::text FROM notes n ORDER BY id" > "$legacy_dir/before"
           DB_DATABASE=cianita_identity_origin LARAVEL_STORAGE_PATH="$legacy_dir" php artisan migrate --force
           docker exec "$PG_CONTAINER" psql -X -qAt -v ON_ERROR_STOP=1 -U cianita_ci -d cianita_identity_origin -c "SELECT (to_jsonb(n)-'folder_id')::text FROM notes n ORDER BY id" > "$legacy_dir/after"

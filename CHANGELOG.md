@@ -5,6 +5,7 @@ Registro de mudanças integradas em português brasileiro. A seção [Não lanç
 ## [Não lançado]
 
 ### Adicionado
+- Registro core-v5/contrato 6 com fingerprints medidos no PostgreSQL 17 (CI 48872809225) e seleção de convite de teste por destinatário/estado.
 - Testes de convites terminais, isolamento, revogação, sucessão concorrente em duas conexões PostgreSQL, constraints, contrato de recuperação e jornada de grupo em navegador.
 - Contrato de recuperação de grupos e espaços coletivos (v6), ensaio de ACL direta após restore, proteção da transição expirada e FKs de auditoria por escopo; registro de fingerprint dependente de medição PostgreSQL.
 - Tarefa 06 — grupos, convites individuais, espaço coletivo, gestão de papéis, sucessão e auditoria persistida; associação explícita de cofres sem concessão implícita de acesso (validação pendente).

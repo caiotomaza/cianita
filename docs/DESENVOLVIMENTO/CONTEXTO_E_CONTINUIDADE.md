@@ -125,3 +125,5 @@ Retomada: CI 48868102076 confirmou PHP, frontend e quatro probes de documentos/s
 ### Tarefa 06 — execução 11/12/2026
 
 05 integrada na PR #52, develop 01ccaf899a4745bd1d40c25edf4e359eeb7b6121; CI pré-merge 48868765079 11/11, inclusive restaurações independentes e reexecução isolada do Docker. 06 parte exclusivamente desse SHA em feat/grupos-operacionais. Implementação de grupos/espaço único, convites, sucessão, revogação, associação sem ACL implícita, auditoria, UI/API e contrato de backup v6. DDL novo exige fingerprint medido; registro e validação integral ainda pendentes. Nenhuma implantação ou aprovação humana adicional solicitada; #6 permanece aberta, 07 não iniciada.
+
+Medição DDL de 06: CI 48872809225, job 150293533383, fingerprints core-v5 registrados. Filtro PG: 46 aprovados e 2 falhas por seleção não determinística de convite pelo helper, corrigida por destinatário/estado. PR #53 ainda em validação.

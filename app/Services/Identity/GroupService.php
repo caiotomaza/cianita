@@ -65,7 +65,7 @@ final class GroupService
             $available = [];
             $events = [];
             if ($role === 'owner') {
-                $invitations = DB::table('group_invitations')->where('group_id', $groupId)->orderByDesc('created_at')
+                $invitations = DB::table('group_invitations')->where('group_id', $groupId)->orderByDesc('created_at')->orderByDesc('id')
                     ->limit(100)->get(['id', 'recipient_id', 'state', 'expires_at', 'resolved_at'])
                     ->map(function (stdClass $invitation): stdClass {
                         if ($invitation->state === 'pending' && new DateTimeImmutable($invitation->expires_at) <= now()->toImmutable()) {

@@ -23,7 +23,11 @@ class GroupOperationsTest extends TestCase
     {
         $this->actingAs($owner)->postJson("/api/groups/$group/actions/invite", ['email' => $recipient->email])->assertOk();
 
-        return $this->getJson("/api/groups/$group")->assertOk()->json('data.invitations.0.id');
+        $id = DB::table('group_invitations')->where('group_id', $group)->where('recipient_id', $recipient->id)
+            ->where('state', 'pending')->sole()->id;
+        $this->getJson("/api/groups/$group")->assertOk()->assertJsonFragment(['id' => $id]);
+
+        return $id;
     }
 
     private function accept(User $recipient, int $group, string $invitation): void

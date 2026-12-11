@@ -115,3 +115,7 @@ Leia [Arquitetura](docs/ARCHITECTURE.md) para decisões e limitações.
 O repositório mantém a licença original **GNU AGPL-3.0** em [LICENSE](LICENSE). A base Laravel foi iniciada a partir do template oficial [laravel/laravel](https://github.com/laravel/laravel), distribuído sob a licença MIT; consulte [atribuições](docs/THIRD_PARTY.md).
 
 Histórico de mudanças: [CHANGELOG.md](CHANGELOG.md). Propostas de evolução: [baseline ERS](docs/BASELINE_ERS_001.md), sem aprovação automática de novos requisitos.
+
+### Journal de notas — tarefa 03
+
+[ADR 0017](docs/DECISOES/0017-journal-duravel-autorizado.md): objetos privados exclusivos com sincronização, ator e epoch persistidos, autorização transacional, idempotência e aborto supervisionado sem apagar conteúdo. O backup passa a registrar core-v2 e contrato de recuperação v3. Migração legada e durabilidade física permanecem pendentes; verificar CI no SHA real.

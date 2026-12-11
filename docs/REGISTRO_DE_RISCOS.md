@@ -51,3 +51,7 @@ Risco de perda de configuração/chave ou execução inadvertida de migrations s
 ## Controle de recuperação — tarefa 02
 
 R-01/R-02: guard de runtime, captura offline, schema/inventário autenticados, marker persistente e destino novo mitigam parcialmente inconsistência e publicação incompleta; verificar CI no SHA. Riscos residuais: root/Docker fora da fronteira, processos externos não cooperantes, perda da chave de backup/APP_KEY, revogações posteriores ao snapshot, quotas e tempo limite, mídia, retenção, upgrade entre builds e falha física. Não fechar #3/#4/#9 ou gate estável. [ADR 0016](DECISOES/0016-backup-operacional.md).
+
+## Evolução do journal — tarefa 03
+
+R-01/R-03: fsync, hardlink exclusivo, constraints compostas, epoch e autorização sob lock, aborto supervisionado e inventário ampliado mitigam perda e publicação revogada no núcleo. Risco residual: filesystem/NAS não comprovado, raiz/operador privilegiado, lock amplo por cofre, operação sem Idempotency-Key, rascunho somente memória, ausência de geração de autorização de grupos/conta futura, alias/objeto opaco ambíguo, migration legada e restore físico. Não fechar #3/#4/#6 por evidência de laboratório. [ADR 0017](DECISOES/0017-journal-duravel-autorizado.md).

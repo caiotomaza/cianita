@@ -81,3 +81,7 @@ Base inicial `1bd6c9f8418987d077811ff139facdc8c2ad4ed0` (00A). Auditoria detecto
 ## Checkpoint — tarefa 02 (11/12/2026)
 
 Base `c76096f8be58cf3c752d95426361cc38ad658888`; #48 integrada e [CI pós-merge](https://github.com/caiotomaza/cianita/actions/runs/48830721190) 8/8. Branch `feat/backup-restore-operacional`: [ADR 0016](../DECISOES/0016-backup-operacional.md), comandos de backup/restore, lock, manifesto HMAC e schema registrado, novos jobs independentes. Conferir PR/CI no SHA real e não avançar tarefa 03 enquanto gate não estiver comprovado. CI temporária de schema 48833890867 mediu hashes reais; consulta suplementar de tabelas teve erro de quoting, não usada como evidência. Workflow temporário retirado. #4 permanece aberta; sem host real, release ou deploy.
+
+## Checkpoint — tarefa 03 (11/12/2026)
+
+Dependência #49 integrada: `3b23383277afdb23951bab495ae4e69be828d55b`, [CI pós-merge 48841892076](https://github.com/caiotomaza/cianita/actions/runs/48841892076) 10/10 aprovada. Branch `fix/journal-integridade-operacional`: [ADR 0017](../DECISOES/0017-journal-duravel-autorizado.md), migration aditiva e core-v2, serviço ativo, autorização e resolução. Ensaio inicial de migration 48842586636 falhou por delimitador PL/pgSQL; corrigido e medido em 48842988671. Validar CI integral do SHA final e merge real; tarefa 04 somente após gate. #3/#4/#6/#9 permanecem abertas para escopos remanescentes. Sem host real ou release.

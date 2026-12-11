@@ -71,3 +71,7 @@ Os testes instrumentados injetam exceções; um harness adicional executado some
 ## Extensão candidata a documentos (tarefa 12)
 
 Ver [ADR 0007](0007-originais-privados.md), proposta sem alteração da decisão experimental de notas. Originais privados, quarentena e publicação por journal exigem revalidação de ACL/reserva e política de segurança, além de hash/tamanho e commit; não reutilizar automaticamente finalize/reconcile de notas. #3/#4/#6 permanecem bloqueadores.
+
+## Evolução operacional — tarefa 03
+
+[ADR 0017](0017-journal-duravel-autorizado.md) substitui o caminho ativo de gravação/reconciliação experimental; fsync, publicação exclusiva, ator, epoch, constraints e abortos supervisionados. As seções anteriores permanecem histórico. Não confundir SIGKILL com prova de queda elétrica, não migrar legado nesta tarefa.

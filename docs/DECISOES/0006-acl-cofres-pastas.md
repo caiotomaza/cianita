@@ -35,3 +35,7 @@ Ver [matriz](../SEGURANCA/MATRIZ_DE_ACESSO.md), [ameaças](../SEGURANCA/MODELO_D
 ## Tarefa 08 — interface delimitada
 
 Sem aprovação D02/delegação/revogação e sem entidades operacionais, limitar interface a mostrar o próprio acesso ao cofre atual (owner/editor/viewer), com origem owned/direct. Nenhum endpoint de emissão, revogação, convite, transferência, autocomplete ou grant herdado. Futuro contrato deve emitir ações específicas autorizadas no servidor, editar somente concessão direta no escopo de origem e apresentar entrada virtual sem nomes/IDs privados; não derivar delegação de can_edit. Revogação em outra sessão requer política de revalidação e recuperação de rascunho; não há push nem auditoria operacional. Ver [guia](../GUIA_DO_USUARIO.md).
+
+## Evolução do núcleo — tarefa 03
+
+[ADR 0017](0017-journal-duravel-autorizado.md) serializa publicação e grants diretos na linha vault PostgreSQL, persiste ator/epoch, revalida autorização e impede roll-forward de pendência após revoke/regrant. Qualquer mudança de grant invalida pendências antigas do vault (conservador). Ainda não implementa ACL por pasta/grupo ou gestão de contas; extensões devem compartilhar a ordem e geração de autorização, negar conta desativada e cobrir jobs/exports futuros.

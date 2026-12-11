@@ -5,6 +5,8 @@ Registro de mudanças integradas em português brasileiro. A seção [Não lanç
 ## [Não lançado]
 
 ### Adicionado
+- Tarefa 03 — journal operacional: gravação exclusiva com fsync e hash, autoria e epoch de autorização, revalidação serializada com grants PostgreSQL, constraints de escopo/versão, idempotência por UUID, reconciliação de legado/histórico e aborto supervisionado não destrutivo. Migration incremental, contrato interno de recuperação v3 e registro core-v2; restore independente e fault injection exigidos no SHA. Refs #3/#4/#6; sem migrar legado, alterar licença ou homologar durabilidade física (ADR 0017).
+
 - Tarefa 02: rotina manual de laboratório `scripts/backup.py capture/verify/restore`, exclusividade de processos Compose por flock, manifesto v3 autenticado com inventário de arquivos/diretórios e vínculo à APP_KEY, registro explícito do esquema PostgreSQL, staging protegido e separado da área Docker, dupla leitura da árvore, publicação sem substituição e marcador persistente de restore incompleto. Reutiliza o contrato de núcleo v2; não altera schema ou licença. CI acrescenta ensaios operacionais em runners distintos com transferência CMS AES-GCM somente de fixtures sintéticas. Evidências dependem da CI do SHA correspondente; #4 permanece aberto para os gates restantes (ADR 0016).
 
 - Fundação do Design System próprio: tokens semânticos, controles compartilhados, painéis recolhíveis e ajustes de largura, temas do núcleo, status de edição e testes de contraste/responsividade, ativação por teclado e toque emulado com capturas sintéticas; sem ativar funções futuras ou afirmar homologação (00A).

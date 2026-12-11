@@ -169,6 +169,35 @@ class LegacyMigrationPlannerTest extends TestCase
         $this->assertSame('content_unverified', LegacyMigrationPlanner::inspect(7, $note, [self::revision()], null, hash('sha256', 'alterado'))['status']);
     }
 
+    public function test_summary_of_verified_inventory_is_redacted_and_excludes_zero_and_versioned(): void
+    {
+        $active = self::note();
+        $archived = array_replace($active, ['id' => '00000000-0000-4000-8000-000000000021', 'archived' => true, 'version' => 2147483646]);
+        $zero = array_replace($active, ['id' => '00000000-0000-4000-8000-000000000022', 'version' => 0]);
+        $versioned = array_replace($active, ['id' => '00000000-0000-4000-8000-000000000023', 'revision_id' => self::REVISION]);
+        $exhausted = array_replace($active, ['id' => '00000000-0000-4000-8000-000000000024', 'version' => 2147483647]);
+        $ambiguous = array_replace($active, ['id' => '00000000-0000-4000-8000-000000000025']);
+        $hash = hash('sha256', "# Ação\r\n");
+        $entries = [];
+        foreach ([$active, $archived, $exhausted, $ambiguous] as $note) {
+            $entries[] = ['path' => 'private/vaults/7/notes/'.$note['id'].'.md', 'sha256' => $hash];
+        }
+        $core = [
+            'notes' => [$active, $archived, $zero, $versioned, $exhausted, $ambiguous],
+            'revisions' => [array_replace(self::revision(), ['note_id' => $ambiguous['id']])],
+        ];
+        $expected = [
+            'active_candidates' => 1,
+            'archived_candidates' => 1,
+            'already_versioned' => 1,
+            'version_zero_excluded' => 1,
+            'blocked' => 2,
+        ];
+
+        $this->assertSame($expected, LegacyMigrationPlanner::summarizeVerified($core, $entries));
+        $this->assertSame($expected, LegacyMigrationPlanner::summarizeVerified($core, $entries));
+    }
+
     public function test_report_does_not_include_private_input_fields_or_hash(): void
     {
         $note = self::note() + ['title' => 'titulo privado', 'body' => 'corpo privado', 'path' => 'caminho privado'];

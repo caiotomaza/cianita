@@ -33,12 +33,15 @@ final class JournalInspection
         $base = $revision['base_version'] ?? null;
         $target = $revision['version'] ?? null;
         $operation = $revision['operation'] ?? null;
+        $baseline = $operation === 'baseline';
+        $transition = $baseline
+            ? is_int($base) && $base >= 1 && $target === $base && ($revision['status'] ?? null) === 'committed'
+            : is_int($base) && $base >= 0 && $base < self::MAX_VERSION && $target === $base + 1
+                && (($operation === 'create' && $base === 0) || ($operation === 'update' && $base >= 1));
         if (! is_int($version) || $version < 0 || $version > self::MAX_VERSION
-            || ! is_int($base) || $base < 0 || $base >= self::MAX_VERSION
-            || $target !== $base + 1 || ! is_bool($note['archived'] ?? null)
+            || ! $transition || ! is_bool($note['archived'] ?? null)
             || ! array_key_exists('revision_id', $note)
-            || ! self::hash($revision['sha256'] ?? null)
-            || ! (($operation === 'create' && $base === 0) || ($operation === 'update' && $base >= 1))) {
+            || ! self::hash($revision['sha256'] ?? null)) {
             return 'invalid_state';
         }
 

@@ -19,17 +19,20 @@ final class BackupRecoveryCandidate
 
     public const JOURNAL_MIGRATIONS = [...self::MIGRATIONS, '2026_12_11_000001_harden_note_journal'];
 
+    public const BASELINE_MIGRATIONS = [...self::JOURNAL_MIGRATIONS, '2026_12_11_000002_allow_legacy_baseline'];
+
     public static function create(string $commit, int $postgresMajor, array $entries, array $core, string $logicalHash): array
     {
         $inventory = BackupManifest::create($commit, $postgresMajor, $entries);
         self::require(preg_match('/\A[0-9a-f]{64}\z/', $logicalHash) === 1);
         $migrations = $core['migrations'] ?? null;
-        self::require(in_array($migrations, [self::MIGRATIONS, self::JOURNAL_MIGRATIONS], true));
-        $journal = $migrations === self::JOURNAL_MIGRATIONS;
-        $types = self::validateCore($inventory['entries'], $core, $journal);
+        self::require(in_array($migrations, [self::MIGRATIONS, self::JOURNAL_MIGRATIONS, self::BASELINE_MIGRATIONS], true));
+        $journal = $migrations !== self::MIGRATIONS;
+        $baseline = $migrations === self::BASELINE_MIGRATIONS;
+        $types = self::validateCore($inventory['entries'], $core, $journal, $baseline);
 
         return [
-            'format_version' => $journal ? 3 : 2,
+            'format_version' => $baseline ? 4 : ($journal ? 3 : 2),
             'state' => 'complete',
             'inventory' => $inventory,
             'logical_sha256' => $logicalHash,
@@ -44,7 +47,7 @@ final class BackupRecoveryCandidate
     }
 
     /** Valida o modelo efetivamente persistido, sem inferir grupos ou ACL futura. */
-    private static function validateCore(array $entries, array $core, bool $journal): array
+    private static function validateCore(array $entries, array $core, bool $journal, bool $baseline): array
     {
         self::require(count($core) === 6);
         $users = self::index($core['users'] ?? null);
@@ -74,6 +77,7 @@ final class BackupRecoveryCandidate
         $versions = [];
         $aborted = [];
         $requests = [];
+        $baselines = [];
         foreach ($revisions as $revision) {
             $noteId = $revision['note_id'] ?? null;
             self::require(is_string($noteId) && isset($notes[$noteId]));
@@ -109,6 +113,14 @@ final class BackupRecoveryCandidate
                 }
                 self::require($revision['abort_reason'] === null);
             }
+            if (($revision['operation'] ?? null) === 'baseline') {
+                $legacy = 'private/vaults/'.$revision['vault_id'].'/notes/'.$noteId.'.md';
+                self::require($baseline && $revision['status'] === 'committed'
+                    && $revision['actor_id'] === null && $revision['authorization_epoch'] === null
+                    && $revision['request_id'] === null && ! isset($baselines[$noteId])
+                    && isset($files[$legacy]) && $files[$legacy]['sha256'] === $revision['sha256']);
+                $baselines[$noteId] = $revision['version'];
+            }
             self::require(isset($files[$path]) && ($revision['status'] ?? null) === 'committed');
             $hash = $files[$path]['sha256'];
             self::require(in_array(JournalInspection::inspect($note, $revision, $hash), ['current_verified', 'historical_verified'], true));
@@ -120,6 +132,11 @@ final class BackupRecoveryCandidate
             }
             $types['revision']++;
             $types['opaque']--;
+        }
+        foreach ($baselines as $noteId => $version) {
+            foreach (array_keys($versions[$noteId]) as $other) {
+                self::require($other >= $version);
+            }
         }
         foreach ($notes as $note) {
             $id = $note['id'];

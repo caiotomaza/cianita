@@ -43,6 +43,7 @@ docker/**
 !scripts
 scripts/**
 !scripts/backup_contract.php
+!scripts/migrate_legacy.php
 !docs
 docs/**
 !docs/THIRD_PARTY.md

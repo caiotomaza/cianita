@@ -21,6 +21,14 @@ SCHEMAS = {
         # CI 48845522459: pg_restore reescreve somente casts equivalentes da CHECK.
         "restored_schema_sha256": "dc580ae85d80948395345b9c5a424fe55933e7ec8790530bc239a9c34ec5b287",
         "contract_version": 3,
+    },
+    # PostgreSQL 17 pinado, migrations e pg_restore reais: CI 48855128907.
+    "core-v3": {
+        "postgres_major": 17,
+        "migrations_sha256": "776ce8ee89b9a30590648a9c401ece507d5888fcfe892b0cab3817f8f739627e",
+        "schema_sha256": "35d3800a063923250a23588fef24a67592717ca1d3159ad4244bbe1d9ed9b565",
+        "restored_schema_sha256": "664277255112d63c46e6825d9ac0d796a45633787fb15de0c1be73496f647f81",
+        "contract_version": 4,
     }
 }
 

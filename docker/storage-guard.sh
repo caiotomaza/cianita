@@ -10,7 +10,7 @@ if [ -L "$lock" ] || [ -L "$marker" ]; then
     exit 1
 fi
 exec flock --shared --nonblock --no-fork "$lock" /bin/sh -c '
-    if [ -e /app/storage/.cianita-restore-incomplete ] || [ -L /app/storage/.cianita-restore-incomplete ]; then
+    if [ -e /app/storage/.cianita-restore-incomplete ] || [ -L /app/storage/.cianita-restore-incomplete ] || [ -e /app/storage/.cianita-migration-incomplete ] || [ -L /app/storage/.cianita-migration-incomplete ]; then
         echo "Restauração incompleta: serviço bloqueado." >&2
         exit 1
     fi

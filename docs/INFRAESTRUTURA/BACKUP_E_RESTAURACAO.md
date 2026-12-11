@@ -149,3 +149,32 @@ Referências: [PostgreSQL pg_dump](https://www.postgresql.org/docs/17/app-pgdump
 ### Schema de journal restaurado (tarefa 03)
 
 Core-v2 admite os dois fingerprints exatos medidos no PostgreSQL 17 pinado, antes e após pg_restore ([CI 48845522459](https://github.com/caiotomaza/cianita/actions/runs/48845522459)). A diferença revisada é somente a forma textual dos casts na CHECK `journal_transition_check`; todo o restante do DDL normalizado é idêntico. O registro local continua sendo autoridade, e terceiro fingerprint é recusado. Ver [ADR 0017](../DECISOES/0017-journal-duravel-autorizado.md). A equivalência isolada não substitui verificação de dados, ACL, conteúdo ou restore independente.
+
+## Pré-verificação de legado — tarefa 04 (parcial)
+
+Em laboratório descartável, com o mesmo checkout, configuração, imagem e snapshot autenticado da origem, operador exclusivo e diretório de staging privado separado:
+
+```bash
+python3 scripts/backup.py plan-legacy --exclusive-lab --project cianita \
+  --snapshot /caminho/backups/snapshot-001 --key-file /caminho/segredos/backup.key \
+  --work-dir /caminho/staging
+```
+
+O comando autentica a cópia antes de parar escritores; sob guard exclusivo compara inventário, estado lógico completo e contrato, repete a leitura e autenticação antes de retornar. Não executa dump ou altera conteúdo/metadata; utiliza staging próprio e deixa origem parada. Reexecução do mesmo ponto gera relatório agregado determinístico; alterações posteriores, corrupção ou candidato ambíguo bloqueiam. HMAC do relatório não comprova restauração, não autoriza aplicação e não deve ser confundido com manifesto. Não existe opção de aplicação nesta entrega parcial. A futura migração requer receipt vinculado ao snapshot efetivamente restaurado em ambiente independente, nova operação de journal, compatibilidade e testes. Preservar o snapshot, originais e build; não executar em host real. Ver [ADR 0002](../DECISOES/0002-consistencia-de-notas.md).
+
+## Aplicação supervisionada de legado (tarefa 04)
+
+Somente laboratório descartável. Capturar snapshot com a imagem/checkout exatos core-v3; manifesto inclui identidade de boot autenticada. Restaurar em outro runner/VM, projeto novo, adicionando `--receipt /caminho/segredos/restore-receipt.json` ao comando restore. O comprovante HMAC vincula snapshot, commit, projetos, boots e digest do destino após invalidação de sessões. Não aceitar backup antigo sem identidade de boot para aplicação; recapturar em laboratório. HMAC não é atestado de hardware, operador e chave são fronteira de confiança.
+
+Na origem preservada exatamente no ponto capturado ou no destino restaurado antes de iniciar app/worker, executar `plan-legacy` com `--receipt` e `--work-dir` privados. Aplicar explicitamente:
+
+```bash
+python3 scripts/backup.py apply-legacy --exclusive-lab --project cianita \
+  --snapshot /caminho/backups/snapshot-001 --key-file /caminho/segredos/backup.key \
+  --work-dir /caminho/staging --receipt /caminho/segredos/restore-receipt.json \
+  --plan-id IDENTIFICADOR_EXATO_DO_DRY_RUN
+```
+
+Usar o nome real da origem ou do projeto de restore que consta no comprovante. Preferir migração de cópia restaurada, mantendo a origem disponível para recuperação supervisionada; nenhuma abertura de tráfego no destino antes de validar dados e ACL. O checkpoint autenticado no staging é sensível: contém identificadores técnicos e hashes, nunca publicar em logs/Git. Preservar separado de originais e backups. A origem/destino permanece parada. Reexecução com mesmos argumentos verifica ponto e objetos determinísticos; alteração posterior bloqueia. Falha após criação do marcador impede runtime e captura comum; não restaurar sobre a mesma instância. Não remover marcador manualmente, não apagar arquivos parciais, não regenerar chave. Reexecutar somente com checkpoint e ponto comprovados; se divergência/temporários ambíguos, preservar tudo e restaurar snapshot autenticado em ambiente novo. Após aceite, capturar novo backup e testar restore independente. Originais legados permanecem obrigatórios no contrato v4, mesmo após edições. Core-v3 não aceita schema desconhecido; restore de build antigo continua no build original. Substitui o limite histórico de dry-run parcial da seção anterior; gate pré-alpha e restrição de laboratório permanecem.
+
+Antes de aplicar o DDL core-v3 a uma cópia de build anterior, preservar backup pareado autenticado e restaurável no build original; testar upgrade somente em cópia descartável. Não confundir a validação de migração de notas no core-v3 com homologação geral de upgrade entre builds. Comprovante de restore exige boot distinto antes de criar o destino; checkpoint/receipt publicados sem substituição e autenticados, preservar temporários de interrupção abrupta para investigação.

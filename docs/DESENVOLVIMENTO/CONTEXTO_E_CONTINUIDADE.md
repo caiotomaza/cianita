@@ -87,3 +87,27 @@ Base `c76096f8be58cf3c752d95426361cc38ad658888`; #48 integrada e [CI pós-merge]
 Dependência #49 integrada: `3b23383277afdb23951bab495ae4e69be828d55b`, [CI pós-merge 48841892076](https://github.com/caiotomaza/cianita/actions/runs/48841892076) 10/10 aprovada. Branch `fix/journal-integridade-operacional`: [ADR 0017](../DECISOES/0017-journal-duravel-autorizado.md), migration aditiva e core-v2, serviço ativo, autorização e resolução. Ensaio inicial de migration 48842586636 falhou por delimitador PL/pgSQL; corrigido e medido em 48842988671. Validar CI integral do SHA final e merge real; tarefa 04 somente após gate. #3/#4/#6/#9 permanecem abertas para escopos remanescentes. Sem host real ou release.
 
 Diagnóstico de recuperação da tarefa 03: restore bloqueado por fingerprint distinto após pg_restore nos primeiros runs. [CI 48845522459](https://github.com/caiotomaza/cianita/actions/runs/48845522459) demonstrou somente casts equivalentes na CHECK, com dois hashes exatos registrados em core-v2; não flexibilizar para schema desconhecido. Confirmar restore operacional e CI integral no novo SHA antes do merge e tarefa 04.
+
+## Checkpoint — tarefa 04 (parcial, 11/12/2026)
+
+Base verificada `b5d06ab430bad533dd75a041dc12cdb4f2791ced`, #49/#50 integradas; [CI 48847046540](https://github.com/caiotomaza/cianita/actions/runs/48847046540) 10/10. Branch `feat/migracao-legada-operacional`: dry-run offline autenticado, contrato e testes; consultar PR/CI do head antes de classificar como verificado. A constraint journal_transition_check e os contratos de reconciliação/backup ainda só admitem create/update com incremento. Não representar baseline como edição fictícia. Retomar nesta branch/PR com operação de baseline explícita, prova autenticada de restore do snapshot específico, aplicação supervisionada, recuperação, schema registrado e testes PG/fault injection. Não avançar tarefa 05 ou encerrar #3/#4. Sem host real, release ou deploy.
+
+Medição transitória de DDL para a tarefa 04: operação baseline e contrato v4; registrar fingerprints somente após CI real. Não integrar enquanto faltarem aplicação, testes e registro de schema.
+
+Implementação de aplicação: guard migrate, comprovante HMAC de restore, checkpoint autenticado, objetos determinísticos e publicação transacional sem alterar versão ou timestamps. Verificar schema registrado e ensaios antes do merge; não promover alpha.
+
+Core-v3 registrado com hashes efetivamente medidos na [CI 48855128907](https://github.com/caiotomaza/cianita/actions/runs/48855128907), DDL migrado/restaurado com casts equivalentes. O job integral falhou porque o registro não existia naquele SHA, não utilizar como gate aprovado. Retirada medição temporária. A CI parcial anterior 48854407979 passou dry-run e 9 jobs, falhou transferência no restore; revalidar.
+
+Testes de serviço e inspeção adicionados ao gate PostgreSQL; conferir resultado CI antes de classificar como verificado.
+
+Probe de restauração agora ensaia migração e edição após restore independente; conferir resultados reais da PR #51. Ainda falta prova de restore do snapshot pós-migração e testes específicos de falta de espaço/conflito.
+
+Gate legacy-post-restore acrescentado para o fluxo pós-edição em terceiro runner; confirmar os 11 checks e prova real do SHA atual. #9 permanece aberto.
+
+Cenários adicionais de revogação, lock PG e ENOSPC em tmpfs privado, sem encher volume original. A CI anterior 48855991721 confirmou 4 casos do serviço PG (34 testes/319 assertions no filtro total); revalidar todos no head novo.
+
+Tarefa 04: aplicação com receipt HMAC e checkpoint, reconciliação do original, registro core-v3/v4, ensaios PostgreSQL e três runners estão na PR #51. CI de 11 jobs deve validar a jornada; o ensaio 48855991721 confirmou 4 casos iniciais do serviço PG, mas não substitui a CI final. Tarefas 02/03 integradas; sem alteração de main, produção, host pessoal ou release. Não avançar 05 até integração e critérios comprovados. Não confundir transferência e DDL anteriores com homologação.
+
+CI 48856411972: Pint apontou importação de QueryException no teste de lock; corrigido, revalidar sem dispensar gate.
+
+A CI 48856669392 aprovou PHP e PostgreSQL (6 testes do serviço, 36 testes/325 assertions no filtro total); resultado do novo head necessário. Consolidação do changelog e hardening de publicação de receipt/checkpoint, pré-validação de independência e contrato de originais preservados. Não declarar gate concluído por CI intermediária.

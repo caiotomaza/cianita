@@ -126,6 +126,36 @@ class BackupRecoveryCandidateTest extends TestCase
         $this->assertSame('blocked', Recovery::derivedAction(true, true, false));
     }
 
+    public function test_baseline_backup_requires_preserved_original_and_unknown_author(): void
+    {
+        [$files, $core] = self::fixture();
+        $core['migrations'] = Recovery::BASELINE_MIGRATIONS;
+        $core['revisions'][0] = array_replace($core['revisions'][0], [
+            'operation' => 'baseline', 'version' => 2, 'base_version' => 2,
+            'actor_id' => null, 'authorization_epoch' => null, 'request_id' => null, 'abort_reason' => null,
+        ]);
+        $hash = hash('sha256', 'logical');
+        $files[] = self::entry('private/vaults/1/notes/'.self::NOTE.'.md', 'md');
+        $manifest = Recovery::create(self::COMMIT, 17, $files, $core, $hash);
+        $this->assertSame(4, $manifest['format_version']);
+        Recovery::verify($manifest, self::COMMIT, 17, $files, $core, $hash);
+        $missing = $files;
+        array_pop($missing);
+        $corrupt = $files;
+        $corrupt[3]['sha256'] = hash('sha256', 'divergente');
+        $actor = $core;
+        $actor['revisions'][0]['actor_id'] = 1;
+        $actor['revisions'][0]['authorization_epoch'] = 0;
+        foreach ([[$missing, $core], [$corrupt, $core], [$files, $actor]] as [$observed, $metadata]) {
+            try {
+                Recovery::create(self::COMMIT, 17, $observed, $metadata, $hash);
+                $this->fail('Baseline sem original ou com autoria inventada aceita.');
+            } catch (InvalidArgumentException) {
+                $this->addToAssertionCount(1);
+            }
+        }
+    }
+
     public function test_new_schema_preserves_aborted_evidence_without_inventing_actor(): void
     {
         [$files, $core] = self::fixture();

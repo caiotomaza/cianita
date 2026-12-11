@@ -138,3 +138,7 @@ RF-13, RNF-03/07/10, CX-RNF-09/10/11, T04/T07/T09: comandos operacionais e guard
 ## Evidência complementar — tarefa 03
 
 RF-04/05, RNF-01/02/03/10, CX-RF-13/20, CX-RNF-01/03/07/11, T01–T04/T07: [ADR 0017](DECISOES/0017-journal-duravel-autorizado.md), publicação durável local, serialização/epoch, autoria, idempotência, constraints, resolução e restore core-v2. Classificações permanecem PARCIAL enquanto faltar migração legada, durabilidade física, ACL ampliada ou gates integrais. Evidência depende dos resultados do SHA real.
+
+Tarefa 04 (parcial): RF-05/06/13, RNF-03/07/10, CX-RF-19/20, CX-RNF-09–11 e T03/T04/T07 — inventário offline autenticado e dry-run; sem aplicação, schema de baseline, prova de restauração do snapshot específico ou fluxo pós-migração. Sem promoção de status; #3/#4 e alpha continuam bloqueados.
+
+Evolução tarefa 04: operação baseline, core-v3/v4, aplicação com comprovante e checkpoint; ensaios PostgreSQL, ACL e restore independente pós-edição adicionados, condicionados à CI. RF-05/06/13, RNF-03/07/10, CX-RF-19/20, CX-RNF-09–11, T03/T04/T07 permanecem PARCIAL até gates completos. Não marcar #3/#4 encerradas por antecipação.

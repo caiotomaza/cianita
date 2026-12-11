@@ -174,11 +174,13 @@ def sign(key, body):
 
 
 def create_manifest(key, app_key, snapshot_id, project, commit, schema, captured_at,
-                    contract, directories):
+                    contract, directories, source_boot=None):
     body = {"format_version": FORMAT, "state": "complete", "snapshot_id": snapshot_id,
             "source_project": project, "source_commit": commit, "schema": schema,
             "captured_at": captured_at, "app_key_proof": key_proof(key, snapshot_id, app_key),
             "contract": contract, "directories": directories}
+    if source_boot is not None:
+        body["source_boot"] = source_boot
     return {**body, "authentication": sign(key, body)}
 
 
@@ -187,7 +189,7 @@ def verify_manifest(root, key, app_key, commit, schema):
             "Snapshot incompleto ou com entradas adicionais.")
     regular(root / "manifest.json")
     manifest = read_json(root / "manifest.json")
-    require(isinstance(manifest, dict) and set(manifest) == {
+    require(isinstance(manifest, dict) and set(manifest) - {"source_boot"} == {
         "format_version", "state", "snapshot_id", "source_project", "source_commit",
         "schema", "captured_at", "app_key_proof", "contract", "directories", "authentication"
     }, "Manifesto inválido.")
@@ -196,6 +198,9 @@ def verify_manifest(root, key, app_key, commit, schema):
     require(isinstance(authentication, str) and HEX64.fullmatch(authentication)
             and hmac.compare_digest(authentication, sign(key, body)),
             "Autenticação do manifesto rejeitada.")
+    if "source_boot" in manifest:
+        require(isinstance(manifest["source_boot"], str) and re.fullmatch(r"[0-9a-f]{32}", manifest["source_boot"]),
+                "Identidade de boot inválida.")
     snapshot_id = manifest["snapshot_id"]
     require(manifest["format_version"] == FORMAT and manifest["state"] == "complete"
             and isinstance(snapshot_id, str) and HEX32.fullmatch(snapshot_id)

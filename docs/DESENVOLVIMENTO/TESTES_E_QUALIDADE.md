@@ -186,3 +186,11 @@ No harness FTS, `migrate:fresh` não remove funções PostgreSQL independentes; 
 O harness SIGKILL exige código de saída zero **e** linha final APROVADO. Foi identificado no run 48844263304 que o handler global Laravel podia registrar invariante falha e retornar zero; não utilizar esse resultado como aprovação do crash. Hook de setup corrigido; execução 48844418637 confirmou linha final e os cenários. Catch explícito falha com código 1 sem SQL e o workflow exige marcador de conclusão. Validar novamente no SHA integrado.
 
 Em restore esperado como sucesso, o probe também emite fase e mensagem redigida se o CLI retornar bloqueio; não suprimir diagnóstico do gate.
+
+## Pré-verificação operacional de legado
+
+`LegacyMigrationPlannerTest` cobre resumo redigido de ativos, arquivados, versões altas, tombstone, revisão já registrada, limite e ambiguidade. `backup_operational_probe.py capture` exercita o dry-run real após captura autenticada, repetição determinística, comparação de estado e rejeição após escrita posterior. Verificar resultados no SHA da PR; não cobre publicação, crash/ENOSPC do migrador ou restore posterior à migração. Testes de backup/restore existentes permanecem.
+
+### Migração supervisionada de legado (tarefa 04)
+
+`LegacyMigrationServiceTest` executa em PG e filesystem sintético: baseline arquivada versão alta, Unicode/CRLF, metadados/original, reexecução, falha entre cópia e commit, versão zero, revogação, lock concorrente e hash divergente. Probe operacional: restauração independente vinculada ao comprovante, dry-run, aplicação sem comprovante/ID errado rejeitada, ENOSPC real em tmpfs limitado, falha após cópia real e rollback, marcador bloqueia runtime, retomada e edição HTTP autorizada. Terceiro runner recebe snapshot pós-migração cifrado e testa restauração e ACL. A CI passa a 11 jobs; #9 deve considerar novo check. Nenhum resultado presumido. Queda de energia física continua fora do laboratório.

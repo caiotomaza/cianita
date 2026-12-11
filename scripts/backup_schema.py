@@ -1,0 +1,37 @@
+"""Registro explícito de esquemas suportados; expansão exige novo contrato e ensaio."""
+import hashlib
+from pathlib import Path
+
+from backup_format import require
+
+# Medido no PostgreSQL 17 pinado, migrations reais: CI 48833890867.
+# Não aprender schema desconhecido da própria origem.
+SCHEMAS = {
+    "core-v1": {
+        "postgres_major": 17,
+        "migrations_sha256": "b05b3cf2ae502a1672491bc5fdb2e0114600cd80b30a87d6ebc8605c36497cce",
+        "schema_sha256": "d519b2f0c694c7717003b134f96532bb41775d0a75e271f85d0ab4e51cca7d75",
+        "contract_version": 2,
+    }
+}
+
+
+def migration_digest(directory):
+    return hashlib.sha256(b"".join(p.name.encode() + b"\0" + p.read_bytes() + b"\0"
+                                    for p in sorted(directory.glob("*.php")))).hexdigest()
+
+
+def schema_digest(raw):
+    normalized = b"\n".join(line for line in raw.splitlines()
+                            if not line.startswith((b"\\restrict ", b"\\unrestrict ",
+                                                   b"-- Dumped from database version ",
+                                                   b"-- Dumped by pg_dump version "))) + b"\n"
+    return hashlib.sha256(normalized).hexdigest()
+
+
+def select_schema(migrations, registry=None):
+    registry = SCHEMAS if registry is None else registry
+    matches = [{"id": name, **descriptor} for name, descriptor in registry.items()
+               if descriptor["migrations_sha256"] == migrations]
+    require(len(matches) == 1, "Esquema de migrations sem contrato suportado.")
+    return matches[0]

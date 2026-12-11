@@ -31,6 +31,7 @@ TABLES = {"users", "password_reset_tokens", "sessions", "cache", "cache_locks", 
           "migrations"}
 IDENTITY_TABLES = TABLES | {"personal_spaces"}
 GROUP_TABLES = IDENTITY_TABLES | {"knowledge_groups", "collective_spaces", "group_memberships", "group_invitations", "group_events"}
+TREE_TABLES = GROUP_TABLES | {"folders"}
 PHASE = "preflight"
 CORE_QUERY = """SELECT json_build_object(
     'migrations',(SELECT json_agg(migration ORDER BY migration) FROM migrations),
@@ -59,6 +60,13 @@ GROUP_CORE_QUERY = IDENTITY_CORE_QUERY.replace(
     'group_invitations',(SELECT COALESCE(json_agg(t ORDER BY id),'[]'::json) FROM (SELECT id,group_id,recipient_id,sender_id,state,resolved_at IS NOT NULL AS resolved FROM group_invitations) t),
     'group_events',(SELECT COALESCE(json_agg(t ORDER BY id),'[]'::json) FROM (SELECT id,group_id,actor_id,target_id,invitation_id,action FROM group_events) t),
     'vaults',""")
+
+
+TREE_CORE_QUERY = GROUP_CORE_QUERY.replace(
+    "SELECT id,owner_id,collective_space_id FROM vaults", "SELECT id,owner_id,collective_space_id,tree_version FROM vaults"
+).replace(
+    "SELECT id,vault_id,version,revision_id,deleted_at", "SELECT id,vault_id,folder_id,version,revision_id,deleted_at"
+).replace("'vaults',", """'folders',(SELECT COALESCE(json_agg(t ORDER BY id),'[]'::json) FROM (SELECT id,vault_id,parent_id,name,name_key,version,archived_at IS NOT NULL AS archived FROM folders) t),'vaults',""")
 
 
 def phase(name):
@@ -280,7 +288,7 @@ class Instance:
         self.assert_quiescent()
         self.schema(schema)
         tables = self.sql("SELECT tablename FROM pg_tables WHERE schemaname='public' ORDER BY tablename;").splitlines()
-        expected_tables = {3: TABLES, 4: TABLES, 5: IDENTITY_TABLES, 6: GROUP_TABLES}
+        expected_tables = {3: TABLES, 4: TABLES, 5: IDENTITY_TABLES, 6: GROUP_TABLES, 7: TREE_TABLES}
         require(schema["contract_version"] in expected_tables and set(tables) == expected_tables[schema["contract_version"]],
                 "Inventário de tabelas sem contrato suportado.")
         require(self.sql("SELECT count(*) FROM jobs;") == "0", "Fila PostgreSQL não drenada.")
@@ -314,7 +322,7 @@ class Instance:
             require(IDENTIFIER.fullmatch(seq), "Sequência desconhecida.")
             value = self.sql(f'SELECT last_value,is_called FROM public."{seq}";')
             digest.update(seq.encode() + b"\0" + value.encode() + b"\0")
-        queries = {5: IDENTITY_CORE_QUERY, 6: GROUP_CORE_QUERY}
+        queries = {5: IDENTITY_CORE_QUERY, 6: GROUP_CORE_QUERY, 7: TREE_CORE_QUERY}
         core = json.loads(self.sql(queries.get(schema["contract_version"], CORE_QUERY)))
         return core, digest.hexdigest()
 
@@ -582,7 +590,7 @@ def migration_marker(instance, plan_id, remove=False):
 def apply_legacy(instance, snapshot, work, key, app_key, schema, receipt, plan_id):
     require(isinstance(plan_id, str) and re.fullmatch(r"[0-9a-f]{64}", plan_id),
             "Aplicação exige identificador exato do dry-run.")
-    require(schema["contract_version"] in (4, 5, 6), "Aplicação exige schema de baseline registrado.")
+    require(schema["contract_version"] in (4, 5, 6, 7), "Aplicação exige schema de baseline registrado.")
     original = verify_manifest(snapshot, key, app_key, instance.commit, schema)
     expected = expected_point(instance, original, receipt, key, True)
     checkpoint = work / ("legacy-" + plan_id + ".json")

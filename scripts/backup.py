@@ -15,9 +15,10 @@ import subprocess
 import sys
 import tempfile
 import time
+import uuid
 
-from backup_format import (BackupError, canonical, copy_snapshot, create_manifest, create_tar, inventory,
-                           private_directory, publish, read_secret, require, save, unpack_private,
+from backup_format import (BackupError, canonical, copy_snapshot, fsync_dir, create_manifest, create_tar, inventory,
+                           private_directory, publish, read_secret, read_json, regular, require, save, unpack_private,
                            verify_manifest)
 from backup_schema import migration_digest, schema_digest, schema_matches, select_schema
 from bootstrap import BootstrapError, read_key, validate_config
@@ -256,7 +257,7 @@ class Instance:
         actual = schema_digest(self.pg("pg_dump", "--schema-only --no-owner --no-privileges"))
         require(schema_matches(actual, expected), "Esquema PostgreSQL não suportado.")
 
-    def state(self, schema):
+    def state(self, schema, baseline_plan=None):
         self.assert_quiescent()
         self.schema(schema)
         tables = self.sql("SELECT tablename FROM pg_tables WHERE schemaname='public' ORDER BY tablename;").splitlines()
@@ -270,7 +271,19 @@ class Instance:
                 require(IDENTIFIER.fullmatch(table), "Identificador de tabela desconhecido.")
                 output.seek(0)
                 output.truncate()
-                query = f'COPY (SELECT row_to_json(t)::text FROM public."{table}" t ORDER BY row_to_json(t)::text COLLATE "C") TO STDOUT;'
+                expression = "row_to_json(t)::text"
+                where = ""
+                if baseline_plan and table in ("notes", "note_revisions"):
+                    field = "note_id" if table == "notes" else "revision_id"
+                    ids = [str(uuid.UUID(item[field])) for item in baseline_plan]
+                    quoted = ",".join("'" + value + "'" for value in ids)
+                    if table == "notes":
+                        expression = ("CASE WHEN t.id IN (" + quoted
+                                      + ") THEN row_to_json(json_populate_record(t,json_build_object('revision_id',NULL)))::text"
+                                      + " ELSE row_to_json(t)::text END")
+                    else:
+                        where = " WHERE t.id NOT IN (" + quoted + ")"
+                query = f'COPY (SELECT {expression} FROM public."{table}" t{where} ORDER BY ({expression}) COLLATE "C") TO STDOUT;'
                 self.pg("psql", "-X -qAt -v ON_ERROR_STOP=1", data=query.encode(), output_file=output)
                 output.seek(0)
                 digest.update(table.encode() + b"\0")
@@ -364,7 +377,7 @@ def capture(instance, target, key, app_key, schema):
             contract = instance.contract(staging, before)
             _, dirs = inventory(staging)
             manifest = create_manifest(key, app_key, secrets.token_hex(16), instance.project,
-                                       instance.commit, schema, captured_at, contract, dirs)
+                                       instance.commit, schema, captured_at, contract, dirs, boot_identity())
             save(staging / "manifest.json", json.dumps(manifest, ensure_ascii=True).encode())
             phase("verify")
             verify_manifest(staging, key, app_key, instance.commit, schema)
@@ -378,37 +391,221 @@ def capture(instance, target, key, app_key, schema):
             shutil.rmtree(staging)
 
 
-def plan_legacy(instance, snapshot, work, key, app_key, schema):
-    """Inventário operacional offline. Não publica revisão nem altera metadados."""
+def boot_identity():
+    value = Path("/proc/sys/kernel/random/boot_id").read_text().strip()
+    return uuid.UUID(value).hex
+
+
+def proof_sign(key, domain, body):
+    return hmac.new(key, domain.encode("ascii") + b"\\0" + canonical(body), hashlib.sha256).hexdigest()
+
+
+def authenticated_file(path, key, domain):
+    regular(path)
+    data = read_json(path)
+    require(isinstance(data, dict), "Registro autenticado inválido.")
+    signature = data.pop("authentication", None)
+    require(isinstance(signature, str) and hmac.compare_digest(signature, proof_sign(key, domain, data)),
+            "Registro autenticado rejeitado.")
+    return data
+
+
+def write_authenticated(path, key, domain, body):
+    save(path, canonical({**body, "authentication": proof_sign(key, domain, body)}))
+    fsync_dir(path.parent)
+
+
+def restore_proof(manifest, instance, state):
+    return {"version": 1, "snapshot_authentication": manifest["authentication"],
+            "commit": instance.commit, "source_project": manifest["source_project"],
+            "source_boot": manifest.get("source_boot"), "target_project": instance.project,
+            "target_boot": boot_identity(), "restored_logical_sha256": state[1]}
+
+
+def expected_point(instance, original, receipt, key, require_restore):
+    source = original["source_project"] == instance.project
+    if receipt is None:
+        require(source and not require_restore, "Operação exige comprovante autenticado de restore independente.")
+        return original["contract"]["logical_sha256"]
+    proof = authenticated_file(receipt, key, "cianita/legacy-restore/v1")
+    require(set(proof) == {"version", "snapshot_authentication", "commit", "source_project", "source_boot",
+                           "target_project", "target_boot", "restored_logical_sha256"}
+            and proof["version"] == 1 and proof["commit"] == instance.commit
+            and proof["snapshot_authentication"] == original["authentication"]
+            and proof["source_project"] == original["source_project"]
+            and proof["source_boot"] == original.get("source_boot")
+            and isinstance(proof["source_boot"], str) and isinstance(proof["target_boot"], str)
+            and re.fullmatch(r"[0-9a-f]{32}", proof["source_boot"])
+            and re.fullmatch(r"[0-9a-f]{32}", proof["target_boot"])
+            and proof["source_boot"] != proof["target_boot"]
+            and proof["source_project"] != proof["target_project"]
+            and isinstance(proof["restored_logical_sha256"], str)
+            and re.fullmatch(r"[0-9a-f]{64}", proof["restored_logical_sha256"]),
+            "Comprovante não corresponde ao snapshot restaurado em ambiente independente.")
+    if source:
+        require(boot_identity() != proof["target_boot"], "Origem e restore não são independentes.")
+        return original["contract"]["logical_sha256"]
+    require(instance.project == proof["target_project"] and boot_identity() == proof["target_boot"],
+            "Destino restaurado não corresponde ao comprovante.")
+    return proof["restored_logical_sha256"]
+
+
+def snapshot_tree(instance, snapshot, staging):
+    tree = instance.read_tree(staging)
+    shutil.copyfile(snapshot / "database.dump", staging / "database.dump")
+    return tree
+
+
+def migration_candidates(instance, core, original):
+    files = {item["path"]: item for item in original["contract"]["inventory"]["entries"]}
+    result = []
+    for note in core["notes"]:
+        if note["version"] == 0 or note["revision_id"] is not None:
+            continue
+        note_id = str(uuid.UUID(note["id"]))
+        vault_id = int(note["vault_id"])
+        revision_id = str(uuid.uuid5(uuid.UUID(original["snapshot_id"]), note_id))
+        legacy = f"private/vaults/{vault_id}/notes/{note_id}.md"
+        target = f"private/vaults/{vault_id}/notes/{note_id}/revisions/{revision_id}.md"
+        require(legacy in files and target not in files and target not in original["directories"],
+                "Objeto de baseline ambíguo.")
+        row = instance.sql("SELECT row_to_json(n)::text FROM notes n WHERE id='" + note_id + "';")
+        require(bool(row), "Metadado de nota ausente.")
+        vault = instance.sql("SELECT authorization_epoch FROM vaults WHERE id=" + str(vault_id) + ";")
+        require(vault.isdecimal(), "Epoch de cofre inválido.")
+        result.append({"note_id": note_id, "vault_id": vault_id, "version": note["version"],
+                       "archived": note["archived"], "revision_id": revision_id,
+                       "sha256": files[legacy]["sha256"], "size": files[legacy]["size"],
+                       "metadata_sha256": hashlib.sha256(row.encode()).hexdigest(), "epoch": int(vault)})
+    return result
+
+
+def migration_plan(instance, snapshot, work, key, app_key, schema, original, expected):
+    with tempfile.TemporaryDirectory(prefix="legacy-plan-", dir=work) as temp:
+        staging = Path(temp)
+        phase("inventory-legacy")
+        before = instance.state(schema)
+        require(before[1] == expected, "Estado lógico da origem não corresponde ao ponto autorizado.")
+        source_tree = snapshot_tree(instance, snapshot, staging)
+        require(inventory(staging) == inventory(snapshot), "Árvore da origem não corresponde ao snapshot.")
+        # No destino restaurado, somente sessões/tokens/cache foram invalidados pelo restore.
+        summary = instance.contract(staging, (before[0], original["contract"]["logical_sha256"]),
+                                    original["contract"], legacy_plan=True)
+        candidates = migration_candidates(instance, before[0], original) if summary["blocked"] == 0 else []
+        require(instance.state(schema) == before and instance.tree_digest() == source_tree,
+                "Estado da origem mudou durante o planejamento.")
+        require(verify_manifest(snapshot, key, app_key, instance.commit, schema) == original,
+                "Snapshot mudou durante o planejamento.")
+        instance.assert_quiescent()
+        plan = {"version": 1, "project": instance.project, "snapshot_authentication": original["authentication"],
+                "expected_logical_sha256": expected, "summary": summary, "candidates": candidates}
+        plan_id = proof_sign(key, "cianita/legacy-plan/v1", plan)
+        return plan_id, plan
+
+
+def plan_legacy(instance, snapshot, work, key, app_key, schema, receipt=None):
     instance.require_external(snapshot, work)
     phase("verify-before-plan")
     original = verify_manifest(snapshot, key, app_key, instance.commit, schema)
-    require(original["source_project"] == instance.project,
-            "Planejamento exige snapshot da própria origem.")
+    expected = expected_point(instance, original, receipt, key, False)
     phase("drain")
     instance.stop_writers()
     with instance.exclusive("capture"):
-        with tempfile.TemporaryDirectory(prefix="legacy-plan-", dir=work) as temp:
+        plan_id, plan = migration_plan(instance, snapshot, work, key, app_key, schema, original, expected)
+        return {"mode": "dry_run", "apply_available": plan["summary"]["blocked"] == 0 and receipt is not None,
+                "plan_id": plan_id, "counts": plan["summary"]}
+
+
+def migration_inventory(instance, snapshot, work, original, candidates):
+    """Aceita somente objetos determinísticos do plano, sem descartar bytes desconhecidos."""
+    allowed = {}
+    allowed_dirs = set()
+    for item in candidates:
+        target = f'private/vaults/{item["vault_id"]}/notes/{item["note_id"]}/revisions/{item["revision_id"]}.md'
+        allowed[target] = {"path": target, "size": item["size"], "sha256": item["sha256"]}
+        allowed_dirs.update(str(p) for p in Path(target).parents if str(p) != ".")
+    with tempfile.TemporaryDirectory(prefix="legacy-check-", dir=work) as temp:
+        staging = Path(temp)
+        snapshot_tree(instance, snapshot, staging)
+        entries, dirs = inventory(staging)
+        base = [item for item in entries if item["path"] not in allowed]
+        additions = [item for item in entries if item["path"] in allowed]
+        require(base == original["contract"]["inventory"]["entries"]
+                and all(allowed[item["path"]] == item for item in additions)
+                and set(original["directories"]).issubset(dirs)
+                and set(dirs) - set(original["directories"]) <= allowed_dirs,
+                "Árvore divergente do plano; preservar originais e investigar.")
+        return len(additions)
+
+
+def migration_marker(instance, plan_id, remove=False):
+    # O guard exclusivo permanece ativo durante criação, validação e remoção.
+    marker = "/app/storage/.cianita-migration-incomplete"
+    if remove:
+        instance.exec("sh", "-c", 'set -eu; test ! -L "$1"; test "$(cat "$1")" = "$2"; rm "$1"; sync -f /app/storage',
+                      "cianita", marker, plan_id)
+    else:
+        instance.exec("sh", "-c", 'set -eu; umask 077; test ! -L "$1"; '
+                      'if [ ! -e "$1" ]; then (set -C; printf "%s" "$2" > "$1"); sync -f /app/storage; fi; '
+                      'test -f "$1"; test "$(cat "$1")" = "$2"',
+                      "cianita", marker, plan_id)
+
+
+def apply_legacy(instance, snapshot, work, key, app_key, schema, receipt, plan_id):
+    require(isinstance(plan_id, str) and re.fullmatch(r"[0-9a-f]{64}", plan_id),
+            "Aplicação exige identificador exato do dry-run.")
+    require(schema["contract_version"] == 4, "Aplicação exige schema de baseline registrado.")
+    original = verify_manifest(snapshot, key, app_key, instance.commit, schema)
+    expected = expected_point(instance, original, receipt, key, True)
+    checkpoint = work / ("legacy-" + plan_id + ".json")
+    phase("drain")
+    instance.stop_writers()
+    with instance.exclusive("migrate"):
+        phase("checkpoint")
+        if checkpoint.exists() or checkpoint.is_symlink():
+            plan = authenticated_file(checkpoint, key, "cianita/legacy-checkpoint/v1")
+        else:
+            calculated, plan = migration_plan(instance, snapshot, work, key, app_key, schema, original, expected)
+            require(hmac.compare_digest(calculated, plan_id), "Plano mudou; executar novo dry-run.")
+            require(plan["summary"]["blocked"] == 0, "Candidato ambíguo; aplicação recusada.")
+            write_authenticated(checkpoint, key, "cianita/legacy-checkpoint/v1", plan)
+        require(proof_sign(key, "cianita/legacy-plan/v1", plan) == plan_id
+                and plan["project"] == instance.project
+                and plan["snapshot_authentication"] == original["authentication"]
+                and plan["expected_logical_sha256"] == expected and plan["summary"]["blocked"] == 0,
+                "Checkpoint não corresponde ao ponto autorizado.")
+        candidates = plan["candidates"]
+        if not candidates:
+            require(instance.state(schema)[1] == expected, "Estado lógico divergente.")
+            return {"mode": "apply", "plan_id": plan_id, "migrated": 0}
+        # Digest lógico normalizado permite retomada após commit incerto; nada
+        # além dos ponteiros/revisões exatos do plano pode ter mudado.
+        phase("revalidate")
+        current = instance.state(schema, candidates)
+        require(current[1] == expected, "Metadados ou autorização mudaram; aplicação recusada.")
+        migration_inventory(instance, snapshot, work, original, candidates)
+        require(verify_manifest(snapshot, key, app_key, instance.commit, schema) == original,
+                "Snapshot mudou após planejamento.")
+        instance.assert_quiescent()
+        migration_marker(instance, plan_id)
+        phase("publish-baselines")
+        instance.exec("php", "/app/scripts/migrate_legacy.php",
+                      data=canonical({"plan_id": plan_id, "candidates": candidates}), timeout=600)
+        phase("validate-migrated")
+        require(instance.state(schema, candidates)[1] == expected,
+                "Estado lógico após migração diverge do plano.")
+        require(migration_inventory(instance, snapshot, work, original, candidates) == len(candidates),
+                "Objetos de baseline incompletos.")
+        instance.exec("php", "artisan", "notes:reconcile")
+        with tempfile.TemporaryDirectory(prefix="legacy-validated-", dir=work) as temp:
             staging = Path(temp)
-            phase("inventory-legacy")
-            before = instance.state(schema)
-            source_tree = instance.read_tree(staging)
-            # O dump é apenas referência de inventário; não é executado.
-            shutil.copyfile(snapshot / "database.dump", staging / "database.dump")
-            require(inventory(staging) == inventory(snapshot),
-                    "Árvore da origem não corresponde ao snapshot.")
-            summary = instance.contract(staging, before, original["contract"], legacy_plan=True)
-            require(instance.state(schema) == before and instance.tree_digest() == source_tree,
-                    "Estado da origem mudou durante o planejamento.")
-            require(verify_manifest(snapshot, key, app_key, instance.commit, schema) == original,
-                    "Snapshot mudou durante o planejamento.")
-            instance.assert_quiescent()
-            # Identificador determinístico do relatório, não credencial para aplicação.
-            plan_id = hmac.new(key, b"cianita/legacy-plan/v1\\0" + canonical({
-                "snapshot_authentication": original["authentication"], "summary": summary
-            }), hashlib.sha256).hexdigest()
-            return {"mode": "dry_run", "apply_available": False,
-                    "plan_id": plan_id, "counts": summary}
+            snapshot_tree(instance, snapshot, staging)
+            instance.contract(staging, instance.state(schema))
+        require(verify_manifest(snapshot, key, app_key, instance.commit, schema) == original,
+                "Snapshot mudou durante migração.")
+        instance.assert_quiescent()
+        migration_marker(instance, plan_id, remove=True)
+        return {"mode": "apply", "plan_id": plan_id, "migrated": len(candidates)}
 
 
 def restore(instance, snapshot, work, key, app_key, schema):
@@ -454,16 +651,19 @@ def restore(instance, snapshot, work, key, app_key, schema):
             instance.assert_quiescent()
             phase("release-target")
             instance.complete_restore()
+            return restore_proof(manifest, instance, instance.state(schema))
 
 
 def main():
     os.umask(0o077)
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("capture", "verify", "restore", "plan-legacy"))
+    parser.add_argument("action", choices=("capture", "verify", "restore", "plan-legacy", "apply-legacy"))
     parser.add_argument("--project", default="cianita")
     parser.add_argument("--snapshot", type=Path, required=True)
     parser.add_argument("--key-file", type=Path, required=True)
     parser.add_argument("--work-dir", type=Path)
+    parser.add_argument("--receipt", type=Path)
+    parser.add_argument("--plan-id")
     parser.add_argument("--exclusive-lab", action="store_true",
                         help="Confirma ambiente descartável, operador exclusivo e dados sintéticos.")
     args = parser.parse_args()
@@ -478,6 +678,16 @@ def main():
         schema = select_schema(migration_digest(ROOT / "database/migrations"))
         app_key = read_key(ROOT / ".env")
         key = read_secret(args.key_file)
+        require(args.plan_id is None or args.action == "apply-legacy", "Plano só é aceito em aplicação explícita.")
+        if args.receipt is not None:
+            require(args.action in ("restore", "plan-legacy", "apply-legacy"), "Comprovante fora de escopo.")
+            private_directory(args.receipt.parent)
+            require(args.receipt.is_absolute() and args.receipt.resolve() == args.receipt
+                    and not args.receipt.is_relative_to(ROOT)
+                    and args.receipt != args.key_file and not args.receipt.is_relative_to(args.snapshot),
+                    "Caminho de comprovante inseguro.")
+            if args.action == "restore":
+                require(not args.receipt.exists() and not args.receipt.is_symlink(), "Comprovante de destino já existe.")
         private_directory(args.snapshot.parent)
         require(args.snapshot.is_absolute() and args.snapshot.resolve() == args.snapshot
                 and not args.key_file.is_relative_to(args.snapshot.parent)
@@ -502,12 +712,20 @@ def main():
                         "Staging deve ser separado do snapshot e das fontes.")
                 instance = Instance(args.project, commit, app_key)
                 instance.require_external(args.snapshot, args.work_dir, args.key_file)
+                if args.receipt is not None:
+                    instance.require_external(args.receipt)
                 if args.action == "plan-legacy":
-                    report = plan_legacy(instance, args.snapshot, args.work_dir, key, app_key, schema)
+                    report = plan_legacy(instance, args.snapshot, args.work_dir, key, app_key, schema, args.receipt)
                     require(report["counts"]["blocked"] == 0,
                             "Há candidatos legados bloqueados; não aplicar alterações.")
+                elif args.action == "apply-legacy":
+                    report = apply_legacy(instance, args.snapshot, args.work_dir, key, app_key, schema, args.receipt, args.plan_id)
                 else:
-                    restore(instance, args.snapshot, args.work_dir, key, app_key, schema)
+                    proof = restore(instance, args.snapshot, args.work_dir, key, app_key, schema)
+                    if args.receipt is not None:
+                        require(proof["source_boot"] is not None and proof["source_boot"] != proof["target_boot"],
+                                "Restore concluído, mas independência não demonstrada; comprovante não emitido.")
+                        write_authenticated(args.receipt, key, "cianita/legacy-restore/v1", proof)
         print(json.dumps({"id": operation, "utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
                           "commit": commit, "action": args.action, "result": "ok",
                           "seconds": round(time.monotonic() - start, 3),

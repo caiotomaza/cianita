@@ -5,6 +5,8 @@ Registro de mudanças integradas em português brasileiro. A seção [Não lanç
 ## [Não lançado]
 
 ### Adicionado
+- Implementação de aplicação supervisionada do legado: receipt HMAC de restauração independente, checkpoint autenticado, objetos determinísticos duráveis, transação PostgreSQL de baseline, bloqueio persistente de runtime e validação de retomada. Compatibilidade e aceite condicionados aos testes da PR.
+
 - Evolução da tarefa 04: operação de journal `baseline` sem incremento nem autoria inventada, DDL aditivo e contrato de recuperação v4; medição de schema e implementação operacional ainda em curso nesta PR.
 
 - Tarefa 04 (parcial): inventário offline de notas legadas em `scripts/backup.py plan-legacy`, autenticando o snapshot, comparando estado lógico e bytes da origem sob lock exclusivo, emitindo somente contagens e identificador HMAC do relatório; teste unitário e ensaio CI de reexecução e snapshot obsoleto. Não publica revisões, não modifica schema, não comprova restore deste snapshot para autorização de aplicação. #3/#4 permanecem abertas.

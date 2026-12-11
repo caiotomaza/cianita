@@ -25,7 +25,7 @@ COPY resources ./resources
 COPY routes ./routes
 COPY public ./public
 COPY docs/THIRD_PARTY.md ./docs/THIRD_PARTY.md
-COPY scripts/backup_contract.php ./scripts/backup_contract.php
+COPY scripts/backup_contract.php scripts/migrate_legacy.php ./scripts/
 RUN php -v && composer validate --strict --no-check-publish \
     && composer install --no-dev --prefer-dist --no-interaction --no-progress --no-scripts --optimize-autoloader \
     && composer check-platform-reqs --no-dev

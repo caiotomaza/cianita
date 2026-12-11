@@ -99,3 +99,5 @@ Implementação de aplicação: guard migrate, comprovante HMAC de restore, chec
 Core-v3 registrado com hashes efetivamente medidos na [CI 48855128907](https://github.com/caiotomaza/cianita/actions/runs/48855128907), DDL migrado/restaurado com casts equivalentes. O job integral falhou porque o registro não existia naquele SHA, não utilizar como gate aprovado. Retirada medição temporária. A CI parcial anterior 48854407979 passou dry-run e 9 jobs, falhou transferência no restore; revalidar.
 
 Testes de serviço e inspeção adicionados ao gate PostgreSQL; conferir resultado CI antes de classificar como verificado.
+
+Probe de restauração agora ensaia migração e edição após restore independente; conferir resultados reais da PR #51. Ainda falta prova de restore do snapshot pós-migração e testes específicos de falta de espaço/conflito.

@@ -50,11 +50,15 @@ def run(*args, data=None, timeout=300, expect=0, limit=False):
     return result.stdout, result.stderr
 
 
-def cli(action, project, snapshot, key, work=None, failure=False, limit=False):
+def cli(action, project, snapshot, key, work=None, failure=False, limit=False, receipt=None, plan_id=None):
     args = [sys.executable, "scripts/backup.py", action, "--project", project,
             "--snapshot", str(snapshot), "--key-file", str(key), "--exclusive-lab"]
     if work is not None:
         args += ["--work-dir", str(work)]
+    if receipt is not None:
+        args += ["--receipt", str(receipt)]
+    if plan_id is not None:
+        args += ["--plan-id", plan_id]
     def restrict():
         signal.signal(signal.SIGXFSZ, signal.SIG_IGN)
         resource.setrlimit(resource.RLIMIT_FSIZE, (1024, 1024))
@@ -83,15 +87,23 @@ def wait_artifact(kind, expected_files, destination):
     """Artefato imutável do mesmo run; conferir digest do ZIP antes de extrair."""
     base = "/repos/" + os.environ["GITHUB_REPOSITORY"] + "/actions"
     endpoint = base + "/runs/" + os.environ["GITHUB_RUN_ID"] + "/artifacts?per_page=100"
-    deadline = time.monotonic() + 900
+    deadline = time.monotonic() + 1800
     while time.monotonic() < deadline:
-        raw, _ = run("gh", "api", endpoint, timeout=30)
+        try:
+            raw, _ = run("gh", "api", endpoint, timeout=30)
+        except (RuntimeError, subprocess.SubprocessError):
+            time.sleep(5)
+            continue
         matches = [a for a in json.loads(raw)["artifacts"] if a["name"] == artifact_name(kind)
                    and not a["expired"]]
         check(len(matches) <= 1, "Artefato ambíguo.")
         if matches:
             artifact = matches[0]
-            zip_data, _ = run("gh", "api", base + "/artifacts/" + str(artifact["id"]) + "/zip", timeout=120)
+            try:
+                zip_data, _ = run("gh", "api", base + "/artifacts/" + str(artifact["id"]) + "/zip", timeout=120)
+            except (RuntimeError, subprocess.SubprocessError):
+                time.sleep(5)
+                continue
             check(artifact.get("digest") == "sha256:" + hashlib.sha256(zip_data).hexdigest(),
                   "Digest do artefato não confere.")
             with zipfile.ZipFile(io.BytesIO(zip_data)) as archive:
@@ -235,6 +247,14 @@ def capture_job():
             INSERT INTO note_revisions(id,note_id,vault_id,operation,base_version,version,title,sha256,status,abort_reason,created_at,updated_at)
             SELECT '00000000-0000-4000-8000-000000000032',id,vault_id,'create',0,1,'Criacao abortada',repeat('a',64),'aborted','unknown_actor',now(),now()
             FROM notes WHERE id='00000000-0000-4000-8000-000000000031';""")
+        archived_legacy_id = "00000000-0000-4000-8000-000000000041"
+        vault_id = int(legacy.split("/")[3])
+        legacy_id = legacy.rsplit("/", 1)[1]
+        lab.sql("source", f"""UPDATE notes SET version=17 WHERE id='{legacy_id}';
+            INSERT INTO notes(id,vault_id,title,version,created_at,updated_at,deleted_at)
+            VALUES ('{archived_legacy_id}',{vault_id},'Legado arquivado',2147483646,now(),now(),now());""")
+        lab.app_run("source", "sh", "-c",
+                    f"printf '# Ação\\r\\ncafé 🧪\\r\\n' > /app/storage/app/private/vaults/{vault_id}/notes/{archived_legacy_id}.md")
         before = original_state()
         PHASE = "capture"
         snapshot = snapshots / "snapshot"
@@ -244,7 +264,7 @@ def capture_job():
         manifest_bytes = (snapshot / "manifest.json").read_bytes()
         plan = cli("plan-legacy", SOURCE, snapshot, key_path, root)["legacy_plan"]
         check(plan["mode"] == "dry_run" and plan["apply_available"] is False
-              and plan["counts"] == {"active_candidates": 1, "archived_candidates": 0,
+              and plan["counts"] == {"active_candidates": 1, "archived_candidates": 1,
                                      "already_versioned": 2, "version_zero_excluded": 1, "blocked": 0},
               "Inventário de legado divergente.")
         repeated = cli("plan-legacy", SOURCE, snapshot, key_path, root)["legacy_plan"]
@@ -265,6 +285,7 @@ def capture_job():
             cookies.append(fields)
         fixture = {"boot": boot_id(), "runner": os.environ["RUNNER_NAME"], "commit": commit,
                    "accounts": accounts, "path": path, "archived": archived, "legacy": legacy,
+                   "legacy_archived_id": archived_legacy_id,
                    "cookies": cookies, "token": owner.token, "capture_seconds": capture_result["seconds"]}
         save(context / "fixture.json", json.dumps(fixture).encode())
         save(context / "env", (ROOT / ".env").read_bytes())
@@ -367,8 +388,55 @@ def restore_job():
         cli("restore", PARTIAL, snapshot, key_path, root, failure=True)
         print("APP_KEY incorreta, checksum, assinatura, dump inválido e restore parcial bloqueados.", flush=True)
         PHASE = "restore"
-        recovered = cli("restore", TARGET, snapshot, key_path, root)
+        receipt = root / "restore-receipt.json"
+        recovered = cli("restore", TARGET, snapshot, key_path, root, receipt=receipt)
         cli("restore", TARGET, snapshot, key_path, root, failure=True)
+        PHASE = "legacy-migration"
+        legacy_id = fixture["legacy"].rsplit("/", 1)[1]
+        original_metadata = lab.sql("target", f"SELECT row_to_json(n)::text FROM notes n WHERE id='{legacy_id}';")
+        plan = cli("plan-legacy", TARGET, snapshot, key_path, root, receipt=receipt)["legacy_plan"]
+        check(plan["apply_available"] is True and plan["counts"]["active_candidates"] == 1
+              and plan["counts"]["archived_candidates"] == 1, "Plano restaurado divergente.")
+        cli("apply-legacy", TARGET, snapshot, key_path, root, failure=True, plan_id=plan["plan_id"])
+        cli("apply-legacy", TARGET, snapshot, key_path, root, failure=True, receipt=receipt, plan_id="0" * 64)
+        # Falha após cópia real, dentro da transação PostgreSQL.
+        instance = op.Instance(TARGET, commit, app_key)
+        original_exec = op.Instance.exec
+        def fail_after_copy(self, *args, **kwargs):
+            if args == ("php", "/app/scripts/migrate_legacy.php"):
+                return original_exec(self, "php", "-r", r"""
+                    require '/app/vendor/autoload.php';
+                    $app = require '/app/bootstrap/app.php';
+                    $app->make(\Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+                    $data = json_decode(stream_get_contents(STDIN), true, 512, JSON_THROW_ON_ERROR);
+                    try {
+                        (new \App\Services\Notes\LegacyMigrationService(function () {
+                            throw new \RuntimeException('checkpoint sintetico');
+                        }))->apply($data['candidates']);
+                    } catch (\Throwable) { exit(23); }
+                    exit(0);
+                """, **kwargs)
+            return original_exec(self, *args, **kwargs)
+        with patch.object(op.Instance, "exec", fail_after_copy):
+            try:
+                op.apply_legacy(instance, snapshot, root, key, app_key, schema, receipt, plan["plan_id"])
+            except BackupError:
+                pass
+            else:
+                raise RuntimeError("Falha de cópia não interrompeu publicação.")
+        check(lab.sql("target", "SELECT count(*) FROM note_revisions WHERE operation='baseline';") == "0"
+              and lab.sql("target", f"SELECT row_to_json(n)::text FROM notes n WHERE id='{legacy_id}';") == original_metadata,
+              "Falha alterou metadados legados.")
+        lab.app_run("target", "php", "artisan", "cianita:ready", failure=True)
+        applied = cli("apply-legacy", TARGET, snapshot, key_path, root, receipt=receipt, plan_id=plan["plan_id"])
+        check(applied["legacy_plan"]["migrated"] == 2, "Contagem da aplicação divergente.")
+        again = cli("apply-legacy", TARGET, snapshot, key_path, root, receipt=receipt, plan_id=plan["plan_id"])
+        check(again["legacy_plan"] == applied["legacy_plan"]
+              and lab.sql("target", "SELECT count(*) FROM note_revisions WHERE operation='baseline';") == "2",
+              "Reexecução duplicou baselines.")
+        check(lab.sql("target", f"SELECT row_to_json(json_populate_record(n,json_build_object('revision_id',NULL)))::text FROM notes n WHERE id='{legacy_id}';") == original_metadata,
+              "Migração alterou metadados.")
+        print("Migração: restore autenticado, falha após cópia, rollback PG, bloqueio e retomada: OK.", flush=True)
         lab.start_app("target")
         base = "http://127.0.0.1:" + str(lab.PORTS["target"])
         replay = Session(base)
@@ -381,6 +449,11 @@ def restore_job():
         path = fixture["path"]
         check(owner.api("GET", path)["body"] == "Segunda revisão", "Ponto recuperado divergente.")
         check(owner.api("GET", fixture["legacy"])["body"] == "legado", "Legado ausente.")
+        owner.api("GET", fixture["legacy"].rsplit("/", 1)[0] + "/" + fixture["legacy_archived_id"], expected=404)
+        check(viewer.api("GET", fixture["legacy"])["body"] == "legado", "ACL legado divergente.")
+        revoked.api("GET", fixture["legacy"], expected=403)
+        owner.api("PUT", fixture["legacy"], {"title": "Legado editado", "body": "Após migração", "version": 17})
+        check(owner.api("GET", fixture["legacy"])["body"] == "Após migração", "Edição após migração falhou.")
         owner.api("GET", fixture["archived"], expected=404)
         owner.api("GET", path.rsplit("/", 1)[0] + "/00000000-0000-4000-8000-000000000031", expected=404)
         check(viewer.api("GET", path)["body"] == "Segunda revisão", "ACL viewer divergente.")
@@ -416,6 +489,8 @@ def main():
 if __name__ == "__main__":
     try:
         main()
-    except Exception:
-        print("Ensaio operacional falhou na fase: " + PHASE, file=sys.stderr)
+    except Exception as error:
+        # Não emitir traceback, parâmetros, corpo, credenciais ou nomes privados.
+        detail = str(error) if isinstance(error, (RuntimeError, BackupError)) else type(error).__name__
+        print("Ensaio operacional falhou na fase: " + PHASE + " (" + detail + ")", file=sys.stderr)
         sys.exit(1)

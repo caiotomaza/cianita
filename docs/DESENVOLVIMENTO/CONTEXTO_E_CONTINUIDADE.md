@@ -109,3 +109,5 @@ Cenários adicionais de revogação, lock PG e ENOSPC em tmpfs privado, sem ench
 Tarefa 04: aplicação com receipt HMAC e checkpoint, reconciliação do original, registro core-v3/v4, ensaios PostgreSQL e três runners estão na PR #51. CI de 11 jobs deve validar a jornada; o ensaio 48855991721 confirmou 4 casos iniciais do serviço PG, mas não substitui a CI final. Tarefas 02/03 integradas; sem alteração de main, produção, host pessoal ou release. Não avançar 05 até integração e critérios comprovados. Não confundir transferência e DDL anteriores com homologação.
 
 CI 48856411972: Pint apontou importação de QueryException no teste de lock; corrigido, revalidar sem dispensar gate.
+
+A CI 48856669392 aprovou PHP e PostgreSQL (6 testes do serviço, 36 testes/325 assertions no filtro total); resultado do novo head necessário. Consolidação do changelog e hardening de publicação de receipt/checkpoint, pré-validação de independência e contrato de originais preservados. Não declarar gate concluído por CI intermediária.

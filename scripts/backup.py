@@ -411,8 +411,15 @@ def authenticated_file(path, key, domain):
 
 
 def write_authenticated(path, key, domain, body):
-    save(path, canonical({**body, "authentication": proof_sign(key, domain, body)}))
-    fsync_dir(path.parent)
+    # Publicação atômica sem substituição; crash antes do rename não cria
+    # checkpoint truncado com nome final. Preservar temporário de crash.
+    temporary = path.parent / (".proof-" + secrets.token_hex(16))
+    try:
+        save(temporary, canonical({**body, "authentication": proof_sign(key, domain, body)}))
+        publish(temporary, path)
+    finally:
+        if temporary.exists():
+            temporary.unlink()
 
 
 def restore_proof(manifest, instance, state):
@@ -576,6 +583,7 @@ def apply_legacy(instance, snapshot, work, key, app_key, schema, receipt, plan_i
                 "Checkpoint não corresponde ao ponto autorizado.")
         candidates = plan["candidates"]
         if not candidates:
+            instance.exec("test", "!", "-e", "/app/storage/.cianita-migration-incomplete")
             require(instance.state(schema)[1] == expected, "Estado lógico divergente.")
             return {"mode": "apply", "plan_id": plan_id, "migrated": 0}
         # Digest lógico normalizado permite retomada após commit incerto; nada
@@ -721,6 +729,10 @@ def main():
                 elif args.action == "apply-legacy":
                     report = apply_legacy(instance, args.snapshot, args.work_dir, key, app_key, schema, args.receipt, args.plan_id)
                 else:
+                    if args.receipt is not None:
+                        original = verify_manifest(args.snapshot, key, app_key, commit, schema)
+                        require(original.get("source_boot") is not None and original["source_boot"] != boot_identity(),
+                                "Comprovante exige restore em boot distinto; destino não criado.")
                     proof = restore(instance, args.snapshot, args.work_dir, key, app_key, schema)
                     if args.receipt is not None:
                         require(proof["source_boot"] is not None and proof["source_boot"] != proof["target_boot"],

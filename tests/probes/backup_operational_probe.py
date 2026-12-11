@@ -578,8 +578,10 @@ def main():
     try:
         {"capture": capture_job, "restore": restore_job, "post-restore": post_restore_job}[action]()
     finally:
-        for kind in reversed(tuple(lab.PROJECTS)):
-            lab.compose(kind, "down", timeout=90)
+        # Se a transferência falhou antes de .env, não há projeto criado.
+        if (ROOT / ".env").is_file():
+            for kind in reversed(tuple(lab.PROJECTS)):
+                lab.compose(kind, "down", timeout=90)
         # Runner descartável; remover apenas chaves/configuração sintética local da transferência.
         if action in ("restore", "post-restore"):
             (ROOT / ".env").unlink(missing_ok=True)

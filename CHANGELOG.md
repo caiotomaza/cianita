@@ -5,25 +5,7 @@ Registro de mudanças integradas em português brasileiro. A seção [Não lanç
 ## [Não lançado]
 
 ### Adicionado
-- Ajuste de importação do teste de concorrência conforme Pint, sem alterar o cenário.
-
-- Reconciliação verifica unicidade/ordem de baseline e integridade do arquivo legado preservado; contrato, modelo de dados, runbook, riscos, testes, roteiro e checkpoint da tarefa 04 atualizados.
-
-- Cenários de revogação efetiva, lock concorrente PostgreSQL NOWAIT, versão zero e ENOSPC real em tmpfs privado do guard; exigir prova de que a falha atingiu o serviço e preservou os metadados.
-
-- Gate legacy-post-restore em terceiro runner descartável: captura após migração e edição, transferência cifrada e restauração de baselines/ACL/conteúdo. Aceite depende da CI de 11 jobs.
-
-- Probe de migração operacional sobre destino restaurado em runner independente: comprovante, versão alta arquivada, falha após cópia, retomada e edição HTTP com ACL; retry de transporte sem dispensar digest de artefato.
-
-- Testes PostgreSQL de baseline legada, versão alta/arquivada, Unicode, preservação de metadados, retomada após cópia e rejeição por epoch/hash divergente; teste unitário de semântica de journal.
-
-- Registro core-v3 e contrato de recuperação v4: fingerprints PostgreSQL medidos na CI 48855128907; diferença textual de casts equivalentes após pg_restore. Sem aceitar esquemas desconhecidos.
-
-- Implementação de aplicação supervisionada do legado: receipt HMAC de restauração independente, checkpoint autenticado, objetos determinísticos duráveis, transação PostgreSQL de baseline, bloqueio persistente de runtime e validação de retomada. Compatibilidade e aceite condicionados aos testes da PR.
-
-- Evolução da tarefa 04: operação de journal `baseline` sem incremento nem autoria inventada, DDL aditivo e contrato de recuperação v4; medição de schema e implementação operacional ainda em curso nesta PR.
-
-- Tarefa 04 (parcial): inventário offline de notas legadas em `scripts/backup.py plan-legacy`, autenticando o snapshot, comparando estado lógico e bytes da origem sob lock exclusivo, emitindo somente contagens e identificador HMAC do relatório; teste unitário e ensaio CI de reexecução e snapshot obsoleto. Não publica revisões, não modifica schema, não comprova restore deste snapshot para autorização de aplicação. #3/#4 permanecem abertas.
+- Tarefa 04 — migração supervisionada de notas legadas: CLI offline `plan-legacy` e `apply-legacy` com snapshot HMAC, comprovante de restore independente, plan-id e checkpoint autenticado publicados sem substituição, guard exclusivo e marcador persistente. DDL aditivo e operação `baseline` sem incrementar versão ou inventar autoria, objetos determinísticos duráveis, transação de lote PostgreSQL, revalidação de escopo/epoch/metadados/hashes e retomada; preserva título, UUID, cofre, timestamps, arquivamento e originais. Reconciliação verifica baseline e original; core-v3/contrato v4 com fingerprints medidos na CI 48855128907. Testes de classificação, rollback, concorrência, revogação, ENOSPC e fluxo backup/restore/migração/edição/restore em três runners descartáveis; aceite condicionado aos 11 jobs do SHA da PR #51. #3/#4 permanecem para gates remanescentes, sem homologação física, release ou deploy.
 
 - Tarefa 03 — journal operacional: gravação exclusiva com fsync e hash, autoria e epoch de autorização, revalidação serializada com grants PostgreSQL, constraints de escopo/versão, idempotência por UUID, reconciliação de legado/histórico, redação de falhas SQL e aborto supervisionado não destrutivo. Migration incremental, contrato interno de recuperação v3 e registro core-v2 com fingerprints medidos de schema migrado/restaurado; restore independente e fault injection exigidos no SHA, harness SIGKILL com exit code e marcador de conclusão. Refs #3/#4/#6; sem migrar legado, alterar licença ou homologar durabilidade física (ADR 0017).
 

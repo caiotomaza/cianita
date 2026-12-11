@@ -18,7 +18,7 @@ import time
 from backup_format import (BackupError, copy_snapshot, create_manifest, create_tar, inventory,
                            private_directory, publish, read_secret, require, save, unpack_private,
                            verify_manifest)
-from backup_schema import migration_digest, schema_digest, select_schema
+from backup_schema import migration_digest, schema_digest, schema_matches, select_schema
 from bootstrap import BootstrapError, read_key, validate_config
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -253,7 +253,7 @@ class Instance:
     def schema(self, expected):
         require(self.sql("SHOW server_version_num;").startswith("17"), "Major PostgreSQL incompatível.")
         actual = schema_digest(self.pg("pg_dump", "--schema-only --no-owner --no-privileges"))
-        require(actual == expected["schema_sha256"], "Esquema PostgreSQL não suportado.")
+        require(schema_matches(actual, expected), "Esquema PostgreSQL não suportado.")
 
     def state(self, schema):
         self.assert_quiescent()

@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 from backup_format import (BackupError, create_manifest, inventory, publish, read_secret,
                            save, sign, unpack_private, valid_relative, verify_manifest)
-from backup_schema import migration_digest, schema_digest, select_schema
+from backup_schema import SCHEMAS, migration_digest, schema_digest, schema_matches, select_schema
 
 
 class BackupFormatTest(unittest.TestCase):
@@ -173,6 +173,15 @@ class BackupFormatTest(unittest.TestCase):
             select_schema("0" * 64, registry)
         self.assertEqual(schema_digest(b"\\restrict random\n-- Dumped by pg_dump version 17\nX\n\\unrestrict random\n"),
                          hashlib.sha256(b"X\n").hexdigest())
+
+
+    def test_schema_fingerprint_restore_casts_are_explicit(self):
+        self.assertTrue(schema_matches(self.schema["schema_sha256"], self.schema))
+        self.assertTrue(schema_matches(self.schema["restored_schema_sha256"], self.schema))
+        self.assertFalse(schema_matches("0" * 64, self.schema))
+        self.assertFalse(schema_matches(None, self.schema))
+        self.assertFalse(schema_matches(self.schema["restored_schema_sha256"], SCHEMAS["core-v1"]))
+        self.assertFalse(schema_matches(None, SCHEMAS["core-v1"]))
 
 
 if __name__ == "__main__":

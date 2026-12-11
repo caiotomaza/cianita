@@ -85,3 +85,5 @@ Base `c76096f8be58cf3c752d95426361cc38ad658888`; #48 integrada e [CI pós-merge]
 ## Checkpoint — tarefa 03 (11/12/2026)
 
 Dependência #49 integrada: `3b23383277afdb23951bab495ae4e69be828d55b`, [CI pós-merge 48841892076](https://github.com/caiotomaza/cianita/actions/runs/48841892076) 10/10 aprovada. Branch `fix/journal-integridade-operacional`: [ADR 0017](../DECISOES/0017-journal-duravel-autorizado.md), migration aditiva e core-v2, serviço ativo, autorização e resolução. Ensaio inicial de migration 48842586636 falhou por delimitador PL/pgSQL; corrigido e medido em 48842988671. Validar CI integral do SHA final e merge real; tarefa 04 somente após gate. #3/#4/#6/#9 permanecem abertas para escopos remanescentes. Sem host real ou release.
+
+Diagnóstico de recuperação da tarefa 03: restore bloqueado por fingerprint distinto após pg_restore nos primeiros runs. [CI 48845522459](https://github.com/caiotomaza/cianita/actions/runs/48845522459) demonstrou somente casts equivalentes na CHECK, com dois hashes exatos registrados em core-v2; não flexibilizar para schema desconhecido. Confirmar restore operacional e CI integral no novo SHA antes do merge e tarefa 04.

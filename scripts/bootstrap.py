@@ -9,6 +9,7 @@ import re
 import secrets
 import stat
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 
@@ -64,7 +65,7 @@ def validate_locks(root):
                 for k in ("dependencies", "devDependencies")),
             "Manifesto npm e lock divergentes.",
         )
-    except (OSError, ValueError, KeyError, TypeError):
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
         raise BootstrapError("Manifestos ou lockfiles ausentes/inválidos.") from None
 
 
@@ -247,10 +248,8 @@ def main():
     root = Path(__file__).resolve().parents[1]
     try:
         (prepare if args.action == "init" else check)(root)
-    except (BootstrapError, OSError, UnicodeError):
+    except (BootstrapError, OSError, UnicodeError) as error:
         # Nunca registrar exceções de bibliotecas contendo caminhos/segredos.
-        import sys
-        error = sys.exc_info()[1]
         print(str(error) if isinstance(error, BootstrapError)
               else "Falha de configuração ou filesystem; preserve os dados.", file=sys.stderr)
         return 1

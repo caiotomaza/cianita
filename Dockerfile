@@ -10,6 +10,7 @@ RUN npm run build
 
 FROM dunglas/frankenphp:1-php8.4-bookworm@sha256:bd101be4e0f384dba7da85bfc8d13911998b4fee4ed42ec7959dc0e67619c161 AS php-base
 RUN install-php-extensions pdo_pgsql pdo_sqlite intl zip opcache pcntl redis mbstring xml
+RUN php -r 'if (PHP_VERSION_ID < 80401) exit(1); foreach (["pdo_pgsql", "redis", "zip", "intl", "mbstring", "openssl", "fileinfo"] as $ext) { if (!extension_loaded($ext)) exit(1); }'
 
 FROM php-base AS dependencies
 WORKDIR /app

@@ -26,8 +26,16 @@ jobs:
           python3 -m unittest discover -s tests/probes -p test_repository_structure.py
       - name: Validar manifesto e lockfile Composer
         run: composer validate --strict --no-check-publish
+      - name: Conferir plataforma e processos do bootstrap
+        run: |
+          php -v
+          composer --version
+          composer check-platform-reqs --lock
+          python3 -m unittest discover -s tests/probes -p test_bootstrap.py
       - name: Instalar dependências PHP travadas
-        run: composer install --no-interaction --prefer-dist --no-progress
+        run: |
+          composer install --no-interaction --prefer-dist --no-progress
+          composer check-platform-reqs
       - name: Auditar dependências PHP
         run: composer audit --locked
       - name: Verificar sintaxe PHP
@@ -56,7 +64,7 @@ jobs:
           node-version: '22'
           cache: npm
       - name: Instalar dependências JS travadas
-        run: npm ci --no-audit --no-fund
+        run: npm ci --engine-strict --no-audit --no-fund
       - name: Auditar dependências JS
         run: npm audit --audit-level=high
       - name: Testes unitários de frontend
@@ -84,20 +92,21 @@ jobs:
             echo "Imagem $image"
             docker buildx imagetools inspect "$image" | sed -n '1,7p'
           done
-      - name: Preparar variáveis efêmeras
+      - name: Preparar configuração efêmera sem divulgar segredos
         run: |
-          cp .env.example .env
-          db_password="$(openssl rand -hex 24)"
-          sed -i "s/^DB_PASSWORD=$/DB_PASSWORD=$db_password/" .env
-          chmod 600 .env
-          key="$(openssl rand -base64 32)"
-          sed -i "s|^APP_KEY=.*|APP_KEY=base64:$key|" .env
+          python3 scripts/bootstrap.py init
+          python3 scripts/bootstrap.py check
           docker compose config --quiet
+      - name: Verificar exclusões Git e contexto Docker real
+        env:
+          CIANITA_BOOTSTRAP_LAB: '1'
+        run: python3 tests/probes/bootstrap_compose_probe.py context
       - name: Build de contêiner a partir dos lockfiles
         run: docker compose build app
       - name: Migrations em PostgreSQL e smoke HTTP
         run: |
-          docker compose up -d db redis
+          docker compose up -d --wait db redis
+          docker compose run --rm --no-deps app php artisan cianita:bootstrap --initial
           docker compose run --rm app php artisan migrate --force
           docker compose run --rm app php artisan migrate:status
           docker compose up -d app
@@ -115,6 +124,10 @@ jobs:
         env:
           CIANITA_SMOKE_LAB: '1'
         run: python3 scripts/smoke_http.py
+      - name: Verificar bootstrap repetido e dados sintéticos existentes
+        env:
+          CIANITA_BOOTSTRAP_LAB: '1'
+        run: python3 tests/probes/bootstrap_compose_probe.py existing
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -193,7 +206,9 @@ jobs:
           extensions: mbstring, dom, pdo_pgsql, xml, curl, fileinfo, pcntl, posix, zip
           coverage: none
       - name: Instalar dependencias PHP
-        run: composer install --no-interaction --prefer-dist --no-progress
+        run: |
+          composer install --no-interaction --prefer-dist --no-progress
+          composer check-platform-reqs
       - name: Testes unitários da classificação experimental de legado
         run: vendor/bin/phpunit --testsuite Unit --filter LegacyMigrationPlannerTest
       - name: Validar padrao PHP para a nova persistencia
@@ -286,6 +301,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm ci --no-audit --no-fund
+      - run: npm ci --engine-strict --no-audit --no-fund
       - name: Ensaio XLSX em sandbox descartável e grade no navegador
         run: python3 tests/probes/xlsx_probe.py

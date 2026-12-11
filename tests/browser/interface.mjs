@@ -269,6 +269,17 @@ try {
     await until(() => evaluate('document.documentElement.dataset.theme==="dark"'), 'mudança do sistema');
     await theme('dark');
     await fixture();
+    await click('a[href$="/folders"]');
+    await until(() => evaluate('!!document.querySelector("#folders-main")'), 'organização por pasta');
+    await evaluate('document.querySelector("#folder-name").value="Pasta sintética";document.querySelector("#folder-name").form.requestSubmit();true');
+    await until(() => evaluate('document.querySelector("[role=status]")?.textContent.includes("Pasta criada")'), 'pasta criada');
+    await evaluate('(()=>{const input=document.querySelector("input[id^=rename-]");input.value="Pasta renomeada";input.form.requestSubmit();return true})()');
+    await until(() => evaluate('!!document.querySelector("#folder-preview")'), 'prévia de renomeação');
+    await click('#folder-preview button');
+    await until(() => evaluate('!!document.querySelector("#folders-main") && document.querySelector("[data-folder-id] h3")?.textContent.includes("Pasta renomeada")'), 'renomeação confirmada');
+    await click('a[href="/"]');
+    await ready();
+    await until(() => evaluate('!!document.querySelector("nav[aria-label=Notas] button")'), 'notas do cofre');
     const openStarted = performance.now();
     await click('nav[aria-label="Notas"] button:first-child');
     await until(() => evaluate('!!document.querySelector("textarea") && !document.querySelector("main[aria-busy=true]")'), 'nota carregada');

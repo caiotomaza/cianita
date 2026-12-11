@@ -5,6 +5,7 @@ Registro de mudanças integradas em português brasileiro. A seção [Não lanç
 ## [Não lançado]
 
 ### Adicionado
+- Testes de normalização, colisão, ciclo, autorização cruzada, versionamento, hash Markdown, arquivamento e concorrência PostgreSQL, além de jornada em navegador.
 - Contrato de backup v7 para pastas e vínculos de notas, validação de nomes/ciclos/arquivamento e fixture de árvore restaurada; fingerprint novo pendente de medição.
 - API e telas de organização por cofre, prévia de rename/move com confirmação e versão, pastas acessíveis somente pela ACL direta atual e mutações restritas ao titular.
 - Tarefa 07: árvore lógica persistente com FKs por cofre, raiz implícita, NFC/case fold, versões, proteção contra ciclos e arquivamento sem cascata; movimentação de notas apenas em metadados e aviso de links, sem tocar Markdown.

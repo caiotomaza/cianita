@@ -12,6 +12,13 @@ SCHEMAS = {
         "migrations_sha256": "b05b3cf2ae502a1672491bc5fdb2e0114600cd80b30a87d6ebc8605c36497cce",
         "schema_sha256": "d519b2f0c694c7717003b134f96532bb41775d0a75e271f85d0ab4e51cca7d75",
         "contract_version": 2,
+    },
+    # PostgreSQL 17 pinado e migration de journal aplicada: CI 48842988671.
+    "core-v2": {
+        "postgres_major": 17,
+        "migrations_sha256": "28dcf9dd3549b347886f36e5012578d2c5e15d5770925b356ce07d8c1ff0d99a",
+        "schema_sha256": "457e986236799cc97ff5af3818dd72dd68fbf0f7888725fec6ce0ddd8f14260d",
+        "contract_version": 3,
     }
 }
 

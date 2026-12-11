@@ -125,4 +125,23 @@ class BackupRecoveryCandidateTest extends TestCase
         $this->assertSame('blocked', Recovery::derivedAction(true, false, true));
         $this->assertSame('blocked', Recovery::derivedAction(true, true, false));
     }
+
+    public function test_new_schema_preserves_aborted_evidence_without_inventing_actor(): void
+    {
+        [$files, $core] = self::fixture();
+        $core['migrations'] = Recovery::JOURNAL_MIGRATIONS;
+        $core['revisions'][0] += ['actor_id' => null, 'authorization_epoch' => null, 'request_id' => null, 'abort_reason' => null];
+        $core['revisions'][] = array_replace($core['revisions'][0], [
+            'id' => '00000000-0000-4000-8000-000000000099',
+            'operation' => 'update', 'base_version' => 2, 'version' => 3,
+            'status' => 'aborted', 'abort_reason' => 'unknown_actor',
+        ]);
+        $manifest = Recovery::create(self::COMMIT, 17, $files, $core, hash('sha256', 'logical'));
+        $this->assertSame(3, $manifest['format_version']);
+        $this->assertSame(1, $manifest['types']['revision']);
+        Recovery::verify($manifest, self::COMMIT, 17, $files, $core, hash('sha256', 'logical'));
+        $core['revisions'][1]['status'] = 'prepared';
+        $this->expectException(\InvalidArgumentException::class);
+        Recovery::create(self::COMMIT, 17, $files, $core, hash('sha256', 'logical'));
+    }
 }

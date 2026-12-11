@@ -21,6 +21,14 @@ class FolderController extends Controller
         return $request->is('api/*') ? response()->json(['data' => $data]) : view('folders.index', ['tree' => $data]);
     }
 
+    public function renameVault(Request $request, Vault $vault): JsonResponse|RedirectResponse
+    {
+        $data = $request->validate(['name' => ['required', 'string', 'max:120'], 'tree_version' => ['required', 'integer', 'min:0', 'max:2147483647']]);
+        $result = $this->folders->renameVault($request->user(), $vault->id, $data['name'], (int) $data['tree_version']);
+
+        return $request->is('api/*') ? response()->json(['data' => $result]) : redirect()->route('folders.index', $vault)->with('status', 'Cofre renomeado.');
+    }
+
     public function store(FolderRequest $request, Vault $vault): JsonResponse|RedirectResponse
     {
         $data = $request->validated();

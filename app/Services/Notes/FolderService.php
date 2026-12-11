@@ -35,6 +35,17 @@ final class FolderService
         });
     }
 
+    public function renameVault(User $actor, int $vaultId, string $name, int $version): array
+    {
+        return $this->locked($actor, $vaultId, true, function (Vault $vault) use ($name, $version): array {
+            $this->expectTree($vault, $version);
+            $vault->name = $name;
+            $this->bump($vault);
+
+            return ['vault_id' => $vault->id, 'name' => $vault->name, 'tree_version' => (int) $vault->tree_version];
+        });
+    }
+
     public function create(User $actor, int $vaultId, array $data): Folder
     {
         return $this->locked($actor, $vaultId, true, function (Vault $vault) use ($data): Folder {

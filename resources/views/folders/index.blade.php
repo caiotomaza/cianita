@@ -14,6 +14,15 @@
         @if(session('status'))<p role="status">{{ session('status') }}</p>@endif
         @if($errors->any())<div role="alert"><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
         @if($tree['can_manage'])
+            <section aria-labelledby="rename-vault-heading">
+                <h2 id="rename-vault-heading">Renomear cofre</h2>
+                <form class="login-form account-form" method="post" action="{{ route('folders.rename-vault', $tree['vault_id']) }}">
+                    @csrf
+                    <input type="hidden" name="tree_version" value="{{ $tree['tree_version'] }}">
+                    <label for="vault-name">Nome do cofre</label><input id="vault-name" name="name" value="{{ $tree['vault_name'] }}" maxlength="120" required>
+                    <button>Renomear cofre</button>
+                </form>
+            </section>
             <section aria-labelledby="new-folder-heading">
                 <h2 id="new-folder-heading">Criar pasta</h2>
                 <form class="login-form account-form" action="{{ route('folders.store', $tree['vault_id']) }}" method="post">

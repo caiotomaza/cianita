@@ -31,6 +31,7 @@ Route::middleware(['auth', RequireActiveAccount::class])->group(function (): voi
     Route::prefix('vaults/{vault}/folders')->middleware([PreventPrivateResponseCaching::class, 'throttle:60,1'])->group(function (): void {
         Route::get('/', [FolderController::class, 'index'])->name('folders.index');
         Route::post('/', [FolderController::class, 'store'])->name('folders.store');
+        Route::post('/rename-vault', [FolderController::class, 'renameVault'])->name('folders.rename-vault');
         Route::post('/{folder}/actions/{action}', [FolderController::class, 'action'])
             ->whereNumber('folder')->whereIn('action', ['rename', 'move', 'archive', 'restore'])->name('folders.action');
         Route::post('/notes/{note}/move', [FolderController::class, 'moveNote'])->defaults('action', 'move-note')->name('folders.note');
@@ -63,6 +64,7 @@ Route::middleware(['auth', RequireActiveAccount::class])->group(function (): voi
         Route::prefix('vaults/{vault}/folders')->middleware('throttle:60,1')->group(function (): void {
             Route::get('/', [FolderController::class, 'index']);
             Route::post('/', [FolderController::class, 'store']);
+            Route::post('/rename-vault', [FolderController::class, 'renameVault']);
             Route::post('/{folder}/actions/{action}', [FolderController::class, 'action'])
                 ->whereNumber('folder')->whereIn('action', ['rename', 'move', 'archive', 'restore']);
             Route::post('/notes/{note}/move', [FolderController::class, 'moveNote'])->defaults('action', 'move-note');

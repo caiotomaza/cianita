@@ -7,6 +7,7 @@ use App\Models\Vault;
 use App\Services\Notes\NoteWriteService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class FolderOperationsTest extends TestCase
@@ -53,6 +54,7 @@ class FolderOperationsTest extends TestCase
         $vault = Vault::query()->create(['owner_id' => $owner->id, 'name' => 'Cofre sintético']);
         $url = "/api/vaults/{$vault->id}/folders";
         $folder = $this->actingAs($owner)->postJson($url, ['folder_name' => 'Destino', 'parent_id' => null, 'tree_version' => 0])->assertCreated()->json('data.id');
+        Storage::fake('local');
         $body = "Texto sintético\r\n[[link]]\n";
         $note = app(NoteWriteService::class)->write($vault, null, 'Nota', $body, null, $owner);
         $revision = $note->revision_id;

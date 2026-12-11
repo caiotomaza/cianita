@@ -279,7 +279,9 @@ try {
     await until(() => evaluate('!!document.querySelector("#folders-main") && document.querySelector("[data-folder-id] h3")?.textContent.includes("Pasta renomeada")'), 'renomeação confirmada');
     await click('a[href="/"]');
     await ready();
-    await until(() => evaluate('!!document.querySelector("nav[aria-label=Notas] button")'), 'notas do cofre');
+    await until(() => evaluate('[...document.querySelectorAll("nav[aria-label=\\"Meus cofres\\"] button")].some(x=>x.textContent.trim()==="Cofre de interface A"&&!x.disabled)'), 'cofre original');
+    await evaluate('[...document.querySelectorAll("nav[aria-label=\\"Meus cofres\\"] button")].find(x=>x.textContent.trim()==="Cofre de interface A").click();true');
+    await until(() => evaluate('document.querySelectorAll("nav[aria-label=Notas] button").length===2'), 'notas do cofre');
     const openStarted = performance.now();
     await click('nav[aria-label="Notas"] button:first-child');
     await until(() => evaluate('!!document.querySelector("textarea") && !document.querySelector("main[aria-busy=true]")'), 'nota carregada');

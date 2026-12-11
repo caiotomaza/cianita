@@ -39,6 +39,7 @@ public/**
 docker/**
 !docker/Caddyfile
 !docker/storage-guard.sh
+!docker/backup-guard.sh
 !scripts
 scripts/**
 !scripts/backup_contract.php

@@ -36,6 +36,7 @@ COPY --from=dependencies /app /app
 COPY --from=frontend /app/public/build /app/public/build
 COPY docker/Caddyfile /etc/caddy/Caddyfile
 COPY docker/storage-guard.sh /usr/local/bin/cianita-storage-guard
+COPY docker/backup-guard.sh /usr/local/bin/cianita-backup-guard
 RUN mkdir -p /app/storage/app/private /app/storage/framework/cache/data /app/storage/framework/sessions /app/storage/framework/views /app/storage/logs /app/bootstrap/cache /data /config \
     && chown -R www-data:www-data /app/storage /app/bootstrap/cache /data /config
 # O runtime usa portas >1024: retirar a capacidade de arquivo herdada,
@@ -43,7 +44,7 @@ RUN mkdir -p /app/storage/app/private /app/storage/framework/cache/data /app/sto
 RUN set -eu; binary="$(command -v frankenphp)"; \
     if [ -n "$(getcap "$binary")" ]; then setcap -r "$binary"; fi; \
     test -z "$(getcap "$binary")"
-RUN chmod 0755 /usr/local/bin/cianita-storage-guard \
+RUN chmod 0755 /usr/local/bin/cianita-storage-guard /usr/local/bin/cianita-backup-guard \
     && command -v flock >/dev/null
 ARG CIANITA_SOURCE_SHA=unversioned
 LABEL org.cianita.storage-guard="1" org.cianita.source-sha="$CIANITA_SOURCE_SHA"

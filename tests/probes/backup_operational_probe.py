@@ -186,20 +186,26 @@ def capture_job():
         commit = op.git_commit()
         app_key = read_key(ROOT / ".env")
         schema = select_schema(migration_digest(ROOT / "database/migrations"))
-        PHASE = "fixture"
+        PHASE = "fixture-db-redis"
         lab.start_db("source")
+        PHASE = "fixture-migrations"
         lab.app_run("source", "php", "artisan", "migrate", "--force")
+        PHASE = "fixture-http-start"
         lab.start_app("source")
+        PHASE = "fixture-http-accounts-notes"
         accounts, path, archived, legacy, owner = lab.fixture("source")
+        PHASE = "fixture-identity"
         # Fixture de identidade sem senha utilizável; não pertence a cofre.
         lab.sql("source", "INSERT INTO users(name,email,password,is_active,is_instance_admin,credential_epoch) VALUES ('Fixture desativada','backup-disabled@example.invalid','not-a-password-hash',false,false,7);")
         lab.sql("source", "UPDATE users SET is_instance_admin=true WHERE email='backup-revoked@example.invalid';")
         check(lab.sql("source", "SELECT count(*) FROM users u JOIN personal_spaces s ON s.user_id=u.id WHERE NOT u.is_active AND u.credential_epoch=7;") == "1", "Fixture de identidade incompleta.")
+        PHASE = "fixture-lock"
         # O lock do servidor deve sobreviver ao exec do FrankenPHP.
         lab.compose("source", "run", "--rm", "--no-deps", "-T", "--entrypoint",
                     "/usr/local/bin/cianita-backup-guard", "app", "capture", failure=True, timeout=20)
         print("Lock exclusivo recusado com servidor HTTP ativo.", flush=True)
         lab.compose("source", "stop", "app")
+        PHASE = "fixture-inventory"
         before = original_state()
         instance = op.Instance(SOURCE, commit, app_key)
         PHASE = "concurrency"
@@ -579,13 +585,22 @@ def main():
     if action == "recipient":
         key_setup()
         return
+    failed = False
     try:
         {"capture": capture_job, "restore": restore_job, "post-restore": post_restore_job}[action]()
+    except BaseException:
+        failed = True
+        raise
     finally:
         # Se a transferência falhou antes de .env, não há projeto criado.
         if (ROOT / ".env").is_file():
             for kind in reversed(tuple(lab.PROJECTS)):
-                lab.compose(kind, "down", timeout=90)
+                try:
+                    lab.compose(kind, "down", timeout=90)
+                except (RuntimeError, subprocess.SubprocessError):
+                    if not failed:
+                        raise
+                    print("Limpeza do projeto sintético falhou; preservada a falha primária.", file=sys.stderr)
         # Runner descartável; remover apenas chaves/configuração sintética local da transferência.
         if action in ("restore", "post-restore"):
             (ROOT / ".env").unlink(missing_ok=True)

@@ -115,3 +115,7 @@ A CI 48856669392 aprovou PHP e PostgreSQL (6 testes do serviço, 36 testes/325 a
 ### Atualização da tarefa 05 — 11/12/2026
 
 Checkpoint 11/12/2026 — 04 integrada em develop ab345cbeae254b3df02778f95a08b589e9628813 (#51). 05 em feat/identidade-operacional (#52), com D01 implementada, incluindo status, papel global, espaço, sessões, recuperação CLI e transferência. CI 48865335692: PHP 564/1845 e PostgreSQL direcionado 43/387 aprovados, job PG falhou em etapa FTS por função residual (corrigida no harness), Docker falhou em auth 504 externo. DDL medido em 48864911200. Gate integral, merge e limpeza dependem de evidência; não avançar 06 antes. Sem host real, release ou deploy.
+
+### Bloqueio da tarefa 06 — 11/12/2026
+
+Em consulta ao remoto, develop permanece ab345cbeae254b3df02778f95a08b589e9628813; PR #52 não integrada. A CI 48866094880 (head fa3577749cc32c7ecea57323ba7daa05f4c75245) confirmou 43 testes/387 assertions direcionados de PostgreSQL, depois falhou no teardown de SearchCommittedRevocationTest pela FK restritiva de personal_spaces. Corrigida a limpeza de fixtures exclusivamente nos três harnesses descartáveis, sem enfraquecer a FK. Docker falhou na consulta de manifesto com HTTP 504; captura falhou em fixture sem causa específica; pós-merge de 04 (48863720291) falhou em target-init. Melhorado diagnóstico por subfase e retry limitado somente de consulta de manifesto; não afirmar causa raiz do restore ou captura sem novo resultado. Não avançar 06: nenhuma branch/schema/grupo criada, manter #6 aberta e retomar gate de #52. Não usar dados reais.

@@ -640,11 +640,14 @@ def restore(instance, snapshot, work, key, app_key, schema):
         require(manifest == original, "Snapshot mudou durante preparação.")
         archive = Path(temp) / "restore.tar"
         create_tar(staging, archive)
-        phase("target-init")
+        phase("target-preflight")
         instance.new_project()
+        phase("target-db-redis")
         instance.compose("up", "-d", "--wait", "db", "redis", timeout=180)
+        phase("target-lock")
         with instance.exclusive("restore"):
             # Guard persistente já impede abrir HTTP mesmo se o processo cair.
+            phase("target-bootstrap")
             instance.exec("php", "artisan", "cianita:bootstrap", "--initial")
             phase("restore-db")
             instance.restore_dump(staging / "database.dump")

@@ -93,7 +93,14 @@ jobs:
             postgres:17-alpine@sha256:a77aa70e641402a21411b92b721c58d10f23b50ae5fdd2333efd22d166e1e5f7 \
             redis:7-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe; do
             echo "Imagem $image"
-            docker buildx imagetools inspect "$image" | sed -n '1,7p'
+            # Somente consulta imutável de manifesto; falha final continua bloqueando.
+            for attempt in 1 2 3; do
+              if docker buildx imagetools inspect "$image" | sed -n '1,7p'; then
+                break
+              fi
+              if [ "$attempt" -eq 3 ]; then exit 1; fi
+              sleep "$((attempt * 5))"
+            done
           done
       - name: Preparar configuração efêmera sem divulgar segredos
         run: |
@@ -172,11 +179,14 @@ jobs:
       - name: Logs saneados em caso de falha
         if: failure()
         run: |
-          docker compose ps
-          docker compose logs --tail=50 app db redis
+          if [ -f .env ]; then
+            docker compose ps
+            docker compose logs --tail=50 app db redis
+          fi
       - name: Encerrar contêineres preservando volumes
         if: always()
-        run: docker compose down
+        run: |
+          if [ -f .env ]; then docker compose down; fi
 
   postgres-integrity:
     runs-on: ubuntu-24.04

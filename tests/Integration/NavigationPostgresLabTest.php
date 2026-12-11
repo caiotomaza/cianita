@@ -130,6 +130,7 @@ class NavigationPostgresLabTest extends TestCase
                 DB::table('vault_user')->where('vault_id', $vault->id)->where('user_id', $reader->id)->delete();
                 DB::table('vaults')->where('id', $vault->id)->where('owner_id', $owner->id)->delete();
                 DB::table('vaults')->where('id', $other->id)->where('owner_id', $outsider->id)->delete();
+                DB::table('personal_spaces')->whereIn('user_id', [$owner->id, $reader->id, $outsider->id])->delete();
                 DB::table('users')->whereIn('id', [$owner->id, $reader->id, $outsider->id])->delete();
             });
         }

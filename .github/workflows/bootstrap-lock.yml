@@ -1,0 +1,42 @@
+name: Resolver lock do bootstrap (temporário)
+on:
+  push:
+    branches: [fix/bootstrap-estrutura-segura]
+    paths: [composer.json, .github/workflows/bootstrap-lock.yml]
+permissions:
+  contents: read
+jobs:
+  resolve:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          tools: composer:v2
+          extensions: mbstring, dom, pdo_pgsql, pdo_sqlite, xml, curl, fileinfo, zip, intl, redis
+          coverage: none
+      - name: Recalcular lock pelo Composer, sem atualização de pacotes
+        run: |
+          set -eu
+          cp composer.lock /tmp/cianita-lock-before.json
+          php -v
+          composer --version
+          composer update --lock --no-install --no-scripts --no-plugins --no-interaction --prefer-dist --no-progress
+          composer validate --strict --no-check-publish
+          composer audit --locked
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          old=json.loads(Path('/tmp/cianita-lock-before.json').read_text())
+          new=json.loads(Path('composer.lock').read_text())
+          for group in ('packages','packages-dev'):
+              versions=lambda lock: {p['name']:p['version'] for p in lock[group]}
+              assert versions(old)==versions(new), 'Versões dos pacotes mudaram'
+          assert new['platform']['php']=='^8.4.1'
+          print('Versões de todos os pacotes preservadas; plataforma alinhada.')
+          PY
+          echo LOCK_DIFF_BEGIN
+          git diff --no-color -- composer.lock
+          echo LOCK_DIFF_END
+          sha256sum composer.lock

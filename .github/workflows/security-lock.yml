@@ -1,0 +1,36 @@
+name: Resolver atualização de segurança Laravel (temporário)
+on:
+  push:
+    branches: [fix/laravel-security-20261211]
+    paths: [composer.json, .github/workflows/security-lock.yml]
+permissions:
+  contents: read
+jobs:
+  resolve:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          tools: composer:v2
+          extensions: mbstring, dom, pdo_pgsql, pdo_sqlite, xml, curl, fileinfo, zip, intl, redis
+          coverage: none
+      - name: Resolver somente Laravel 13.46.0 e dependências necessárias
+        run: |
+          set -eu
+          php -v
+          composer --version
+          composer update laravel/framework:13.46.0 --with-dependencies --minimal-changes --no-install --no-scripts --no-plugins --no-interaction --prefer-dist --no-progress
+          composer validate --strict --no-check-publish
+          composer audit --locked
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          p=json.loads(Path('composer.lock').read_text())
+          assert next(x['version'] for x in p['packages'] if x['name']=='laravel/framework')=='v13.46.0'
+          PY
+          echo LOCK_DIFF_BEGIN
+          git diff --no-color -- composer.lock
+          echo LOCK_DIFF_END
+          sha256sum composer.lock

@@ -17,3 +17,7 @@ Diálogos de criação/confirmação atuais ainda usam prompt/confirm nativos. D
 ## Grupos e convites (06)
 
 Tela separada do workspace com confirmação de rascunho na saída, formulários/labels, feedback, navegação por teclado, papéis, sucessão explícita e associação. Grupo não implica acesso ao conteúdo: mensagem permanente e somente cofres diretamente autorizados. Jornada real de navegador em validação.
+
+## Organização por pasta (07)
+
+Entrada de workspace protege rascunho; tela separada com caminhos lógicos, notas, formulário rotulado, feedback e prévia de mudança. Titular confirma rename/move e administra arquivo/restauro; leitor/editor direto consulta. Nenhuma promessa de árvore expansível completa ou resolução automática de links. Jornada browser em validação.

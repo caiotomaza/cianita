@@ -132,3 +132,7 @@ Tarefa 05: RF-01/02/03/04/07, RNF-01/02/08 — identidade, administração e esp
 ### Atualização da tarefa 06 — 11/12/2026
 
 RF-03/04/07; RNF-01/02: grupos privados, espaço coletivo 1:1, convites, papéis, sucessão, revogação e associação direta implementados na branch; validação final pendente. Sem ACL herdada ou autorização implícita; IDs e prioridades preservados.
+
+### Atualização 07 — 11/12/2026
+
+RF-09; RNF-01/03/06: árvore lógica, NFC, colisões por pai/cofre, FKs, raiz, versão, preview/aviso, arquivamento/restauração de pasta, movimento de nota e rename de cofre implementados na branch. Operações de audiência desconhecida negadas até 08–09. Validação final pendente.

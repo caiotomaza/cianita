@@ -142,3 +142,7 @@ Regras são normativas para evolução, não comprovação de implementação. O
 ### Atualização da tarefa 06 — 11/12/2026
 
 Grupos (06): [ADR 0004](DECISOES/0004-identidade-e-espacos.md), [modelo](ARQUITETURA/MODELO_DE_DADOS.md), [autorização](ARQUITETURA/AUTENTICACAO_E_AUTORIZACAO.md), [guia](GUIA_DO_USUARIO.md) e [backup](INFRAESTRUTURA/BACKUP_E_RESTAURACAO.md). Implementação candidata na PR #53; 05 integrada; validação final de 06 pendente.
+
+### Tarefa 07 — árvore lógica
+
+[ADR 0005](DECISOES/0005-caminhos-logicos.md), [modelo](ARQUITETURA/MODELO_DE_DADOS.md), [contrato HTTP](ARQUITETURA/CONTRATOS_HTTP_E_EVENTOS.md), [guia](GUIA_DO_USUARIO.md), [backup](INFRAESTRUTURA/BACKUP_E_RESTAURACAO.md). PR #53 integrada, 07 em PR #54; evidências finais pendentes.

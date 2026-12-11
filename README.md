@@ -131,3 +131,7 @@ O administrador é concedido explicitamente pelo operador local, sem leitura imp
 ### Atualização da tarefa 06 — 11/12/2026
 
 Implementação candidata permite grupos privados, convite a conta existente, gestão restrita e espaço coletivo. Associação de cofre não concede leitura por papel de grupo: grants diretos continuam em vigor. Ver [guia](docs/GUIA_DO_USUARIO.md) e [ADR 0004](docs/DECISOES/0004-identidade-e-espacos.md). Não é release nem produção.
+
+### Pastas e organização (07, em validação)
+
+Árvore lógica persistente por cofre, raiz implícita, pastas, renomeação/movimento com prévia, arquivamento/restauração e organização de notas sem mover Markdown. Titular organiza, ACL direta autoriza leitura. Ver [guia](docs/GUIA_DO_USUARIO.md) e [ADR 0005](docs/DECISOES/0005-caminhos-logicos.md); sem ACL granular, movimento entre cofres ou arquivamento de cofre inteiro até controles de audiência.

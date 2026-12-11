@@ -137,3 +137,5 @@ CI 48891846422: 10/11 aprovados, incluindo navegador, PostgreSQL, captura e rest
 ### Tarefa 07 — árvore lógica (11/12/2026)
 
 06 integrada na PR #53, develop 1e148beae42241f7bc78c9e42cc49ea1d2fe928c. Consultada CI pós-merge 48895008600: sete aprovados e quatro em execução. 07 em feat/pastas-operacionais: schema incremental, serviço, API, UI de árvore, preview, vínculos de notas e backup v7; registro do fingerprint depende de DDL medido. Testes de regra, HTTP, PG e navegador adicionados. Sem ACL por pasta até 08, sem mover bytes, sem exclusão física. Validação e merge pendentes.
+
+CI 48895751479: DDL core-v6 medido, filtro PG 50 aprovados/545 assertions, teste concorrente e regressões aprovados. Registro incluído, contrato v7/bridge, rename de cofre e documentação sincronizados. Limites e riscos na ADR 0005. Arquivamento de cofre inteiro e movimento com audiência desconhecida negados até 08–09. PR #54 ainda pendente de validação final; 08 não iniciada.

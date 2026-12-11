@@ -5,6 +5,7 @@ Registro de mudanças integradas em português brasileiro. A seção [Não lanç
 ## [Não lançado]
 
 ### Adicionado
+- Sincroniza requisitos, roteiro, modelo de autorização, guia e continuidade da tarefa 07; registra 06 integrada.
 - Registra core-v6/contrato 7 com DDL medido em PostgreSQL 17; documenta árvore, API, segurança, backup, operação, riscos e limites.
 - Renomeação versionada de cofre pelo titular; regressão standalone do contrato de árvore e seleção explícita do cofre no E2E.
 - Testes de normalização, colisão, ciclo, autorização cruzada, versionamento, hash Markdown, arquivamento e concorrência PostgreSQL, além de jornada em navegador.

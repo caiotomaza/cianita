@@ -3,7 +3,6 @@
 namespace App\Services\Notes;
 
 use App\Models\Folder;
-use App\Models\Note;
 use App\Models\User;
 use App\Models\Vault;
 use App\Support\NoteReference;
@@ -17,15 +16,16 @@ final class FolderService
 {
     public function overview(User $actor, int $vaultId): array
     {
-        return $this->locked($actor, $vaultId, false, function (Vault $vault): array {
+        return $this->locked($actor, $vaultId, false, function (Vault $vault) use ($actor): array {
             $rows = $this->rows($vault);
             $paths = $this->paths($vault, $rows);
-            $owner = $vault->owner_id === auth()->id();
+            $owner = $vault->owner_id === $actor->id;
             $folders = [];
             foreach ($rows as $row) {
                 if ($row['archived'] && ! $owner) {
                     continue;
                 }
+                unset($row['name_key']);
                 $folders[] = $row + ['path' => $paths[$row['id']]];
             }
 
@@ -187,7 +187,7 @@ final class FolderService
     {
         $normalized = FolderNames::normalize($name);
         if ($normalized === null) {
-            throw ValidationException::withMessages(['name' => 'Nome de pasta inválido.']);
+            throw ValidationException::withMessages(['folder_name' => 'Nome de pasta inválido.']);
         }
 
         return $normalized;

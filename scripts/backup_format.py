@@ -138,6 +138,7 @@ def inventory(root):
     """Inventário de bytes e diretórios (inclusive vazios), nunca segue symlinks."""
     require((root / "private").is_dir() and not (root / "private").is_symlink(),
             "Raiz privada ausente ou insegura.")
+    private_directory(root / "private")
     entries = [{"path": "database.dump", "size": regular(root / "database.dump").st_size,
                 "sha256": sha256(root / "database.dump")}]
     require(entries[0]["size"] > 0, "Dump vazio.")

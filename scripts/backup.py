@@ -132,7 +132,12 @@ class Instance:
             if service in ("app", "worker"):
                 writers.append(container)
                 actual_env = dict(item.split("=", 1) for item in info["Config"]["Env"] if "=" in item)
-                require(actual_env.get("APP_KEY") == self.app_key, "Chave efetiva do escritor difere da configuração.")
+                expected_env = self.config["services"][service]["environment"]
+                keys = ("APP_KEY", "DB_CONNECTION", "DB_HOST", "DB_PORT", "DB_DATABASE",
+                        "DB_USERNAME", "DB_PASSWORD", "DB_URL", "REDIS_HOST", "REDIS_PORT",
+                        "REDIS_URL", "REDIS_DB", "REDIS_CACHE_DB", "FILESYSTEM_DISK")
+                require(all((actual_env.get(k) or "") == (expected_env.get(k) or "") for k in keys),
+                        "Configuração efetiva do escritor difere da configuração de captura.")
                 require(info["Image"] == self.image
                         and info["Config"]["Entrypoint"] == ["/usr/local/bin/cianita-storage-guard"],
                         "Runtime existente sem guard/commit esperado.")

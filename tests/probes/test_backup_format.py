@@ -29,7 +29,7 @@ class BackupFormatTest(unittest.TestCase):
         save(self.root / "database.dump", b"synthetic-dump")
         save(self.root / "private" / "note.md", b"synthetic")
         self.key = b"x" * 32
-        self.app_key = "a" * 32
+        self.app_key = "q" * 32
         self.commit = "b" * 40
         self.schema = select_schema(migration_digest(ROOT / "database/migrations"))
         entries, dirs = inventory(self.root)

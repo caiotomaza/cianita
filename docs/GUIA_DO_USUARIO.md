@@ -45,3 +45,7 @@ Na implementação candidata, a navegação mantém Meus cofres (espaço pessoal
 ## Grupos e convites — tarefa 06
 
 Na implementação candidata, use **Grupos e convites** no workspace. Criar grupo cria espaço coletivo e titularidade juntos. Proprietário convida conta existente pelo e-mail; destinatário aceita/recusa na própria sessão, sem link público. Convites duram sete dias e não reabrem. Proprietário administra papéis, convites, arquivo e sucessão; gestor renomeia; membro pode sair. Transferência exige senha atual e membro ativo; titular anterior vira membro. Antes de desativar titular, transferir. Proprietário pode associar cofre próprio ainda não associado; mantém titularidade e grants diretos. Não há concessão por grupo/pasta nesta etapa. Arquivar não apaga dados. PR #53 em validação, não usar dados importantes.
+
+## Pastas e organização — tarefa 07
+
+No workspace, selecione cofre e abra Pastas e organização. A tela lista caminhos lógicos, notas ativas e suas pastas; o titular pode renomear cofre, criar pastas, revisar rename/move, confirmar, arquivar e restaurar. Para mover nota, escolha destino, revise e confirme. Raiz é destino válido. Nenhum arquivo ou link é reescrito; conflitos de versão exigem recarregar. Arquive/mova filhos ativos antes de arquivar a pasta; restaure pai antes de filho/nota. Nomes arquivados permanecem reservados. Editor/leitor direto pode consultar árvore ativa, mas não alterá-la; sem ACL granular ou movimento entre cofres. Não usar dados importantes nesta candidata.

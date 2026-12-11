@@ -186,3 +186,7 @@ A captura/restauração no novo schema inclui `personal_spaces` no digest de tod
 ## Grupos — core-v5 / contrato 6
 
 Cinco novas tabelas e coluna de associação integram o digest de todas as linhas/sequências. Contrato verifica grupos, espaço único, titular ativo, vínculos, estados de convite, emissor/recipient pendente, associação e auditoria por escopo. Não deduz acesso a cofre pelo grupo. DDL original/restaurado medidos no job 150293533383 (CI 48872809225). Fixtures criam grupo, convite aceito e associação via HTTP; após restore o membro sem grant direto deve continuar negado e viewer direto não enumera grupo. Ensaios finais no SHA atual pendentes. Antes do upgrade, backup/restauração core-v4 no build anterior; migrar só cópia descartável, sem down destrutivo.
+
+## Árvore — core-v6 / contrato 7
+
+`folders`, folder_id e tree_version entram no digest lógico e contrato de backup; validação verifica escopo, nomes/chaves, colisão, ciclos, versões, arquivamento e vínculos de notas, inclusive arquivadas. DDL e pg_restore medidos na CI 48895751479, job 150373694167. Fixture cria pastas, move nota antes de arquivar, restaura e verifica árvore/ACL. Schema anterior preservado no registro. Upgrade somente cópia descartável com restore core-v5 comprovado, sem mover Markdown; validar hash antes/depois e preservar legado. Rollback por snapshot pareado no build anterior. Restore completo do SHA final ainda pendente.

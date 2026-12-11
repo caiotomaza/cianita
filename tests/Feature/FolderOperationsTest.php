@@ -45,7 +45,11 @@ class FolderOperationsTest extends TestCase
         $this->postJson("$url/$root/actions/archive", ['tree_version' => 4, 'version' => 2])->assertOk();
         $this->actingAs($viewer)->getJson($url)->assertJsonCount(1, 'data.folders');
         $this->actingAs($owner)->postJson("$url/$root/actions/restore", ['tree_version' => 5, 'version' => 3])->assertOk();
-        $this->withoutVite()->get("/vaults/{$vault->id}/folders")->assertOk()->assertSee('Projetos');
+        $this->actingAs($viewer)->postJson("$url/rename-vault", ['name' => 'Negado', 'tree_version' => 6])->assertForbidden();
+        $this->actingAs($owner)->postJson("$url/rename-vault", ['name' => 'Renomeado', 'tree_version' => 5])->assertConflict();
+        $this->postJson("$url/rename-vault", ['name' => 'Renomeado', 'tree_version' => 6])->assertOk()->assertJsonPath('data.tree_version', 7);
+        $this->assertDatabaseHas('vaults', ['id' => $vault->id, 'name' => 'Renomeado']);
+        $this->withoutVite()->get("/vaults/{$vault->id}/folders")->assertOk()->assertSee('Projetos')->assertSee('Renomeado');
     }
 
     public function test_note_move_is_versioned_and_does_not_write_markdown(): void

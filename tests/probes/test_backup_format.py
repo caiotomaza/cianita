@@ -185,7 +185,7 @@ class BackupFormatTest(unittest.TestCase):
             read_secret(key)
 
     def test_schema_registry_is_explicit_and_extensible(self):
-        self.assertEqual(self.schema["id"], "core-v5")
+        self.assertEqual(self.schema["id"], "core-v6")
         with self.assertRaises(BackupError):
             select_schema("0" * 64)
         future = dict(self.schema, migrations_sha256="f" * 64)

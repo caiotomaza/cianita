@@ -146,3 +146,7 @@ Após backup anterior validado, migration e readiness, o operador local autoriza
 ## Grupos e sucessão (06)
 
 Em laboratório, validar backup core-v4 no build anterior, aplicar migration e readiness; cofres existentes ficam sem associação. Usuário cria grupo e convida conta existente; só destinatário responde. Expiração materializada em resposta/revogação/reenvio, sem token público. Não manipular tabelas para forçar aceite. Antes de desativar titular de grupo/cofre, transferir explicitamente para destinatário elegível; se não houver, recusar e usar recuperação local de credencial quando pertinente. Arquivar preserva autoria/conteúdo. Restore core-v5 no build compatível, destino novo, conferir vínculos e acesso direto. Rollback por restore anterior. Sem host real pré-alpha.
+
+## Organização lógica (07)
+
+Preservar snapshot core-v5 autenticado no build anterior, aplicar migration em cópia descartável e verificar raiz/vínculos/bytes e hashes. Use API/tela para organização; não editar parent_id manualmente, renomear arquivo ou forçar remoção. Se 409 recarregue árvore e nota, preserve rascunho. Restaure pasta antes da nota; reconcilie/migre legado antes de mover. Backup core-v6 e restore em ambiente novo compatível. Falha de upgrade: preservar origem e recuperar snapshot anterior em ambiente distinto. Sem host real.

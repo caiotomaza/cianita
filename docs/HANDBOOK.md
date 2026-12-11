@@ -89,3 +89,7 @@ Referência: ADR 0004, ADR 0013 (D01), matriz de acesso e Runbook. A tarefa 05 i
 ## Engenharia de grupos (06)
 
 `GroupService`, `KnowledgeGroupPolicy`, `GroupRequest` e `GroupController` compartilham regras entre UI/API. Locks de identidade (advisory 2147439121) serializam conta/sucessão/convites; constraints PG diferidas garantem espaço/titular/contas ativas. Nunca adicionar bypass em VaultPolicy/JournalAuthorization por papel de grupo. Associação não é ACL. Mudança de esquema exige contrato e ensaios de recuperação; ver ADR 0004, Runbook e matriz.
+
+## Engenharia de árvore (07)
+
+FolderService concentra mutações e leitura sob lock do cofre e conta, FolderNames reutiliza LogicalTree e TreeRecoveryContract verifica modelo no backup. Não usar caminhos lógicos no storage; note move só altera metadados e versão, sem interferir no journal. Não introduzir ACL paralela ou desvincular nota arquivada automaticamente. Ver ADR 0005, contrato HTTP, modelo e Runbook.

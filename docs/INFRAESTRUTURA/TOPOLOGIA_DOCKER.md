@@ -77,3 +77,7 @@ A CI inicial (run 46183251144) encontrou EPERM/exit 126 na execução do Franken
 ## Plug-and-play e acesso móvel
 
 Configuração mínima segura, provisionamento inicial, verificação funcional, atualização e recuperação são critérios de facilidade. Exclusividade Docker se aplica ao servidor e serviços, não ao Android. VPN externa administrada pelo operador não substitui HTTPS nem autorização. [Cliente Android](../MOBILE/CLIENTE_ANDROID.md). Nenhuma configuração de rede ou publicação automática de porta nesta nota.
+
+## Fronteira de build
+
+`.dockerignore` exclui por padrão e admite apenas fontes e entradas de build explícitas; Dockerfile usa `COPY` delimitado, não `COPY .`. Storage, backups, logs, `.env`, chaves e conteúdo público não previsto ficam de fora. Atribuições e licença são preservadas. O probe de contexto real verifica sentinelas descartáveis; não equivale a auditoria de segredos em conteúdo-fonte autorizado. Ver [ADR 0015](../DECISOES/0015-bootstrap-seguro.md).

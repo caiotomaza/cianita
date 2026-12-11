@@ -13,31 +13,30 @@
 
 **`main` é alvo da linha estável, não prova de que já exista versão implantável.** O pipeline atual é CI, não CD: não publica imagens nem faz deploy automático.
 
-## Laboratório Docker — passos existentes
+## Laboratório Docker — instalação nova
 
-Pré-requisitos: Docker Engine/Compose instalados, acesso ao GitHub, conexão para imagens, porta local livre e armazenamento adequado. Não usar como única cópia de dados importantes.
+Pré-requisitos: Docker Engine/Compose, Python 3 auxiliar POSIX, conectividade e porta local livre. Usar checkout da branch/commit autorizado.
+
+Em CI ou VM descartável, confirme o daemon Docker e o projeto padrão `cianita`, sem overrides `COMPOSE_*` e sem outros operadores concorrentes. O auxiliar requer Python 3 em sistema POSIX, com suporte a hard link e fsync; a aplicação roda exclusivamente no Compose. Não executar em host real nesta fase.
 
 ```bash
-git clone https://github.com/caiotomaza/cianita.git
-cd cianita
-git switch develop
-cp .env.example .env
-# Editar DB_PASSWORD; alinhar APP_URL e CIANITA_PORT quando necessário.
-docker compose config --quiet
-docker compose build
-docker compose run --rm --no-deps app php artisan key:generate --show
+python3 scripts/bootstrap.py init &&
+docker compose build app &&
+docker compose up -d --wait db redis &&
+docker compose run --rm --no-deps app php artisan cianita:bootstrap --initial &&
+docker compose run --rm app php artisan migrate --force
 ```
 
-Copiar a chave gerada para `APP_KEY` no `.env` sem divulgá-la. Então:
+Somente após sucesso de toda a sequência, provisionar conta fictícia e iniciar a aplicação:
 
 ```bash
-docker compose run --rm app php artisan migrate --force
 docker compose run --rm -it app php artisan cianita:user:create exemplo@dominio.invalid
 docker compose up -d
-docker compose ps
 ```
 
-Validar `http://localhost:8080/login` (ou a porta escolhida) e fazer CRUD em cofre de **testes**. A sequência segue README/CI, mas **não foi certificada em instalações de usuário**. Não usar `docker compose down -v`.
+`init` cria `.env` somente se ausente e sem evidência de instalação anterior; gera chave e senha aleatórias sem exibi-las. Se `.env` existe, apenas valida, sem substituir bytes ou regenerar chave. `check` é somente leitura. A pré-validação inicial recusa banco ocupado ou storage/Redis incompatíveis com banco vazio. Não executa migrations; a migration acima é explícita e condicionada ao sucesso das etapas anteriores. Guardar cópia protegida da configuração fora do repositório. Não confundir chave válida em formato com comprovação de que é a chave histórica correta.
+
+Verificar `/up` e `/login` e realizar CRUD sintético. Não usar `down -v`.
 
 ### Conferência de laboratório
 
@@ -77,9 +76,7 @@ Fora de loopback, projetar proxy TLS seguro. Checklist: domínio/URL corretos; c
 
 ## Upgrade e rollback
 
-Não usar migrações destrutivas, `down -v` ou `volume prune` como “rollback”. Fluxo futuro: registrar versão, verificar cópia/restore, usar imagem imutável, migrar com compatibilidade, smoke test, monitorar e promover. Rollback de código não reverte automaticamente migrações nem alterações Markdown.
-
-Ver [operação](OPERACAO_E_INCIDENTES.md), [release](../DESENVOLVIMENTO/FLUXO_GIT_CI_CD.md) e [backup](BACKUP_E_RESTAURACAO.md).
+O bootstrap não é um atualizador. Em instância existente, preservar `.env` e o par banco/volume, confirmar versão, validar backup e restauração independente, revisar migrations e estabelecer plano de recuperação e janela exclusiva antes de autorizar qualquer migration. Executar `python3 scripts/bootstrap.py check` e, com serviços compatíveis disponíveis, `docker compose run --rm --no-deps app php artisan cianita:bootstrap` (sem `--initial`) para inspeção. Estado existente não autoriza migration. Se chave ausente, inválida ou dados inconsistentes, interromper e recuperar configuração original; não gerar outra chave. Os comandos não mantêm lock entre preflight e migration; impedir concorrência por controle operacional. Upgrade real e rollback de dados continuam não homologados. Nunca usar `down -v`, `volume prune` ou rollback automático. Ver [operação](OPERACAO_E_INCIDENTES.md), [backup](BACKUP_E_RESTAURACAO.md) e [ADR 0015](../DECISOES/0015-bootstrap-seguro.md).
 
 ## Tarefa 21 — limite da homologação
 A instalação limpa em runner Linux amd64 e os ensaios de restore em volumes novos são evidências de laboratório. Host externo/NAS/arm64, upgrade entre builds, proxy remoto e runtime offline integral não foram executados. Não publicar candidata, não apontar para dados reais. Ver [relatório](../DESENVOLVIMENTO/HOMOLOGACAO_ALPHA.md) e [DoD](../DESENVOLVIMENTO/DEFINICAO_DE_PRONTO.md).

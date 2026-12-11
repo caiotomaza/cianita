@@ -15,11 +15,12 @@
 ## Pré-verificações para laboratório
 
 1. Confirmar branch/commit exato e que se trata de **dados de teste**, não da única cópia de notas importantes.
-2. Revisar `.env.example` e preencher segredos somente em `.env` local, não versionado. Nunca registrar `APP_KEY`, conteúdo de notas ou credenciais.
+2. Em ambiente novo e descartável, usar `python3 scripts/bootstrap.py init`; para configuração existente, `python3 scripts/bootstrap.py check`. Nunca substituir `.env` ou registrar chaves/credenciais.
 3. Verificar recursos, armazenamento e portas disponíveis sem modificar volumes existentes.
 4. Validar a configuração e consultar saúde dos serviços; contêiner ativo não equivale a aplicação funcional.
 
 ```bash
+python3 scripts/bootstrap.py check
 docker compose config --quiet
 docker compose ps
 docker compose logs --tail=100 app
@@ -117,3 +118,7 @@ Não cadastrar tokens ou destinos reais nem abrir egress/proxy. Unit: `vendor/bi
 ## Limite de operação pré-alpha
 
 [ADR 0013](DECISOES/0013-baseline-e-politica-alpha.md) separa ensaio descartável de homologação física. Até publicação autorizada da alpha, nenhum teste ou instalação no host pessoal/NAS; restore independente controlado obrigatório. Nenhuma rotina de produção homologada; RPO/RTO reais não definidos.
+
+## Bootstrap e atualização — tarefa 01
+
+Com DB/Redis disponíveis, `docker compose run --rm --no-deps app php artisan cianita:bootstrap` inspeciona o estado sem migrar. `--initial` exige estado novo; retorno não zero bloqueia sequência. Instância existente: preservar dados e configuração, revisar migrations e exigir plano de recuperação com backup/restore validado antes de autorizar upgrade. Falta de `.env`/chave ou divergência DB/storage: interromper e recuperar a configuração e o par de dados originais, sem regenerar chaves ou apagar volumes. Ver [procedimento](INFRAESTRUTURA/IMPLANTACAO_E_AMBIENTES.md) e [ADR 0015](DECISOES/0015-bootstrap-seguro.md).

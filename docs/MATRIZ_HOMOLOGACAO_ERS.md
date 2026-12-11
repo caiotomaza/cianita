@@ -126,3 +126,7 @@ Todos P0/P1 aplicáveis, T01–T09 e RP-01–06 são gate web. RP-07/MOB não bl
 ### Adendo 00A — evidência incremental
 
 A [fundação visual](DESIGN/README.md) acrescenta testes de contraste, temas, estado, teclado e reflow das telas existentes, sujeitos à CI do PR e pós-merge. A matriz conserva os estados de homologação e prioridades anteriores: a evidência isolada não encerra T08 nem os requisitos relacionados; zoom real, leitor de tela e avaliação integrada permanecem pendentes. Nenhuma promoção de gate alpha ou estável.
+
+## Evidência complementar — tarefa 01
+
+RNF-03/04/05/10/11, CX-RNF-02/03/04/06/11 e T04/T09: [ADR 0015](DECISOES/0015-bootstrap-seguro.md), validação de plataforma, contexto Docker e preservação sintética no preflight; conferir CI final. Não alterar classificação de requisitos, não declarar restore/upgrade ou host físico homologados.

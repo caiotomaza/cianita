@@ -65,3 +65,7 @@ Consulte [estrutura do repositório](DESENVOLVIMENTO/ESTRUTURA_DO_REPOSITORIO.md
 ## Direção de engenharia vigente
 
 [ADR 0013](DECISOES/0013-baseline-e-politica-alpha.md) consolida D01–D08, busca básica e leitores P1, mantendo propostas técnicas não deliberadas; ver [matriz](MATRIZ_HOMOLOGACAO_ERS.md) e [roteiro](DESENVOLVIMENTO/ROTEIRO_ALPHA.md). Nenhuma nova operação implementada.
+
+## Bootstrap e ambiente de engenharia
+
+[ADR 0015](DECISOES/0015-bootstrap-seguro.md) separa criação de configuração, preflight de dados e migrations explícitas. `composer setup` não provisiona nem instala; apenas verifica. PHP 8.4.1+ na linha 8.4 e Node 22.12+ na linha 22 são a baseline de testes; runtime exclusivamente Compose. Consultar [dependências](INFRAESTRUTURA/ATUALIZACAO_DE_DEPENDENCIAS.md), [implantação](INFRAESTRUTURA/IMPLANTACAO_E_AMBIENTES.md) e [testes](DESENVOLVIMENTO/TESTES_E_QUALIDADE.md).

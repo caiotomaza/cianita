@@ -27,16 +27,7 @@ Outros parâmetros do Laravel podem existir, mas **não presumir configuração 
 
 ## Geração inicial
 
-O README contém a sequência:
-
-```bash
-cp .env.example .env
-# Edite .env e configure DB_PASSWORD forte.
-docker compose build
-docker compose run --rm --no-deps app php artisan key:generate --show
-```
-
-O comando exibe uma chave sensível no terminal: inseri-la **manualmente** em `APP_KEY` sem registrá-la em issue, log ou histórico. Não gerar nova chave com dados criptografados existentes sem plano de recuperação. O primeiro usuário é provisionado por CLI, não existe cadastro público.
+`python3 scripts/bootstrap.py init` gera configuração apenas em instalação nova e sem vestígios de dados existentes; arquivo publicado sem sobrescrita com permissão 0600. Não imprime segredos. `python3 scripts/bootstrap.py check` valida a configuração efetiva do Compose e não modifica o arquivo. Chave ausente, inválida, configuração divergente ou permissões inadequadas bloqueiam; recuperar a configuração histórica em vez de gerar nova chave. A validação de formato não comprova identidade da chave original. Não usar `key:generate --show` ou copiar o template sobre instalação existente. Ver [implantação](IMPLANTACAO_E_AMBIENTES.md) e [ADR 0015](../DECISOES/0015-bootstrap-seguro.md).
 
 ## Política de segredos proposta
 

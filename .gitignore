@@ -36,3 +36,21 @@ Thumbs.db
 __pycache__/
 *.py[cod]
 .pytest_cache/
+
+# Fronteira privada: arquivos de configuração e dados em qualquer nível
+**/.env
+**/.env.*
+!/.env.example
+**/*.key
+**/*.pem
+**/*.p12
+**/*.pfx
+**/*.sqlite*
+**/backups/
+**/.artifacts/
+**/logs/
+# Arquivos públicos são código/assets explicitamente revisados, não uploads.
+/public/*
+!/public/index.php
+!/public/.htaccess
+!/public/robots.txt

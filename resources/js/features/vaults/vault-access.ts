@@ -1,9 +1,9 @@
 export type Vault = {
     id: number;
     name: string;
-    owner_id: number;
+    owner_id: number | null;
     can_edit: boolean;
-    access_origin: 'owned' | 'direct';
+    access_origin: 'owned' | 'direct' | 'grant' | 'subtree';
     access_role: 'owner' | 'editor' | 'viewer';
 };
 
@@ -11,7 +11,7 @@ export type Vault = {
 export function isVisibleVault(vault: Vault): boolean {
     return Number.isSafeInteger(vault.id) && vault.id > 0
         && ((vault.access_origin === 'owned' && vault.access_role === 'owner' && vault.can_edit === true)
-            || (vault.access_origin === 'direct'
+            || ((vault.access_origin === 'direct' || vault.access_origin === 'grant' || vault.access_origin === 'subtree')
                 && ((vault.access_role === 'editor' && vault.can_edit === true)
                     || (vault.access_role === 'viewer' && vault.can_edit === false))));
 }
@@ -20,7 +20,7 @@ export function groupVisibleVaults(vaults: Vault[]): { owned: Vault[]; shared: V
     const visible = vaults.filter(isVisibleVault);
     return {
         owned: visible.filter((vault) => vault.access_origin === 'owned'),
-        shared: visible.filter((vault) => vault.access_origin === 'direct'),
+        shared: visible.filter((vault) => vault.access_origin !== 'owned'),
     };
 }
 

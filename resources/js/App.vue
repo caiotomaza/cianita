@@ -14,7 +14,7 @@ class ApiFailure extends Error {
         super(message);
     }
 }
-type NoteSummary = { id: string; vault_id: number; title: string; version: number; updated_at: string };
+type NoteSummary = { can_edit?: boolean; id: string; vault_id: number; title: string; version: number; updated_at: string };
 type Note = NoteSummary & { body: string };
 type Envelope<T> = { data: T };
 
@@ -49,7 +49,8 @@ const error = ref('');
 
 const groups = computed(() => groupVisibleVaults(vaults.value));
 const currentVault = computed(() => vaults.value.find((v) => v.id === currentVaultId.value && isVisibleVault(v)) ?? null);
-const canEdit = computed(() => mayEdit(currentVault.value));
+const canCreate = computed(() => mayEdit(currentVault.value));
+const canEdit = computed(() => currentNote.value?.can_edit ?? canCreate.value);
 const tabs = computed(() => visibleTabs(currentVault.value?.id ?? null, notes.value, tabIds.value));
 const breadcrumb = computed(() => noteBreadcrumb(currentVault.value, currentNote.value));
 const dirty = computed(() => currentNote.value !== null &&
@@ -220,7 +221,7 @@ async function createVault(): Promise<void> {
 }
 
 async function createNote(): Promise<void> {
-    if (busy.value || currentVaultId.value === null || !canEdit.value || !canDiscard()) return;
+    if (busy.value || currentVaultId.value === null || !canCreate.value || !canDiscard()) return;
     const vault = currentVaultId.value;
     const title = window.prompt('Título da nova nota:', pendingCreate?.vault === vault ? pendingCreate.title : '')?.trim();
     if (!title) return;
@@ -395,7 +396,7 @@ onUnmounted(() => {
             </div>
         </VaultNavigation>
         <NoteNavigation id="notes-panel" v-show="panels.notes" :notes="notes" :vault-id="currentVault?.id ?? null" :selected="currentNote?.id ?? null"
-            :busy="busy" :can-edit="canEdit" v-model:filter="noteFilter" @select="selectNote" @create="createNote" />
+            :busy="busy" :can-edit="canCreate" v-model:filter="noteFilter" @select="selectNote" @create="createNote" />
 
         <main id="editor-pane" class="editor-pane" tabindex="-1" :aria-busy="busy">
             <nav v-if="tabs.length" class="note-tabs" aria-label="Notas abertas">
@@ -425,7 +426,7 @@ onUnmounted(() => {
                 <input ref="editorTitle" v-model="draftTitle" class="note-title" aria-label="Título da nota" placeholder="Sem título"
                     :readonly="busy || !canEdit" maxlength="180">
                 <div class="editor-subtitle">Markdown · {{ !canEdit ? 'Somente leitura' : dirty ? 'Alterações não salvas' : 'Todas as alterações salvas' }} · {{ formatUpdatedAt(currentNote.updated_at) }}</div>
-                <p v-if="currentVault?.access_origin === 'direct' && canEdit" class="helper">Salve com frequência: se o acesso for perdido, o rascunho será ocultado e não haverá recuperação automática.</p>
+                <p v-if="currentVault?.access_origin !== 'owned' && canEdit" class="helper">Salve com frequência: se o acesso for perdido, o rascunho será ocultado e não haverá recuperação automática.</p>
                 <textarea v-model="draftBody" class="markdown-editor" aria-label="Conteúdo Markdown"
                     :readonly="busy || !canEdit" spellcheck="true" placeholder="Comece a escrever em Markdown..."></textarea>
             </div>

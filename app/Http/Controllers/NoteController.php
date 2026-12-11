@@ -9,7 +9,6 @@ use App\Services\Notes\NoteWriteService;
 use App\Support\NoteReference;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Gate;
 
 class NoteController extends Controller
 {
@@ -17,41 +16,45 @@ class NoteController extends Controller
 
     public function index(Request $request, Vault $vault): JsonResponse
     {
-        return AccessResolver::withVault($request->user(), $vault->id, 'read', fn (Vault $locked): JsonResponse => response()->json([
-            'data' => $locked->notes()->where('version', '>=', 1)->orderBy('title')
-                ->get(['id', 'vault_id', 'title', 'folder_id', 'version', 'updated_at']),
-        ]));
+        return AccessResolver::withVault($request->user(), $vault->id, 'read', function (Vault $locked) use ($request): JsonResponse {
+            $snapshot = AccessResolver::snapshot($request->user(), $locked->id);
+            abort_if($snapshot === null, 403);
+            $notes = AccessResolver::filterNotes($locked->notes()->getQuery()->where('version', '>=', 1), $snapshot, 'read')
+                ->orderBy('title')->get(['id', 'vault_id', 'title', 'folder_id', 'version', 'updated_at']);
+
+            return response()->json(['data' => $notes->map(fn (Note $note): array => $note->toArray() + [
+                'can_edit' => AccessResolver::scopeAllows($snapshot, 'write', $note->folder_id)])]);
+        }, true);
     }
 
     public function show(Request $request, Vault $vault, string $note): JsonResponse
     {
-        return AccessResolver::withVault($request->user(), $vault->id, 'read', function (Vault $locked) use ($note): JsonResponse {
-            $record = $this->findNote($locked, $note);
+        return AccessResolver::withVault($request->user(), $vault->id, 'read', function (Vault $locked) use ($request, $note): JsonResponse {
+            $record = $this->findNote($request, $locked, $note, 'read');
 
-            return response()->json(['data' => array_merge(
-                $record->toArray(),
-                ['body' => $this->storage->read($record)],
-            )]);
-        });
+            return response()->json(['data' => $record->toArray() + ['body' => $this->storage->read($record),
+                'can_edit' => AccessResolver::noteAllows($request->user(), $record, 'write')]]);
+        }, true);
     }
 
     public function store(Request $request, Vault $vault): JsonResponse
     {
-        Gate::authorize('update', $vault);
+        abort_unless(AccessResolver::any(AccessResolver::snapshot($request->user(), $vault->id), 'create'), 403);
         $data = $request->validate([
             'title' => ['required', 'string', 'max:180'],
             'body' => ['nullable', 'string', 'max:1000000'],
+            'folder_id' => ['nullable', 'integer', 'min:1'],
         ]);
 
         return response()->json(['data' => $this->storage->write(
             $vault, null, $data['title'], $data['body'] ?? '', null, $request->user(), $request->header('Idempotency-Key'),
-        )], 201);
+            isset($data['folder_id']) ? (int) $data['folder_id'] : null,
+        )->toArray() + ['can_edit' => true]], 201);
     }
 
     public function update(Request $request, Vault $vault, string $note): JsonResponse
     {
-        Gate::authorize('update', $vault);
-        $note = $this->findNote($vault, $note);
+        $record = $this->findNote($request, $vault, $note, 'write');
         $data = $request->validate([
             'title' => ['required', 'string', 'max:180'],
             'body' => ['nullable', 'string', 'max:1000000'],
@@ -59,43 +62,39 @@ class NoteController extends Controller
         ]);
 
         return response()->json(['data' => $this->storage->write(
-            $vault, $note, $data['title'], $data['body'] ?? '', (int) $data['version'], $request->user(), $request->header('Idempotency-Key'),
-        )]);
+            $vault, $record, $data['title'], $data['body'] ?? '', (int) $data['version'], $request->user(), $request->header('Idempotency-Key'),
+        )->toArray() + ['can_edit' => true]]);
     }
 
     public function destroy(Request $request, Vault $vault, string $note): JsonResponse
     {
-        Gate::authorize('update', $vault);
-        $note = $this->findNote($vault, $note);
+        $record = $this->findNote($request, $vault, $note, 'archive');
         $data = $request->validate(['version' => ['required', 'integer', 'min:1']]);
-        $this->storage->archive($note, (int) $data['version'], false, $request->user());
+        $this->storage->archive($record, (int) $data['version'], false, $request->user());
 
         return response()->json(['message' => 'Nota arquivada.']);
     }
 
     public function restore(Request $request, Vault $vault, string $note): JsonResponse
     {
-        Gate::authorize('update', $vault);
-        $record = $this->findNote($vault, $note, true);
+        $record = $this->findNote($request, $vault, $note, 'restore', true);
         $data = $request->validate(['version' => ['required', 'integer', 'min:1']]);
         abort_unless($record->trashed(), 409, 'Nota não está arquivada.');
 
         return response()->json(['data' => $this->storage->archive($record, (int) $data['version'], true, $request->user())]);
     }
 
-    // Somente após autorização da ação no cofre. Não resolver nota globalmente.
-    private function findNote(Vault $vault, string $reference, bool $includeArchived = false): Note
+    private function findNote(Request $request, Vault $vault, string $reference, string $ability, bool $includeArchived = false): Note
     {
+        $snapshot = AccessResolver::snapshot($request->user(), $vault->id);
+        abort_unless(AccessResolver::any($snapshot, $ability), 403);
         $id = NoteReference::canonicalUuid($reference);
         abort_if($id === null, 404);
-
-        $query = $vault->notes()->where('version', '>=', 1);
+        $query = $vault->notes()->getQuery()->where('version', '>=', 1);
         if ($includeArchived) {
             $query->withTrashed();
         }
-        $note = $query->whereKey($id)->first();
-        abort_if($note === null, 404);
 
-        return $note;
+        return AccessResolver::filterNotes($query, $snapshot, $ability)->whereKey($id)->firstOrFail();
     }
 }

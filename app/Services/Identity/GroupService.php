@@ -121,6 +121,7 @@ final class GroupService
             switch ($action) {
                 case 'archive':
                     $this->revokeInvitations($groupId, $fresh->id);
+                    DB::table('acl_grants')->where('group_id', $groupId)->whereNull('revoked_at')->update(['revoked_at' => now(), 'updated_at' => now()]);
                     $group->archived_at = now();
                     $group->save();
                     $this->event($groupId, $fresh->id, 'archive');

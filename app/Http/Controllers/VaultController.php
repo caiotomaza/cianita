@@ -18,10 +18,10 @@ class VaultController extends Controller
         Gate::authorize('viewAny', Vault::class);
 
         $actor = $request->user();
-        $vaults = Vault::query()->visibleTo($actor)
+        $vaults = AccessResolver::visibleVaults(Vault::query(), $actor, true)
             ->orderBy('name')->get(['id', 'name', 'owner_id', 'created_at'])
             ->map(function (Vault $vault) use ($actor): ?array {
-                $current = AccessResolver::current($actor, $vault->id);
+                $current = AccessResolver::snapshot($actor, $vault->id);
                 if ($current === null) {
                     return null;
                 }

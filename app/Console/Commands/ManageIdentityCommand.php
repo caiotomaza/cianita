@@ -37,7 +37,7 @@ class ManageIdentityCommand extends Command
 
             return self::FAILURE;
         }
-        $this->info('Operação concluída. Sessões anteriores revogadas.');
+        $this->info('Operação concluída. Alterações de credenciais exigem novo login.');
 
         return self::SUCCESS;
     }

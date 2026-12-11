@@ -22,6 +22,19 @@ class SearchPostgresCandidateTest extends TestCase
 
     private NoteWriteService $storage;
 
+    protected function beforeRefreshingDatabase(): void
+    {
+        // migrate:fresh do harness remove tabelas/triggers, mas não funções PG.
+        // Somente o banco sintético exato, nunca limpar função em runtime.
+        $this->assertSame('true', getenv('CI'));
+        $this->assertSame('1', getenv('CIANITA_SEARCH_LAB'));
+        $this->assertTrue($this->app->environment('testing'));
+        $this->assertSame('pgsql', DB::connection()->getDriverName());
+        $this->assertSame('cianita_test', DB::selectOne('SELECT current_database() AS name')->name);
+        DB::statement('DROP FUNCTION IF EXISTS cianita_membership_epoch() CASCADE');
+        DB::statement('DROP FUNCTION IF EXISTS cianita_owner_epoch() CASCADE');
+    }
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -56,9 +69,9 @@ class SearchPostgresCandidateTest extends TestCase
         $private = $this->vault($other);
         $shared->members()->attach($actor->id, ['role' => 'viewer']);
         $private->members()->attach($actor->id, ['role' => 'manager']);
-        $a = $this->storage->write($own, null, 'Café alpha', 'Texto sintético');
-        $b = $this->storage->write($shared, null, 'Revisão beta', "---\narea: Operações\n---\nCafé #revisão");
-        $c = $this->storage->write($private, null, 'Café SEGREDO', 'Café SENTINELA_PRIVADA');
+        $a = $this->storage->write($own, null, 'Café alpha', 'Texto sintético', null, $actor);
+        $b = $this->storage->write($shared, null, 'Revisão beta', "---\narea: Operações\n---\nCafé #revisão", null, $other);
+        $c = $this->storage->write($private, null, 'Café SEGREDO', 'Café SENTINELA_PRIVADA', null, $other);
         $this->search->rebuild([$this->projection($a), $this->projection($b), $this->projection($c)]);
         $scope = [$private->id, $own->id, $shared->id];
         $result = $this->search->search($actor->id, $scope, 'CAFÉ', 0, 1);
@@ -88,12 +101,12 @@ class SearchPostgresCandidateTest extends TestCase
     {
         $actor = User::factory()->create();
         $vault = $this->vault($actor);
-        $note = $this->storage->write($vault, null, 'Café inicial', 'Café original');
+        $note = $this->storage->write($vault, null, 'Café inicial', 'Café original', null, $actor);
         $old = $note->revision;
         $oldProjection = $this->projection($note);
         $this->search->rebuild([$oldProjection]);
         $this->assertSame(1, $this->search->search($actor->id, [$vault->id], 'cafe')['total']);
-        $note = $this->storage->write($vault, $note, 'Chá novo', 'Chá atual', 1);
+        $note = $this->storage->write($vault, $note, 'Chá novo', 'Chá atual', 1, $actor);
         $this->assertSame(0, $this->search->search($actor->id, [$vault->id], 'cafe')['total']);
         $this->assertSame([], $this->search->suggest($actor->id, [$vault->id], 'cafe'));
         $current = $this->projection($note);
@@ -109,9 +122,9 @@ class SearchPostgresCandidateTest extends TestCase
         } catch (RuntimeException) {
             $this->assertSame(1, $this->search->search($actor->id, [$vault->id], 'cha')['total']);
         }
-        $note = $this->storage->archive($note, 2);
+        $note = $this->storage->archive($note, 2, false, $actor);
         $this->assertSame(0, $this->search->search($actor->id, [$vault->id], 'cha')['total']);
-        $note = $this->storage->archive($note, 3, true);
+        $note = $this->storage->archive($note, 3, true, $actor);
         $this->assertSame(0, $this->search->search($actor->id, [$vault->id], 'cha')['total']);
         $this->search->rebuild([$this->projection($note)]);
         $this->assertSame(4, $this->search->search($actor->id, [$vault->id], 'cha')['hits'][0]['version']);
@@ -127,10 +140,11 @@ class SearchPostgresCandidateTest extends TestCase
     {
         $actor = User::factory()->create();
         $vault = $this->vault($actor);
-        $private = $this->vault(User::factory()->create());
+        $other = User::factory()->create();
+        $private = $this->vault($other);
         $rows = [];
         for ($i = 0; $i < 80; $i++) {
-            $note = $this->storage->write($i < 40 ? $vault : $private, null, 'Fixture '.$i, 'Café operações sintéticas');
+            $note = $this->storage->write($i < 40 ? $vault : $private, null, 'Fixture '.$i, 'Café operações sintéticas', null, $i < 40 ? $actor : $other);
             $rows[] = $this->projection($note);
         }
         $this->search->rebuild($rows);

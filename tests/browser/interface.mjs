@@ -328,7 +328,7 @@ try {
     assert.ok(await evaluate('!document.querySelector("#vault-panel").getClientRects().length && !document.querySelector("#notes-panel").getClientRects().length'), 'mobile inicia com painéis recolhidos');
     await panel('vault',true);
     assert.equal(await evaluate('document.body.textContent.includes("Cofre de interface A")'), false);
-    assert.equal(await evaluate('!!document.querySelector("a[href="/admin/accounts"]")'), false, 'usuário comum sem link administrativo');
+    assert.equal(await evaluate('!!document.querySelector(' + JSON.stringify('a[href="/admin/accounts"]') + ')'), false, 'usuário comum sem link administrativo');
     const deniedAdmin = await evaluate('(async()=> (await fetch("/admin/accounts",{headers:{Accept:"application/json"}})).status)()');
     assert.equal(deniedAdmin,403,'usuário comum negado pelo servidor');
     await theme('light');

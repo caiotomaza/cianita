@@ -4,6 +4,7 @@ use App\Http\Controllers\AccountAdminController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\NoteController;
 use App\Http\Controllers\VaultController;
+use App\Http\Controllers\VaultTransferController;
 use App\Http\Middleware\PreventPrivateResponseCaching;
 use App\Http\Middleware\RequireActiveAccount;
 use Illuminate\Support\Facades\Route;
@@ -19,6 +20,11 @@ Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])
 
 Route::middleware(['auth', RequireActiveAccount::class])->group(function (): void {
     Route::view('/', 'app')->middleware(PreventPrivateResponseCaching::class)->name('app');
+
+    Route::get('/vaults/{vault}/transfer', [VaultTransferController::class, 'create'])
+        ->middleware(PreventPrivateResponseCaching::class)->name('vaults.transfer');
+    Route::post('/vaults/{vault}/transfer', [VaultTransferController::class, 'store'])
+        ->middleware([PreventPrivateResponseCaching::class, 'throttle:5,1'])->name('vaults.transfer.store');
 
     Route::prefix('admin')->middleware([PreventPrivateResponseCaching::class, 'throttle:30,1'])->group(function (): void {
         Route::get('/accounts', [AccountAdminController::class, 'index'])->name('admin.accounts');

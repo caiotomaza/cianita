@@ -92,6 +92,28 @@ class AccountIdentityTest extends TestCase
             ->getJson('/api/vaults')->assertOk()->assertJsonCount(1, 'data');
     }
 
+    public function test_transfer_requires_active_existing_editor_and_reauthentication(): void
+    {
+        $admin = $this->admin();
+        $owner = User::factory()->create(['password' => 'senha-sintetica-titular']);
+        $editor = User::factory()->create();
+        $outsider = User::factory()->create();
+        $vault = Vault::query()->create(['name' => 'Privado', 'owner_id' => $owner->id]);
+        $vault->members()->attach($editor->id, ['role' => 'editor']);
+        $path = '/vaults/'.$vault->id.'/transfer';
+        $payload = ['recipient_email' => $editor->email, 'password' => 'senha-sintetica-titular', 'confirm_transfer' => '1'];
+        $this->actingAs($admin)->post($path, $payload)->assertForbidden();
+        $this->actingAs($editor)->post($path, $payload)->assertForbidden();
+        $this->actingAs($owner)->post($path, array_replace($payload, ['recipient_email' => $outsider->email]))->assertSessionHasErrors('recipient_email');
+        $this->post($path, array_replace($payload, ['password' => 'incorreta']))->assertSessionHasErrors('password');
+        $this->post($path, $payload)->assertRedirect('/');
+        $this->assertSame($editor->id, $vault->fresh()->owner_id);
+        $this->getJson('/api/vaults/'.$vault->id.'/notes')->assertForbidden();
+        $this->actingAs($admin)->post('/admin/accounts/'.$owner->id.'/deactivate')->assertRedirect('/admin/accounts');
+        $this->assertFalse($owner->fresh()->is_active);
+        $this->actingAs($editor)->getJson('/api/vaults/'.$vault->id.'/notes')->assertOk();
+    }
+
     public function test_recovery_replaces_password_and_revokes_sessions(): void
     {
         $user = User::factory()->create(['password' => 'senha-antiga-sintetica']);

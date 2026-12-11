@@ -67,6 +67,33 @@ final class AccountService
         $this->audit($active ? 'reactivate' : 'deactivate', $user, $actor);
     }
 
+    public function transfer(User $actor, int $vaultId, string $recipientEmail, string $password): void
+    {
+        $recipient = $this->transaction(function () use ($actor, $vaultId, $recipientEmail, $password): User {
+            $vault = Vault::query()->whereKey($vaultId)->lockForUpdate()->firstOrFail();
+            $fresh = User::query()->whereKey($actor->getKey())->lockForUpdate()->firstOrFail();
+            abort_unless($fresh->is_active && $fresh->credential_epoch === $actor->credential_epoch && $vault->owner_id === $fresh->id, 403);
+            if (! Hash::check($password, $fresh->password)) {
+                throw ValidationException::withMessages(['password' => 'Credenciais inválidas.']);
+            }
+            $target = User::query()->whereRaw('lower(trim(email)) = ?', [self::email($recipientEmail)])->lockForUpdate()->first();
+            if ($target === null || ! $target->is_active || $target->id === $fresh->id
+                || ! $vault->members()->whereKey($target->id)->wherePivot('role', 'editor')->exists()) {
+                throw ValidationException::withMessages(['recipient_email' => 'O destinatário não é elegível para transferência.']);
+            }
+
+            $vault->owner_id = $target->id;
+            // PostgreSQL já incrementa pelo trigger journal_owner_epoch.
+            if (DB::getDriverName() !== 'pgsql') {
+                $vault->authorization_epoch++;
+            }
+            $vault->save();
+
+            return $target;
+        });
+        Log::notice('identity_event', ['action' => 'transfer', 'vault_id' => $vaultId, 'actor_id' => $actor->id, 'target_id' => $recipient->id, 'result' => 'ok']);
+    }
+
     // Apenas console do operador. Não existe endpoint que altere papel global.
     public function grantAdmin(string $email): void
     {

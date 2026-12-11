@@ -382,6 +382,8 @@ onUnmounted(() => {
             <p v-if="suspendedDraft" class="helper">Rascunho oculto em memória, sem recuperação disponível. Sair ou recarregar a página pode perdê-lo.</p>
             <div class="sidebar-bottom">
                 <span class="sidebar-version">Cianita · base inicial</span>
+                <a v-if="currentVault?.access_origin === 'owned'" :href="'/vaults/' + currentVault.id + '/transfer'"
+                    @click="(event) => { if (busy || !canDiscard()) event.preventDefault(); }">Transferir titularidade</a>
                 <a v-if="instanceAdmin" href="/admin/accounts" @click="(event) => { if (busy || !canDiscard()) event.preventDefault(); }">Administração da instância</a>
                 <form method="post" action="/logout" @submit="submitLogout">
                     <input type="hidden" name="_token" :value="csrfToken">

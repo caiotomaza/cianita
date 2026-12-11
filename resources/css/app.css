@@ -189,3 +189,6 @@ h6 { font-size: var(--type-h6); line-height: var(--line-h6); }
 .account-record form + form { margin-top: var(--space-12); }
 .account-admin nav { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-12); }
 .account-admin a { color: var(--text); min-height: var(--control-size); display: inline-flex; align-items: center; }
+
+.account-form input[type=checkbox] { width: auto; min-width: var(--control-size); min-height: var(--control-size); vertical-align: middle; }
+.sidebar-bottom a { display: block; color: var(--text); padding-block: var(--space-8); overflow-wrap: anywhere; }

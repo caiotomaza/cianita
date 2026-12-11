@@ -7,7 +7,7 @@ defineEmits<{ select: [id: number]; create: []; refresh: [] }>();
 
 <template>
     <aside class="vault-sidebar" aria-label="Cofres">
-        <div class="section-heading"><span>Meus cofres</span><AppButton aria-label="Criar cofre" :disabled="busy" @click="$emit('create')">+</AppButton></div>
+        <div class="section-heading"><span>Meus cofres · espaço pessoal</span><AppButton aria-label="Criar cofre" :disabled="busy" @click="$emit('create')">+</AppButton></div>
         <nav aria-label="Meus cofres" class="items">
             <button v-for="vault in groups.owned" :key="vault.id" :disabled="busy" :aria-current="selected === vault.id ? 'page' : undefined"
                 :class="['item', { active: selected === vault.id }]" @click="$emit('select', vault.id)">{{ vault.name }}</button>

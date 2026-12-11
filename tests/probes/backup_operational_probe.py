@@ -242,6 +242,16 @@ def capture_job():
         check(original_state() == before, "Captura alterou dados originais.")
         cli("verify", SOURCE, snapshot, key_path)
         manifest_bytes = (snapshot / "manifest.json").read_bytes()
+        plan = cli("plan-legacy", SOURCE, snapshot, key_path, root)["legacy_plan"]
+        check(plan["mode"] == "dry_run" and plan["apply_available"] is False
+              and plan["counts"] == {"active_candidates": 1, "archived_candidates": 0,
+                                     "already_versioned": 2, "version_zero_excluded": 1, "blocked": 0},
+              "Inventário de legado divergente.")
+        repeated = cli("plan-legacy", SOURCE, snapshot, key_path, root)["legacy_plan"]
+        check(plan == repeated and original_state() == before
+              and (snapshot / "manifest.json").read_bytes() == manifest_bytes,
+              "Dry-run ou reexecução alterou origem/snapshot.")
+        print("Dry-run autenticado de legado e reexecução sem mutação: OK.", flush=True)
         cli("capture", SOURCE, snapshot, key_path, failure=True)
         check((snapshot / "manifest.json").read_bytes() == manifest_bytes, "Reexecução sobrescreveu snapshot.")
         manifest = verify_manifest(snapshot, key, app_key, commit, schema)
@@ -263,6 +273,9 @@ def capture_job():
         owner.api("PUT", path, {"title": "Após ponto", "body": "Posterior", "version": 2})
         check(owner.api("GET", path)["body"] == "Posterior", "Fixture posterior ausente.")
         lab.compose("source", "stop", "app")
+        later = original_state()
+        cli("plan-legacy", SOURCE, snapshot, key_path, root, failure=True)
+        check(original_state() == later, "Dry-run com snapshot desatualizado alterou a origem.")
         PHASE = "transfer"
         wait_artifact("recipient", ["recipient.pem"], transfer)
         pack(snapshot, "snapshot", root / "snapshot.tar")

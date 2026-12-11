@@ -120,3 +120,5 @@ O [contrato RP-01–06](REGRAS_DO_PRODUTO.md) é obrigatório para evolução e 
 ## Rastreabilidade — tarefa 02
 
 RF-13, RNF-03/07/10, CX-RNF-09/10/11 e T04/T07/T09: [ADR 0016](DECISOES/0016-backup-operacional.md); ver CI dos comandos e restore independente no SHA. Não promover aceite integral; acervo ampliado, retenção aprovada, upgrade real, capacidade física e RPO/RTO permanecem abertos.
+
+Tarefa 04 (parcial): RF-05/06/13, RNF-03/07/10, CX-RF-19/20 e CX-RNF-09–11 — pré-verificação offline de legado, sem publicação ou alteração de schema; T03/T04/T07 ainda não homologados. Prioridades e IDs preservados.

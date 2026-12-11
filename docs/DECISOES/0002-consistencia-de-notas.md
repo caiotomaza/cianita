@@ -75,3 +75,7 @@ Ver [ADR 0007](0007-originais-privados.md), proposta sem alteração da decisão
 ## Evolução operacional — tarefa 03
 
 [ADR 0017](0017-journal-duravel-autorizado.md) substitui o caminho ativo de gravação/reconciliação experimental; fsync, publicação exclusiva, ator, epoch, constraints e abortos supervisionados. As seções anteriores permanecem histórico. Não confundir SIGKILL com prova de queda elétrica, não migrar legado nesta tarefa.
+
+## Tarefa 04 — pré-verificação operacional (parcial)
+
+O dry-run `scripts/backup.py plan-legacy` reutiliza o guard e o contrato autenticado do ADR 0016/0017. Compara integralmente o estado lógico e inventário do snapshot da própria origem, valida classificação por cofre/nota, separa tombstones versão zero, revisões existentes e candidatos ativos/arquivados. Relatório agregado com HMAC de domínio próprio, não é token de autorização. Não grava objetos, não publica ponteiro nem inventa edição/autoria; falha fechada em divergência. A origem permanece parada, sem reinício automático. Alternativa rejeitada: registrar baseline como operação update fictícia para satisfazer a constraint de incremento. A constraint vigente não representa migração sem incremento; implementar operação explícita em migration aditiva, validação do contrato de backup/reconciliação e prova de restore do snapshot específico antes de disponibilizar aplicação. Nenhum gate P0 ou issue encerrado.

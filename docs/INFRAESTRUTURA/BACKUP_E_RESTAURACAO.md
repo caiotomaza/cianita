@@ -149,3 +149,15 @@ Referências: [PostgreSQL pg_dump](https://www.postgresql.org/docs/17/app-pgdump
 ### Schema de journal restaurado (tarefa 03)
 
 Core-v2 admite os dois fingerprints exatos medidos no PostgreSQL 17 pinado, antes e após pg_restore ([CI 48845522459](https://github.com/caiotomaza/cianita/actions/runs/48845522459)). A diferença revisada é somente a forma textual dos casts na CHECK `journal_transition_check`; todo o restante do DDL normalizado é idêntico. O registro local continua sendo autoridade, e terceiro fingerprint é recusado. Ver [ADR 0017](../DECISOES/0017-journal-duravel-autorizado.md). A equivalência isolada não substitui verificação de dados, ACL, conteúdo ou restore independente.
+
+## Pré-verificação de legado — tarefa 04 (parcial)
+
+Em laboratório descartável, com o mesmo checkout, configuração, imagem e snapshot autenticado da origem, operador exclusivo e diretório de staging privado separado:
+
+```bash
+python3 scripts/backup.py plan-legacy --exclusive-lab --project cianita \
+  --snapshot /caminho/backups/snapshot-001 --key-file /caminho/segredos/backup.key \
+  --work-dir /caminho/staging
+```
+
+O comando autentica a cópia antes de parar escritores; sob guard exclusivo compara inventário, estado lógico completo e contrato, repete a leitura e autenticação antes de retornar. Não executa dump ou altera conteúdo/metadata; utiliza staging próprio e deixa origem parada. Reexecução do mesmo ponto gera relatório agregado determinístico; alterações posteriores, corrupção ou candidato ambíguo bloqueiam. HMAC do relatório não comprova restauração, não autoriza aplicação e não deve ser confundido com manifesto. Não existe opção de aplicação nesta entrega parcial. A futura migração requer receipt vinculado ao snapshot efetivamente restaurado em ambiente independente, nova operação de journal, compatibilidade e testes. Preservar o snapshot, originais e build; não executar em host real. Ver [ADR 0002](../DECISOES/0002-consistencia-de-notas.md).

@@ -3,7 +3,7 @@
 namespace App\Services\Notes;
 
 /**
- * PoC pura: classifica metadados fornecidos pelo chamador.
+ * Classificação pura, reutilizada pelo dry-run offline após verificação do contrato.
  * Nenhuma autorização, leitura de arquivo, lock ou mutação é executada aqui.
  */
 final class LegacyMigrationPlanner
@@ -92,6 +92,48 @@ final class LegacyMigrationPlanner
             'candidate_content_version' => $version,
             'archived' => $note['archived'],
         ];
+    }
+
+    /** Usar somente após BackupRecoveryCandidate::verify com inventário observado. */
+    public static function summarizeVerified(array $core, array $entries): array
+    {
+        $counts = [
+            'active_candidates' => 0,
+            'archived_candidates' => 0,
+            'already_versioned' => 0,
+            'version_zero_excluded' => 0,
+            'blocked' => 0,
+        ];
+        $revisions = [];
+        foreach ($core['revisions'] as $revision) {
+            $revisions[$revision['note_id']][] = $revision;
+        }
+        $files = array_column($entries, 'sha256', 'path');
+        foreach ($core['notes'] as $note) {
+            if ($note['version'] === 0) {
+                // O contrato já validou tombstone terminal; nunca migrar versão zero.
+                $counts['version_zero_excluded']++;
+
+                continue;
+            }
+            if ($note['revision_id'] !== null) {
+                // O contrato verifica ponteiro, escopo e histórico confirmado.
+                $counts['already_versioned']++;
+
+                continue;
+            }
+            $path = 'private/vaults/'.$note['vault_id'].'/notes/'.$note['id'].'.md';
+            $hash = $files[$path] ?? null;
+            $result = self::inspect($note['vault_id'], $note, $revisions[$note['id']] ?? [], $hash, $hash);
+            if ($result['status'] !== 'candidate_only') {
+                $counts['blocked']++;
+
+                continue;
+            }
+            $counts[$note['archived'] ? 'archived_candidates' : 'active_candidates']++;
+        }
+
+        return $counts;
     }
 
     private static function validUuid(mixed $value): bool

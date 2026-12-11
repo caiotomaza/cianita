@@ -4,6 +4,7 @@ import argparse
 import contextlib
 import datetime
 import hashlib
+import hmac
 import json
 import os
 from pathlib import Path
@@ -15,7 +16,7 @@ import sys
 import tempfile
 import time
 
-from backup_format import (BackupError, copy_snapshot, create_manifest, create_tar, inventory,
+from backup_format import (BackupError, canonical, copy_snapshot, create_manifest, create_tar, inventory,
                            private_directory, publish, read_secret, require, save, unpack_private,
                            verify_manifest)
 from backup_schema import migration_digest, schema_digest, schema_matches, select_schema
@@ -283,15 +284,18 @@ class Instance:
         core = json.loads(self.sql(CORE_QUERY))
         return core, digest.hexdigest()
 
-    def contract(self, staging, state, manifest=None):
+    def contract(self, staging, state, manifest=None, *, legacy_plan=False):
         core, logical = state
         args = {"commit": self.commit, "postgres": 17, "entries": inventory(staging)[0],
                 "core": core, "logical_sha256": logical}
         if manifest is not None:
             args["manifest"] = manifest
+        if legacy_plan:
+            require(manifest is not None, "Planejamento exige contrato autenticado.")
+            args["legacy_plan"] = True
         response = self.exec("php", "/app/scripts/backup_contract.php",
                              data=json.dumps(args).encode())
-        return json.loads(response) if manifest is None else response
+        return json.loads(response) if manifest is None or legacy_plan else response
 
     def read_tree(self, destination):
         archive = destination / "storage.capture.tar"
@@ -374,6 +378,39 @@ def capture(instance, target, key, app_key, schema):
             shutil.rmtree(staging)
 
 
+def plan_legacy(instance, snapshot, work, key, app_key, schema):
+    """Inventário operacional offline. Não publica revisão nem altera metadados."""
+    instance.require_external(snapshot, work)
+    phase("verify-before-plan")
+    original = verify_manifest(snapshot, key, app_key, instance.commit, schema)
+    require(original["source_project"] == instance.project,
+            "Planejamento exige snapshot da própria origem.")
+    phase("drain")
+    instance.stop_writers()
+    with instance.exclusive("capture"):
+        with tempfile.TemporaryDirectory(prefix="legacy-plan-", dir=work) as temp:
+            staging = Path(temp)
+            phase("inventory-legacy")
+            before = instance.state(schema)
+            source_tree = instance.read_tree(staging)
+            # O dump é apenas referência de inventário; não é executado.
+            shutil.copyfile(snapshot / "database.dump", staging / "database.dump")
+            require(inventory(staging) == inventory(snapshot),
+                    "Árvore da origem não corresponde ao snapshot.")
+            summary = instance.contract(staging, before, original["contract"], legacy_plan=True)
+            require(instance.state(schema) == before and instance.tree_digest() == source_tree,
+                    "Estado da origem mudou durante o planejamento.")
+            require(verify_manifest(snapshot, key, app_key, instance.commit, schema) == original,
+                    "Snapshot mudou durante o planejamento.")
+            instance.assert_quiescent()
+            # Identificador determinístico do relatório, não credencial para aplicação.
+            plan_id = hmac.new(key, b"cianita/legacy-plan/v1\\0" + canonical({
+                "snapshot_authentication": original["authentication"], "summary": summary
+            }), hashlib.sha256).hexdigest()
+            return {"mode": "dry_run", "apply_available": False,
+                    "plan_id": plan_id, "counts": summary}
+
+
 def restore(instance, snapshot, work, key, app_key, schema):
     instance.require_external(snapshot, work)
     require(not work.is_relative_to(snapshot), "Staging não pode ficar dentro do snapshot.")
@@ -422,7 +459,7 @@ def restore(instance, snapshot, work, key, app_key, schema):
 def main():
     os.umask(0o077)
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("capture", "verify", "restore"))
+    parser.add_argument("action", choices=("capture", "verify", "restore", "plan-legacy"))
     parser.add_argument("--project", default="cianita")
     parser.add_argument("--snapshot", type=Path, required=True)
     parser.add_argument("--key-file", type=Path, required=True)
@@ -433,6 +470,7 @@ def main():
     start = time.monotonic()
     operation = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d_%H-%M-%S") + "__" + args.action + "__backup_" + secrets.token_hex(4)
     commit = "unknown"
+    report = None
     try:
         require(args.exclusive_lab, "Somente laboratório descartável autorizado nesta fase.")
         require(sys.platform.startswith("linux"), "Operação exige Linux e publicação exclusiva.")
@@ -456,7 +494,7 @@ def main():
             if args.action == "verify":
                 verify_manifest(args.snapshot, key, app_key, commit, schema)
             else:
-                require(args.work_dir is not None, "Restore exige staging privado explícito.")
+                require(args.work_dir is not None, "Restore ou planejamento exige staging privado explícito.")
                 private_directory(args.work_dir)
                 require(not args.work_dir.is_relative_to(args.snapshot)
                         and (not args.work_dir.is_relative_to(ROOT)
@@ -464,16 +502,23 @@ def main():
                         "Staging deve ser separado do snapshot e das fontes.")
                 instance = Instance(args.project, commit, app_key)
                 instance.require_external(args.snapshot, args.work_dir, args.key_file)
-                restore(instance, args.snapshot, args.work_dir, key, app_key, schema)
+                if args.action == "plan-legacy":
+                    report = plan_legacy(instance, args.snapshot, args.work_dir, key, app_key, schema)
+                    require(report["counts"]["blocked"] == 0,
+                            "Há candidatos legados bloqueados; não aplicar alterações.")
+                else:
+                    restore(instance, args.snapshot, args.work_dir, key, app_key, schema)
         print(json.dumps({"id": operation, "utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
                           "commit": commit, "action": args.action, "result": "ok",
-                          "seconds": round(time.monotonic() - start, 3)}))
+                          "seconds": round(time.monotonic() - start, 3),
+                          **({"legacy_plan": report} if report is not None else {})}))
         return 0
     except Exception as error:
         message = str(error) if isinstance(error, (BackupError, BootstrapError)) else "Falha de I/O ou contrato; preserve os dados."
         print(json.dumps({"id": operation, "utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
                           "commit": commit, "action": args.action, "result": "blocked", "phase": PHASE,
-                          "message": message, "seconds": round(time.monotonic() - start, 3)}), file=sys.stderr)
+                          "message": message, "seconds": round(time.monotonic() - start, 3),
+                          **({"legacy_plan": report} if report is not None else {})}), file=sys.stderr)
         return 1
 
 

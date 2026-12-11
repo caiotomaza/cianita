@@ -85,6 +85,7 @@ Registro de mudanças integradas em português brasileiro. A seção [Não lanç
 - Nega leitura, listagem e edição por vínculos com papel desconhecido, mantendo titularidade por owner_id e papéis viewer/editor. Refs [#6](https://github.com/caiotomaza/cianita/issues/6). Registros inválidos existentes deixam de conceder leitura; não são removidos nem promovidos.
 
 ### Segurança
+- Atualiza Laravel de 13.45.0 para 13.46.0, com mínimo declarado ^13.46, para corrigir seis avisos médios reportados em 09/12/2026. Resolução isolada pelo Composer e auditoria sem avisos na [CI 48827193668](https://github.com/caiotomaza/cianita/actions/runs/48827193668); nenhuma mudança nas demais dependências. Validação integral requerida antes de merge.
 
 - Atualiza Laravel de 13.42.0 para 13.45.0 e dependências transitivas resolvidas pelo Composer, corrigindo os 14 avisos reportados em 07/12/2026. Lockfile gerado no laboratório de CI, sem ignorar advisories; ver [execução de resolução](https://github.com/caiotomaza/cianita/actions/runs/47820296930). Compatibilidade e regressão exigem a CI normal no SHA final.
 

@@ -5,6 +5,8 @@ Registro de mudanças integradas em português brasileiro. A seção [Não lanç
 ## [Não lançado]
 
 ### Adicionado
+- Ajuste de importação do teste de concorrência conforme Pint, sem alterar o cenário.
+
 - Reconciliação verifica unicidade/ordem de baseline e integridade do arquivo legado preservado; contrato, modelo de dados, runbook, riscos, testes, roteiro e checkpoint da tarefa 04 atualizados.
 
 - Cenários de revogação efetiva, lock concorrente PostgreSQL NOWAIT, versão zero e ENOSPC real em tmpfs privado do guard; exigir prova de que a falha atingiu o serviço e preservou os metadados.

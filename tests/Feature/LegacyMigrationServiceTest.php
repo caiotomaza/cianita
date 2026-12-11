@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Models\Vault;
 use App\Services\Notes\LegacyMigrationService;
 use App\Services\Notes\NoteWriteService;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -124,7 +125,7 @@ class LegacyMigrationServiceTest extends TestCase
             try {
                 (new LegacyMigrationService)->apply([$item]);
                 $this->fail('Lock concorrente deveria bloquear migração.');
-            } catch (\Illuminate\Database\QueryException $error) {
+            } catch (QueryException $error) {
                 $this->assertSame('55P03', (string) $error->getCode());
             }
             $this->assertNull($note->fresh()->revision_id);

@@ -260,7 +260,7 @@ class Instance:
         self.assert_quiescent()
         self.schema(schema)
         tables = self.sql("SELECT tablename FROM pg_tables WHERE schemaname='public' ORDER BY tablename;").splitlines()
-        require(schema["contract_version"] == 3 and set(tables) == TABLES,
+        require(schema["contract_version"] in (3, 4) and set(tables) == TABLES,
                 "Inventário de tabelas sem contrato suportado.")
         require(self.sql("SELECT count(*) FROM jobs;") == "0", "Fila PostgreSQL não drenada.")
         digest = hashlib.sha256()

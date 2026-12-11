@@ -5,6 +5,8 @@ Registro de mudanças integradas em português brasileiro. A seção [Não lanç
 ## [Não lançado]
 
 ### Adicionado
+- Evolução da tarefa 04: operação de journal `baseline` sem incremento nem autoria inventada, DDL aditivo e contrato de recuperação v4; medição de schema e implementação operacional ainda em curso nesta PR.
+
 - Tarefa 04 (parcial): inventário offline de notas legadas em `scripts/backup.py plan-legacy`, autenticando o snapshot, comparando estado lógico e bytes da origem sob lock exclusivo, emitindo somente contagens e identificador HMAC do relatório; teste unitário e ensaio CI de reexecução e snapshot obsoleto. Não publica revisões, não modifica schema, não comprova restore deste snapshot para autorização de aplicação. #3/#4 permanecem abertas.
 
 - Tarefa 03 — journal operacional: gravação exclusiva com fsync e hash, autoria e epoch de autorização, revalidação serializada com grants PostgreSQL, constraints de escopo/versão, idempotência por UUID, reconciliação de legado/histórico, redação de falhas SQL e aborto supervisionado não destrutivo. Migration incremental, contrato interno de recuperação v3 e registro core-v2 com fingerprints medidos de schema migrado/restaurado; restore independente e fault injection exigidos no SHA, harness SIGKILL com exit code e marcador de conclusão. Refs #3/#4/#6; sem migrar legado, alterar licença ou homologar durabilidade física (ADR 0017).

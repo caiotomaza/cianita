@@ -322,6 +322,24 @@ jobs:
         run: |
           python3 scripts/bootstrap.py init
           docker compose build --build-arg CIANITA_SOURCE_SHA="$(git rev-parse HEAD)" app
+      - name: Medição temporária do novo DDL e restore
+        run: |
+          docker compose -p cianita-schema-probe up -d --wait db redis
+          docker compose -p cianita-schema-probe run --rm app php artisan migrate --force
+          docker compose -p cianita-schema-probe exec -T db sh -c 'pg_dump --schema-only --no-owner --no-privileges -U "$POSTGRES_USER" -d "$POSTGRES_DB"' > /tmp/schema-origin.sql
+          docker compose -p cianita-schema-probe exec -T db sh -c 'pg_dump -Fc --no-owner --no-privileges -U "$POSTGRES_USER" -d "$POSTGRES_DB"' > /tmp/schema-restore.dump
+          docker compose -p cianita-schema-probe exec -T db sh -c 'createdb -U "$POSTGRES_USER" cianita_schema_restore'
+          docker compose -p cianita-schema-probe exec -T db sh -c 'pg_restore --single-transaction --exit-on-error --no-owner --no-privileges -U "$POSTGRES_USER" -d cianita_schema_restore' < /tmp/schema-restore.dump
+          docker compose -p cianita-schema-probe exec -T db sh -c 'pg_dump --schema-only --no-owner --no-privileges -U "$POSTGRES_USER" -d cianita_schema_restore' > /tmp/schema-restored.sql
+          PYTHONPATH=scripts python3 - <<'PY'
+          from pathlib import Path
+          from backup_schema import migration_digest, schema_digest
+          print("MIGRATIONS_SHA", migration_digest(Path("database/migrations")))
+          for name in ("origin", "restored"):
+              print(name, schema_digest(Path("/tmp/schema-"+name+".sql").read_bytes()))
+          PY
+          diff -u /tmp/schema-origin.sql /tmp/schema-restored.sql || test "$?" = 1
+          docker compose -p cianita-schema-probe down
       - name: Captura operacional, falhas e transferência cifrada
         env:
           CIANITA_BACKUP_LAB: '1'

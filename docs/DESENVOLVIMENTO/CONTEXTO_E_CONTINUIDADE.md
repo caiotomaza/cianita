@@ -91,3 +91,5 @@ Diagnóstico de recuperação da tarefa 03: restore bloqueado por fingerprint di
 ## Checkpoint — tarefa 04 (parcial, 11/12/2026)
 
 Base verificada `b5d06ab430bad533dd75a041dc12cdb4f2791ced`, #49/#50 integradas; [CI 48847046540](https://github.com/caiotomaza/cianita/actions/runs/48847046540) 10/10. Branch `feat/migracao-legada-operacional`: dry-run offline autenticado, contrato e testes; consultar PR/CI do head antes de classificar como verificado. A constraint journal_transition_check e os contratos de reconciliação/backup ainda só admitem create/update com incremento. Não representar baseline como edição fictícia. Retomar nesta branch/PR com operação de baseline explícita, prova autenticada de restore do snapshot específico, aplicação supervisionada, recuperação, schema registrado e testes PG/fault injection. Não avançar tarefa 05 ou encerrar #3/#4. Sem host real, release ou deploy.
+
+Medição transitória de DDL para a tarefa 04: operação baseline e contrato v4; registrar fingerprints somente após CI real. Não integrar enquanto faltarem aplicação, testes e registro de schema.

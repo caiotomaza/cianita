@@ -2,7 +2,7 @@
 
 **Cianita** é uma plataforma web independente e self-hosted para gestão de conhecimento pessoal e coletivo, organização de notas Markdown e acervos documentais privados, com controle de acesso, portabilidade, segurança e recuperação de dados. A aplicação está em desenvolvimento incremental; consulte o estado das funcionalidades abaixo. O projeto utiliza **Laravel 13, PHP 8.4 (mínimo 8.4.1), Vue 3, TypeScript, PostgreSQL, Redis e Docker Compose**.
 
-> **Estado: base inicial (alpha).** O núcleo está em desenvolvimento e ainda não está pronto para guardar dados insubstituíveis. Não há rotina automática de backup/restauração; os lockfiles PHP/Node já estão versionados, mas persistência e recuperação ainda exigem homologação.
+> **Estado: base inicial (alpha).** O núcleo está em desenvolvimento e ainda não está pronto para guardar dados insubstituíveis. A rotina manual de backup/restore do núcleo está em validação de laboratório; não há agendamento ou homologação de produção. os lockfiles PHP/Node já estão versionados, mas persistência e recuperação ainda exigem homologação.
 
 **Documentação do projeto:** [índice canônico](docs/README.md), [Handbook de engenharia](docs/HANDBOOK.md), [Runbook operacional](docs/RUNBOOK.md) e [plano de desenvolvimento/implantação](docs/PLANEJAMENTO.md). O estágio atual é alpha; as etapas propostas não representam funcionalidades implementadas.
 
@@ -21,7 +21,7 @@ Para contribuir ou retomar o desenvolvimento com qualquer agente, consulte [AGEN
 - Contêineres isolados para aplicação, PostgreSQL, Redis e worker opcional.
 - Endpoint Laravel `/up` e testes iniciais de isolamento/CRUD.
 
-**Ainda não implementado:** importação/exportação de cofres, backup/restauração validada, interface de gestão de membros, API com tokens, integração n8n, anexos, pesquisa, backlinks, visualização Markdown, grafo, auditoria e edição colaborativa. Consulte [ROADMAP](docs/ROADMAP.md).
+**Ainda não implementado:** importação/exportação de cofres, interface de gestão de membros, API com tokens, integração n8n, anexos, pesquisa, backlinks, visualização Markdown, grafo, auditoria e edição colaborativa. Consulte [ROADMAP](docs/ROADMAP.md).
 
 ## Pré-requisitos
 
@@ -94,6 +94,10 @@ compose.yaml                   app, banco, cache e worker
 ## Desenvolvimento e verificação
 
 A CI usa PHP 8.4 (mínimo do lock 8.4.1) e Node 22 (mínimo 22.12 nessa linha). O ambiente nativo é apenas auxiliar de testes em runner/VM descartável, nunca um caminho de implantação. Os lockfiles são versionados; usar `composer install`, `composer validate --strict`, `composer check-platform-reqs` e `npm ci --engine-strict`. `composer setup` apenas chama o verificador de configuração, sem instalar dependências, gerar chaves ou migrar dados. O script Composer `dev` foi retirado. `npm run dev` permanece ferramenta de assets, não servidor de produção. Consultar [testes](docs/DESENVOLVIMENTO/TESTES_E_QUALIDADE.md). Permanecem os bloqueadores #3 e #4.
+
+## Backup e recuperação — laboratório
+
+A tarefa 02 introduz `scripts/backup.py capture/verify/restore`, manifesto v3 autenticado, lock offline de escritores e bloqueio persistente de destino incompleto. Consulte o [procedimento operacional](docs/INFRAESTRUTURA/BACKUP_E_RESTAURACAO.md); a validação depende dos checks do SHA exato. Não execute no NAS ou sobre dados importantes antes dos gates e da autorização do operador. Não há expurgo automático, backup agendado ou upgrade entre builds homologado.
 
 ## Segurança e dados
 

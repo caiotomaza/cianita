@@ -38,6 +38,11 @@ public/**
 !docker
 docker/**
 !docker/Caddyfile
+!docker/storage-guard.sh
+!docker/backup-guard.sh
+!scripts
+scripts/**
+!scripts/backup_contract.php
 !docs
 docs/**
 !docs/THIRD_PARTY.md

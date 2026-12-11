@@ -18,7 +18,7 @@ Este é o registro **normativo do comportamento desejado**. Status reconciliados
 | RF-10 | Upload/download de anexos privados com validação, cotas e políticas | P1 | Planejado |
 | RF-11 | Importar cofres Markdown/Obsidian e exportar ZIP/Markdown com verificação de roundtrip | P1 | Planejado — [#5](https://github.com/caiotomaza/cianita/issues/5) |
 | RF-12 | Busca básica autorizada e índice reconstruível (CX-RF-33); texto documental P2 (CX-RF-34) | P1 | Planejado; PoC PostgreSQL sem ativação; promoção P2 → P1 delimitada por D08 |
-| RF-13 | Gerar backup consistente, restaurar em host limpo e verificar integridade | P0 | Planejado — [#4](https://github.com/caiotomaza/cianita/issues/4) |
+| RF-13 | Gerar backup consistente, restaurar em host limpo e verificar integridade | P0 | Parcial — rotina manual de núcleo em validação de laboratório; [#4](https://github.com/caiotomaza/cianita/issues/4) |
 | RF-14 | API externa com tokens por cofre e rate limiting | P2 | Planejado — [#7](https://github.com/caiotomaza/cianita/issues/7) |
 | RF-15 | Webhooks assinados, retries e idempotência para n8n | P2 | Planejado — [#7](https://github.com/caiotomaza/cianita/issues/7) |
 | RF-16 | Auditoria, monitoramento de aplicação, filas e backup | P1 | Healthcheck e readiness local implementados; auditoria/monitoramento completo planejados |
@@ -116,3 +116,7 @@ O [contrato RP-01–06](REGRAS_DO_PRODUTO.md) é obrigatório para evolução e 
 ### Fundação visual 00A
 
 [ADR 0014](DECISOES/0014-fundacao-design-system.md) e [Design System](DESIGN/README.md) detalham a fundação para os requisitos existentes de temas, workspace, acessibilidade e experiência responsiva. A implementação parcial em 00A não altera IDs, prioridades, escopo autorizado, critérios de aceite nem o gate de homologação T08. Evidências de navegador dependem do SHA exato aprovado; a avaliação integral de acessibilidade e jornadas permanece em 19/24.
+
+## Rastreabilidade — tarefa 02
+
+RF-13, RNF-03/07/10, CX-RNF-09/10/11 e T04/T07/T09: [ADR 0016](DECISOES/0016-backup-operacional.md); ver CI dos comandos e restore independente no SHA. Não promover aceite integral; acervo ampliado, retenção aprovada, upgrade real, capacidade física e RPO/RTO permanecem abertos.

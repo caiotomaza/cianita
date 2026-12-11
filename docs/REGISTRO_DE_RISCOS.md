@@ -47,3 +47,7 @@ R-10/R-11 abertos: [ADR 0013](DECISOES/0013-baseline-e-politica-alpha.md) separa
 ## Controle adicional — bootstrap
 
 Risco de perda de configuração/chave ou execução inadvertida de migrations sobre instância existente: reduzido pelo fluxo sem sobrescrita, classificação conservadora e migration explícita (ADR 0015). Risco residual: identidade da chave histórica, corrida entre preflight e migration, recursos fora do projeto padrão, upgrade/restore e durabilidade física; requer operador exclusivo e recuperação comprovada. Não encerrar #3/#4/#9 com esse controle. Contexto allowlist reduz inclusão acidental, mas não substitui revisão de conteúdo e de segredos.
+
+## Controle de recuperação — tarefa 02
+
+R-01/R-02: guard de runtime, captura offline, schema/inventário autenticados, marker persistente e destino novo mitigam parcialmente inconsistência e publicação incompleta; verificar CI no SHA. Riscos residuais: root/Docker fora da fronteira, processos externos não cooperantes, perda da chave de backup/APP_KEY, revogações posteriores ao snapshot, quotas e tempo limite, mídia, retenção, upgrade entre builds e falha física. Não fechar #3/#4/#9 ou gate estável. [ADR 0016](DECISOES/0016-backup-operacional.md).

@@ -81,3 +81,7 @@ Configuração mínima segura, provisionamento inicial, verificação funcional,
 ## Fronteira de build
 
 `.dockerignore` exclui por padrão e admite apenas fontes e entradas de build explícitas; Dockerfile usa `COPY` delimitado, não `COPY .`. Storage, backups, logs, `.env`, chaves e conteúdo público não previsto ficam de fora. Atribuições e licença são preservadas. O probe de contexto real verifica sentinelas descartáveis; não equivale a auditoria de segredos em conteúdo-fonte autorizado. Ver [ADR 0015](../DECISOES/0015-bootstrap-seguro.md).
+
+## Exclusividade de recuperação
+
+O entrypoint `cianita-storage-guard` do runtime compartilha flock em `/app/storage/.cianita-writers.lock` durante a vida de HTTP, worker e CLI normal. O operador externo usa o helper exclusivo sem publicar porta, sem socket Docker dentro do app; `.cianita-restore-incomplete` bloqueia entrada normal até validação. Não alterar inode, remover lock/marker ou executar entrypoint alternativo para contornar; acesso Docker/root é fronteira confiável. Ver [ADR 0016](../DECISOES/0016-backup-operacional.md) e [backup](BACKUP_E_RESTAURACAO.md). A imagem de backup exige label de commit real da build do checkout limpo.

@@ -83,6 +83,8 @@ A pesquisa não é especificação de requisitos, aprovação de D01–D08, obri
 
 ### Decisões e atribuições
 
+- [ADR 0016 — backup operacional offline](DECISOES/0016-backup-operacional.md): protocolo do núcleo, manifesto autenticado, bloqueio de escritores e restauração em projeto novo.
+
 - [ADR 0015 — bootstrap seguro](DECISOES/0015-bootstrap-seguro.md): configuração inicial sem sobrescrita, preflight e plataforma efetiva.
 - [ADR 0014 — Fundação visual](DECISOES/0014-fundacao-design-system.md) — decisões próprias da tarefa 00A.
 

@@ -32,6 +32,9 @@ jobs:
           composer --version
           composer check-platform-reqs --lock
           python3 -m unittest discover -s tests/probes -p test_bootstrap.py
+          python3 -m unittest discover -s tests/probes -p test_backup_format.py
+          sh -n docker/storage-guard.sh
+          sh -n docker/backup-guard.sh
       - name: Instalar dependências PHP travadas
         run: |
           composer install --no-interaction --prefer-dist --no-progress
@@ -304,3 +307,53 @@ jobs:
       - run: npm ci --engine-strict --no-audit --no-fund
       - name: Ensaio XLSX em sandbox descartável e grade no navegador
         run: python3 tests/probes/xlsx_probe.py
+
+  backup-capture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Preparar configuração e imagem sintéticas
+        run: |
+          python3 scripts/bootstrap.py init
+          docker compose build --build-arg CIANITA_SOURCE_SHA="$(git rev-parse HEAD)" app
+      - name: Captura operacional, falhas e transferência cifrada
+        env:
+          CIANITA_BACKUP_LAB: '1'
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tests/probes/backup_operational_probe.py capture
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: backup-encrypted-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/cianita-backup-transfer/snapshot.cms
+            ${{ runner.temp }}/cianita-backup-transfer/fixture.cms
+          if-no-files-found: error
+          retention-days: 1
+
+  backup-restore:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Gerar destinatário efêmero independente
+        env:
+          CIANITA_BACKUP_LAB: '1'
+        run: python3 tests/probes/backup_operational_probe.py recipient
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: backup-recipient-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/cianita-backup-transfer/recipient.pem
+          if-no-files-found: error
+          retention-days: 1
+      - name: Restore operacional em runner independente e ACL HTTP
+        env:
+          CIANITA_BACKUP_LAB: '1'
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tests/probes/backup_operational_probe.py restore

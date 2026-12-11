@@ -77,3 +77,7 @@ Base de trabalho: `bb639a242c77171c747e8802def9372021d80e52`; PR #45 integrado e
 ## Checkpoint — tarefa 01 (11/12/2026)
 
 Base inicial `1bd6c9f8418987d077811ff139facdc8c2ad4ed0` (00A). Auditoria detectou seis avisos médios novos; reparo isolado #47 integrou Laravel 13.46.0 no SHA `cba13f1fdc522eb517f3806c60fa4d04cfc78d1d`, CI [pós-merge](https://github.com/caiotomaza/cianita/actions/runs/48828274286) 8/8. A tarefa 01 incorpora essa base na branch `fix/bootstrap-estrutura-segura`. Implementa [ADR 0015](../DECISOES/0015-bootstrap-seguro.md); consultar PR e CI do HEAD atual antes de classificar como integrada. Próxima tarefa 02 somente após merge e validação pós-merge. #3/#4/#9 e gate alpha permanecem; sem dados reais ou deploy.
+
+## Checkpoint — tarefa 02 (11/12/2026)
+
+Base `c76096f8be58cf3c752d95426361cc38ad658888`; #48 integrada e [CI pós-merge](https://github.com/caiotomaza/cianita/actions/runs/48830721190) 8/8. Branch `feat/backup-restore-operacional`: [ADR 0016](../DECISOES/0016-backup-operacional.md), comandos de backup/restore, lock, manifesto HMAC e schema registrado, novos jobs independentes. Conferir PR/CI no SHA real e não avançar tarefa 03 enquanto gate não estiver comprovado. CI temporária de schema 48833890867 mediu hashes reais; consulta suplementar de tabelas teve erro de quoting, não usada como evidência. Workflow temporário retirado. #4 permanece aberta; sem host real, release ou deploy.

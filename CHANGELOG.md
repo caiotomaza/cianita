@@ -5,6 +5,8 @@ Registro de mudanças integradas em português brasileiro. A seção [Não lanç
 ## [Não lançado]
 
 ### Adicionado
+- Tarefa 02: rotina manual de laboratório `scripts/backup.py capture/verify/restore`, exclusividade de processos Compose por flock, manifesto v3 autenticado com inventário de arquivos/diretórios e vínculo à APP_KEY, registro explícito do esquema PostgreSQL, staging protegido e separado da área Docker, dupla leitura da árvore, publicação sem substituição e marcador persistente de restore incompleto. Reutiliza o contrato de núcleo v2; não altera schema ou licença. CI acrescenta ensaios operacionais em runners distintos com transferência CMS AES-GCM somente de fixtures sintéticas. Evidências dependem da CI do SHA correspondente; #4 permanece aberto para os gates restantes (ADR 0016).
+
 - Fundação do Design System próprio: tokens semânticos, controles compartilhados, painéis recolhíveis e ajustes de largura, temas do núcleo, status de edição e testes de contraste/responsividade, ativação por teclado e toque emulado com capturas sintéticas; sem ativar funções futuras ou afirmar homologação (00A).
 
 - Tarefa 00 operacional: concilia D01–D08, RF-12 P1 para busca básica, temas P1 por CX-RF-17/RP-03, 97 IDs e gates RP/MOB; separa alpha controlada de homologação física/estável e formaliza exceção de tag develop sem publicação. Preserva AGPL-3.0-only, bloqueios e #9 (ADR 0013).

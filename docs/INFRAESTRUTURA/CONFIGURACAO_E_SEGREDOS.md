@@ -46,3 +46,7 @@ Ver [deploy](IMPLANTACAO_E_AMBIENTES.md), [segurança](../SEGURANCA/DADOS_E_PRIV
 
 ## Tarefa 19 — configuração local
 APP_DEBUG=false imposto pelo Compose app/worker; sessão criptografada por default, host-only, HttpOnly e SameSite=Lax fixos (SESSION_DOMAIN/SESSION_HTTP_ONLY/SESSION_SAME_SITE deixam de alterar a política). Secure em HTTPS real; HTTP apenas no laboratório loopback. Sessões antigas podem exigir novo login; não mudar APP_KEY. Proxy, origem não-loopback, HSTS e recuperação MFA permanecem bloqueados por D06/D05. Ver [ADR 0011](../DECISOES/0011-hardening-operacional.md).
+
+## Chaves de recuperação — tarefa 02
+
+A chave HMAC de backup (32 bytes aleatórios, arquivo regular 0600, fora do checkout e do diretório de snapshot) é independente da APP_KEY. O envelope v3 vincula a APP_KEY por HMAC de domínio separado; não inclui o segredo. Recuperar `.env`, APP_KEY, senhas e chave de backup por canal separado protegido; não alterar APP_KEY para reparar restauração. HMAC não é criptografia de dados; armazenamento externo protegido e política de custódia/rotação exigem operador. Ver [backup](BACKUP_E_RESTAURACAO.md).

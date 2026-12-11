@@ -69,3 +69,7 @@ Consulte [estrutura do repositório](DESENVOLVIMENTO/ESTRUTURA_DO_REPOSITORIO.md
 ## Bootstrap e ambiente de engenharia
 
 [ADR 0015](DECISOES/0015-bootstrap-seguro.md) separa criação de configuração, preflight de dados e migrations explícitas. `composer setup` não provisiona nem instala; apenas verifica. PHP 8.4.1+ na linha 8.4 e Node 22.12+ na linha 22 são a baseline de testes; runtime exclusivamente Compose. Consultar [dependências](INFRAESTRUTURA/ATUALIZACAO_DE_DEPENDENCIAS.md), [implantação](INFRAESTRUTURA/IMPLANTACAO_E_AMBIENTES.md) e [testes](DESENVOLVIMENTO/TESTES_E_QUALIDADE.md).
+
+## Recuperação operacional do núcleo
+
+O [ADR 0016](DECISOES/0016-backup-operacional.md) introduz comandos de operador Compose, sem socket no runtime, esquema explícito e autenticação do manifesto. O script host Python é auxiliar, não runtime nativo; testes antigos da ADR 0012 permanecem como regressão. Ver [backup](INFRAESTRUTURA/BACKUP_E_RESTAURACAO.md) e [qualidade](DESENVOLVIMENTO/TESTES_E_QUALIDADE.md). A CI passa de oito para dez jobs, sem dispensar os oito anteriores; #9 deve considerar os dois novos checks. Não usar evidência de laboratório como homologação de produção.

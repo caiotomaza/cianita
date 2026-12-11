@@ -5,6 +5,8 @@ Registro de mudanças integradas em português brasileiro. A seção [Não lanç
 ## [Não lançado]
 
 ### Adicionado
+- Gate legacy-post-restore em terceiro runner descartável: captura após migração e edição, transferência cifrada e restauração de baselines/ACL/conteúdo. Aceite depende da CI de 11 jobs.
+
 - Probe de migração operacional sobre destino restaurado em runner independente: comprovante, versão alta arquivada, falha após cópia, retomada e edição HTTP com ACL; retry de transporte sem dispensar digest de artefato.
 
 - Testes PostgreSQL de baseline legada, versão alta/arquivada, Unicode, preservação de metadados, retomada após cópia e rejeição por epoch/hash divergente; teste unitário de semântica de journal.

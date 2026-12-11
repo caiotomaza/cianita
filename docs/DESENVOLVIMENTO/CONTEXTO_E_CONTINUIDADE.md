@@ -101,3 +101,5 @@ Core-v3 registrado com hashes efetivamente medidos na [CI 48855128907](https://g
 Testes de serviço e inspeção adicionados ao gate PostgreSQL; conferir resultado CI antes de classificar como verificado.
 
 Probe de restauração agora ensaia migração e edição após restore independente; conferir resultados reais da PR #51. Ainda falta prova de restore do snapshot pós-migração e testes específicos de falta de espaço/conflito.
+
+Gate legacy-post-restore acrescentado para o fluxo pós-edição em terceiro runner; confirmar os 11 checks e prova real do SHA atual. #9 permanece aberto.

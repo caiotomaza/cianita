@@ -462,9 +462,65 @@ def restore_job():
         owner.api("PUT", path, {"title": "Recuperado", "body": "Terceira", "version": 2})
         check(owner.api("GET", path)["body"] == "Terceira", "Escrita após restore falhou.")
         verify_manifest(snapshot, key, app_key, commit, schema)
+        PHASE = "post-migration-capture"
+        post = snapshots / "post"
+        cli("capture", TARGET, post, key_path)
+        cli("verify", TARGET, post, key_path)
+        post_context = root / "post-context"
+        post_context.mkdir()
+        save(post_context / "backup.key", key)
+        save(post_context / "env", (ROOT / ".env").read_bytes())
+        save(post_context / "fixture.json", json.dumps({"boot": boot_id(), "commit": commit,
+             "accounts": fixture["accounts"], "legacy": fixture["legacy"],
+             "legacy_archived_id": fixture["legacy_archived_id"]}).encode())
+        wait_artifact("post-recipient", ["recipient.pem"], root)
+        pack(post, "snapshot", root / "post-snapshot.tar")
+        pack(post_context, "context", root / "post-fixture.tar")
+        cms_encrypt(root / "post-snapshot.tar", transfer / "post-snapshot.cms", root / "recipient.pem")
+        cms_encrypt(root / "post-fixture.tar", transfer / "post-fixture.cms", root / "recipient.pem")
         print(json.dumps({"result": "APROVADO", "capture_seconds": fixture["capture_seconds"],
                           "restore_seconds": recovered["seconds"], "divergences_at_snapshot": 0,
                           "later_fixture_writes_excluded": 1, "independent_runner": True}), flush=True)
+
+
+def post_restore_job():
+    global PHASE
+    transfer = transfer_dir()
+    project = "cianita-restore-post-migration"
+    lab.PROJECTS["post"] = project
+    lab.PORTS["post"] = 18084
+    PHASE = "post-transfer"
+    with tempfile.TemporaryDirectory(prefix="cianita-post-") as temporary:
+        root = Path(temporary)
+        wait_artifact("post-migration", ["post-snapshot.cms", "post-fixture.cms"], transfer)
+        for name in ("post-snapshot", "post-fixture"):
+            cms_decrypt(transfer / (name + ".cms"), root / (name + ".tar"),
+                        transfer / "recipient.pem", transfer / "recipient.key")
+        unpack(root / "post-fixture.tar", root, "context")
+        snapshots = root / "snapshots"
+        snapshots.mkdir()
+        unpack(root / "post-snapshot.tar", snapshots, "snapshot")
+        context = root / "context"
+        snapshot = snapshots / "snapshot"
+        fixture = json.loads((context / "fixture.json").read_text())
+        commit = op.git_commit()
+        check(fixture["commit"] == commit and fixture["boot"] != boot_id(),
+              "Restore pós-migração não independente.")
+        save(ROOT / ".env", (context / "env").read_bytes())
+        run("docker", "compose", "build", "--build-arg", "CIANITA_SOURCE_SHA=" + commit, "app", timeout=900)
+        PHASE = "post-restore"
+        cli("restore", project, snapshot, context / "backup.key", root)
+        check(lab.sql("post", "SELECT count(*) FROM note_revisions WHERE operation='baseline';") == "2",
+              "Baselines ausentes na restauração.")
+        lab.start_app("post")
+        base = "http://127.0.0.1:" + str(lab.PORTS["post"])
+        owner, viewer, revoked = [Session(base).login(*account) for account in fixture["accounts"]]
+        path = fixture["legacy"]
+        check(owner.api("GET", path)["body"] == "Após migração"
+              and viewer.api("GET", path)["body"] == "Após migração", "Edição restaurada divergente.")
+        revoked.api("GET", path, expected=403)
+        owner.api("GET", path.rsplit("/", 1)[0] + "/" + fixture["legacy_archived_id"], expected=404)
+        print("APROVADO: backup → restore independente → migração → edição → backup → restore independente.", flush=True)
 
 
 def main():
@@ -476,12 +532,12 @@ def main():
         key_setup()
         return
     try:
-        (capture_job if action == "capture" else restore_job)()
+        {"capture": capture_job, "restore": restore_job, "post-restore": post_restore_job}[action]()
     finally:
         for kind in reversed(tuple(lab.PROJECTS)):
             lab.compose(kind, "down", timeout=90)
         # Runner descartável; remover apenas chaves/configuração sintética local da transferência.
-        if action == "restore":
+        if action in ("restore", "post-restore"):
             (ROOT / ".env").unlink(missing_ok=True)
             (transfer_dir() / "recipient.key").unlink(missing_ok=True)
 

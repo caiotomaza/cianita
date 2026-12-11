@@ -338,7 +338,7 @@ jobs:
 
   backup-restore:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 40
     permissions:
       contents: read
       actions: read
@@ -359,3 +359,35 @@ jobs:
           CIANITA_BACKUP_LAB: '1'
           GH_TOKEN: ${{ github.token }}
         run: python3 tests/probes/backup_operational_probe.py restore
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: backup-post-migration-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/cianita-backup-transfer/post-snapshot.cms
+            ${{ runner.temp }}/cianita-backup-transfer/post-fixture.cms
+          if-no-files-found: error
+          retention-days: 1
+
+  legacy-post-restore:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Gerar destinatário independente pós-migração
+        env:
+          CIANITA_BACKUP_LAB: '1'
+        run: python3 tests/probes/backup_operational_probe.py recipient
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: backup-post-recipient-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/cianita-backup-transfer/recipient.pem
+          if-no-files-found: error
+          retention-days: 1
+      - name: Restore independente após migração e edição
+        env:
+          CIANITA_BACKUP_LAB: '1'
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tests/probes/backup_operational_probe.py post-restore

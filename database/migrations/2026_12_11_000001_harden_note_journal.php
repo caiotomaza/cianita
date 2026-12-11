@@ -48,7 +48,7 @@ return new class extends Migration
             // Toda mutação de grant invalida PREPARED antigos, mesmo revoke/regrant.
             // O lock da linha vault é o ponto de serialização da publicação.
             DB::unprepared(<<<'SQL'
-                CREATE FUNCTION cianita_membership_epoch() RETURNS trigger LANGUAGE plpgsql AS $
+                CREATE FUNCTION cianita_membership_epoch() RETURNS trigger LANGUAGE plpgsql AS $$
                 BEGIN
                     IF TG_OP = 'DELETE' THEN
                         UPDATE vaults SET authorization_epoch = authorization_epoch + 1 WHERE id = OLD.vault_id;
@@ -61,18 +61,18 @@ return new class extends Migration
                     UPDATE vaults SET authorization_epoch = authorization_epoch + 1 WHERE id = NEW.vault_id;
                     RETURN NEW;
                 END;
-                $;
+                $$;
                 CREATE TRIGGER journal_membership_epoch
                     AFTER INSERT OR UPDATE OR DELETE ON vault_user
                     FOR EACH ROW EXECUTE FUNCTION cianita_membership_epoch();
-                CREATE FUNCTION cianita_owner_epoch() RETURNS trigger LANGUAGE plpgsql AS $
+                CREATE FUNCTION cianita_owner_epoch() RETURNS trigger LANGUAGE plpgsql AS $$
                 BEGIN
                     IF OLD.owner_id <> NEW.owner_id THEN
                         NEW.authorization_epoch := OLD.authorization_epoch + 1;
                     END IF;
                     RETURN NEW;
                 END;
-                $;
+                $$;
                 CREATE TRIGGER journal_owner_epoch
                     BEFORE UPDATE OF owner_id ON vaults
                     FOR EACH ROW EXECUTE FUNCTION cianita_owner_epoch();

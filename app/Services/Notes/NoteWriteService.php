@@ -193,8 +193,8 @@ class NoteWriteService
     public function archive(Note $note, int $version, bool $restore = false, ?User $actor = null): Note
     {
         return $this->transact(function () use ($note, $version, $restore, $actor): Note {
-            JournalAuthorization::lock($note->vault_id, $actor?->getKey(), credentialEpoch: $actor?->credential_epoch);
-            $note = Note::withTrashed()->whereKey($note->getKey())->lockForUpdate()->firstOrFail();
+            $locked = JournalAuthorization::lock($note->vault_id, $actor?->getKey(), credentialEpoch: $actor?->credential_epoch);
+            $note = $locked->notes()->withTrashed()->whereKey($note->getKey())->lockForUpdate()->firstOrFail();
             abort_if($note->version !== $version || $note->version >= 2147483647 || $note->version === 0, 409, 'Versao desatualizada.');
             abort_if($this->hasPending($note), 409, 'Gravacao pendente de reconciliacao.');
             abort_if($restore ? ! $note->trashed() : $note->trashed(), 409, 'Estado de arquivamento divergente.');

@@ -5,6 +5,7 @@ Registro de mudanças integradas em português brasileiro. A seção [Não lanç
 ## [Não lançado]
 
 ### Adicionado
+- Primeira etapa da tarefa 08: centraliza a autorização persistida de titular e vínculos diretos em AccessResolver, revalida titularidade/geração em Policies, listagem e journal, serializa leituras de notas com a revogação e cobre papéis inválidos/estado obsoleto. Sem ativar ACL de grupo/pasta antes do contrato completo.
 - Ensaio de upgrade core-v5 → core-v6 com notas legadas ativa/arquivada, comparação integral dos metadados anteriores e SHA-256 de Markdown sintético.
 - Sincroniza requisitos, roteiro, modelo de autorização, guia e continuidade da tarefa 07; registra 06 integrada.
 - Registra core-v6/contrato 7 com DDL medido em PostgreSQL 17; documenta árvore, API, segurança, backup, operação, riscos e limites.

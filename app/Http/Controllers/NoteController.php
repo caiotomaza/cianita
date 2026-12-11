@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Note;
 use App\Models\Vault;
+use App\Services\Identity\AccessResolver;
 use App\Services\Notes\NoteWriteService;
 use App\Support\NoteReference;
 use Illuminate\Http\JsonResponse;
@@ -14,25 +15,24 @@ class NoteController extends Controller
 {
     public function __construct(private readonly NoteWriteService $storage) {}
 
-    public function index(Vault $vault): JsonResponse
+    public function index(Request $request, Vault $vault): JsonResponse
     {
-        Gate::authorize('view', $vault);
-
-        return response()->json([
-            'data' => $vault->notes()->where('version', '>=', 1)->orderBy('title')
+        return AccessResolver::withVault($request->user(), $vault->id, 'read', fn (Vault $locked): JsonResponse => response()->json([
+            'data' => $locked->notes()->where('version', '>=', 1)->orderBy('title')
                 ->get(['id', 'vault_id', 'title', 'folder_id', 'version', 'updated_at']),
-        ]);
+        ]));
     }
 
-    public function show(Vault $vault, string $note): JsonResponse
+    public function show(Request $request, Vault $vault, string $note): JsonResponse
     {
-        Gate::authorize('view', $vault);
-        $note = $this->findNote($vault, $note);
+        return AccessResolver::withVault($request->user(), $vault->id, 'read', function (Vault $locked) use ($note): JsonResponse {
+            $record = $this->findNote($locked, $note);
 
-        return response()->json(['data' => array_merge(
-            $note->toArray(),
-            ['body' => $this->storage->read($note)],
-        )]);
+            return response()->json(['data' => array_merge(
+                $record->toArray(),
+                ['body' => $this->storage->read($record)],
+            )]);
+        });
     }
 
     public function store(Request $request, Vault $vault): JsonResponse

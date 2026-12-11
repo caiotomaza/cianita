@@ -112,6 +112,7 @@ final class DurableMarkdown
 
     public function verifyDurable(string $path, string $sha256): void
     {
+        $this->recoverPublicationAlias($path, $sha256);
         if (! hash_equals($sha256, hash('sha256', $this->read($path)))) {
             throw new RuntimeException('Hash Markdown divergente.');
         }
@@ -136,6 +137,38 @@ final class DurableMarkdown
             }
             $directory = dirname($directory);
         } while (str_starts_with($directory.'/', $root.'/'));
+    }
+
+    /** Recupera somente o alias temporário próprio, não elimina os bytes do objeto. */
+    private function recoverPublicationAlias(string $path, string $sha256): void
+    {
+        $target = $this->absolute($path);
+        clearstatcache(true, $target);
+        $stat = @lstat($target);
+        if ($stat === false || $stat['nlink'] !== 2 || ($stat['mode'] & 0170000) !== 0100000) {
+            return;
+        }
+        $matches = [];
+        foreach (glob($target.'.pending-*') ?: [] as $candidate) {
+            if (preg_match('/\.pending-[0-9a-f]{32}\z/', $candidate) !== 1) {
+                continue;
+            }
+            clearstatcache(true, $candidate);
+            $other = @lstat($candidate);
+            if ($other !== false && $other['ino'] === $stat['ino'] && $other['dev'] === $stat['dev']
+                && ($other['mode'] & 0170000) === 0100000) {
+                $matches[] = $candidate;
+            }
+        }
+        $observed = @hash_file('sha256', $target);
+        if (count($matches) !== 1 || ! is_string($observed) || ! hash_equals($sha256, $observed)) {
+            throw new RuntimeException('Links de publicacao ambiguos.');
+        }
+        $this->syncDirectory(dirname($target));
+        if (! @unlink($matches[0])) {
+            throw new RuntimeException('Alias de publicacao nao resolvido.');
+        }
+        $this->syncDirectory(dirname($target));
     }
 
     private function syncDirectory(string $path): void

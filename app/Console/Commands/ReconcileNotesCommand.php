@@ -58,11 +58,11 @@ class ReconcileNotesCommand extends Command
                     }
                     if ($revision->status === 'prepared') {
                         $counts['prepared']++;
-                        $storage->readRevision($revision);
                         if ($this->option('apply')) {
                             $storage->finalize($revision);
                             $counts['published']++;
                         } else {
+                            $storage->readRevision($revision);
                             $counts['unresolved']++;
                         }
 

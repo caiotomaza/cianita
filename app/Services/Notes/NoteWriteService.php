@@ -20,6 +20,7 @@ class NoteWriteService
     public function write(Vault $vault, ?Note $note, string $title, string $body, ?int $expectedVersion = null, ?User $actor = null, ?string $requestId = null): Note
     {
         $actorId = $actor?->getKey();
+        $requestId = $requestId === null ? null : strtolower($requestId);
         $hash = hash('sha256', $body);
         $revision = DB::transaction(function () use ($vault, $note, $title, $hash, $expectedVersion, $actorId, $requestId): NoteRevision {
             $locked = JournalAuthorization::lock($vault->getKey(), $actorId);
@@ -87,12 +88,14 @@ class NoteWriteService
     private function complete(NoteRevision $revision, ?string $body = null): Note
     {
         return DB::transaction(function () use ($revision, $body): Note {
-            $locked = JournalAuthorization::lock($revision->vault_id, $revision->actor_id);
+            $actorId = $revision->actor_id;
+            $locked = JournalAuthorization::lock($revision->vault_id, $actorId);
             $note = Note::withTrashed()->where('vault_id', $locked->getKey())->whereKey($revision->note_id)->lockForUpdate()->firstOrFail();
             $revision = NoteRevision::query()->whereKey($revision->getKey())->lockForUpdate()->firstOrFail();
-            abort_if($revision->vault_id !== $note->vault_id || $revision->note_id !== $note->getKey(), 503, 'Escopo divergente.');
+            abort_if($revision->vault_id !== $note->vault_id || $revision->note_id !== $note->getKey() || $revision->actor_id !== $actorId, 503, 'Escopo divergente.');
 
             if ($revision->status === 'committed' && $note->revision_id === $revision->getKey()) {
+                abort_if($note->trashed() || $note->version !== $revision->version, 409, 'Estado posterior; recarregue a nota.');
                 $this->readRevision($revision);
 
                 return $note;

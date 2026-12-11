@@ -267,6 +267,41 @@ function testRevocationBetweenPrepareAndPublication(): void
     requireState(Note::findOrFail($note->id)->version === 2, 'aborto desbloqueia nova edicao');
 }
 
+function testRevocationLockDuringPublication(): void
+{
+    [$vault, $writer] = fixture('lock-revocation');
+    $owner = User::findOrFail($vault->owner_id);
+    $actor = User::factory()->create();
+    $vault->members()->attach($actor->id, ['role' => 'editor']);
+    $note = $writer->write($vault, null, 'Original', 'Anterior', null, $owner);
+    config(['database.connections.journal_second' => config('database.connections.pgsql')]);
+    $second = DB::connection('journal_second');
+    $second->statement("SET lock_timeout = '300ms'");
+    $blocked = false;
+    $contended = new NoteWriteService(static function (string $point) use ($second, $vault, $actor, &$blocked): void {
+        if ($point !== 'after_file_write') {
+            return;
+        }
+        try {
+            $second->table('vault_user')->where('vault_id', $vault->id)->where('user_id', $actor->id)->delete();
+        } catch (\Illuminate\Database\QueryException $error) {
+            requireState($error->getCode() === '55P03', 'revogacao concorrente bloqueada');
+            $blocked = true;
+        }
+    });
+    $contended->write($vault, $note, 'Publicada', 'Antes da revogacao', 1, $actor);
+    requireState($blocked, 'lock de vault protege publicacao');
+    requireState($second->table('vault_user')->where('vault_id', $vault->id)->where('user_id', $actor->id)->delete() === 1, 'revogacao confirma depois da publicacao');
+    try {
+        $writer->write($vault, Note::findOrFail($note->id), 'Negada', 'Nao publicar', 2, $actor);
+        throw new RuntimeException('Ator revogado escreveu.');
+    } catch (HttpException $error) {
+        requireState($error->getStatusCode() === 403, 'escrita revogada negada');
+    }
+    requireState($writer->read(Note::findOrFail($note->id)) === 'Antes da revogacao', 'publicacao linearizavel');
+    DB::purge('journal_second');
+}
+
 testNewNoteCut();
 testUpdateCut('after_file_write');
 testUpdateCut('before_commit');
@@ -274,5 +309,6 @@ testUpdateCut('after_commit');
 testUpdateCut('before_file_write');
 testConcurrentEditors();
 testRevocationBetweenPrepareAndPublication();
+testRevocationLockDuringPublication();
 
 fwrite(STDOUT, "APROVADO: SIGKILL real em criacao, escrita, pre-commit, pos-commit, objeto ausente, dois editores reais, revoke/regrant e reconciliacao repetida.\n");

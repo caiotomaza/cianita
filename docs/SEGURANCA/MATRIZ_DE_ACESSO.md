@@ -81,3 +81,14 @@ Leitura de nós/arestas e outline exige read atual por nota; favorito próprio a
 ## Matriz-alvo decidida (D02)
 
 [ADR 0013](../DECISOES/0013-baseline-e-politica-alpha.md) formaliza concessões aditivas e ausência de deny por pasta; a matriz-alvo P/A/E/L/I da [ADR 0006](../DECISOES/0006-acl-cofres-pastas.md) orienta implementação, sem promover capacidades da matriz ativa. Reautorização transacional, delegação limitada e testes negativos são gates 08–09; administrador de instância não recebe conteúdo por seu papel.
+
+## Conta, administração global e transferência (tarefa 05)
+
+| Operação | Usuário ativo comum | Administrador ativo | Titular ativo | Conta inativa |
+|---|---|---|---|---|
+| Administração de contas | Negado | Permitido, exceto autoelevação e desativação própria/titular | Só se também administrador | Negado |
+| Listar/ler/editar cofre | Apenas concessão efetiva | Apenas concessão efetiva | Próprio cofre | Negado |
+| Transferir titularidade | Negado se não titular | Negado se não titular | Com senha atual, editor ativo já vinculado | Negado |
+| Conceder papel global/recuperar senha | Sem rota pública | Sem rota web de elevação/reset | Sem privilégio adicional | Sem login |
+
+Papel global é concedido exclusivamente pelo operador local confiável. Desativação preserva autoria, espaço e vínculos, invalida geração de credencial, sessões e publicação pendente; reativação não restaura sessões. A interface não autoriza por si. Ver ADR 0004. Estado implementado; aceite integral ainda pendente.

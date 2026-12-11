@@ -81,3 +81,7 @@ O [ADR 0016](DECISOES/0016-backup-operacional.md) introduz comandos de operador 
 ### Migração de legado
 
 O operador confiável usa `plan-legacy` e `apply-legacy` conforme [backup](INFRAESTRUTURA/BACKUP_E_RESTAURACAO.md), com operação baseline e marcador de falha. Não usar API, não atribuir autoria, não publicar sem restore independente do ponto.
+
+## Identidade operacional
+
+Referência: ADR 0004, ADR 0013 (D01), matriz de acesso e Runbook. A tarefa 05 introduz `Services/Identity/AccountService`, policies, FormRequests e telas administrativas separadas. Revalide estado e geração da credencial em qualquer nova superfície e sob lock em publicação; administração global nunca substitui autorização de cofre. Use a mesma ordem de locks de identidade/cofre/conta, não introduza exclusão física ou caminho paralelo de autenticação. A FK/trigger e o contrato de backup são parte do modelo, não apenas UI. Gate de integração depende de evidência no SHA correspondente.

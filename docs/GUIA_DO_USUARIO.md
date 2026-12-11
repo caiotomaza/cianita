@@ -37,3 +37,7 @@ A busca experimental não está disponível no aplicativo. A proposta limita res
 ## Preferências de interface
 
 No workspace, os controles de tema permitem seguir o sistema ou escolher claro/escuro. A preferência é isolada por conta neste navegador. A barra de navegação permite recolher os painéis; em largura estreita, a abertura de um recolhe o outro. Em desktop, ajuste a largura dos painéis por opções predefinidas; o editor permite ajustar a largura de leitura. A indicação de alterações não salvas não significa gravação: aguarde a confirmação do servidor. A fundação visual não altera permissões nem acrescenta jornadas ainda indisponíveis. Consulte o [Design System](DESIGN/README.md).
+
+## Contas e espaço pessoal — tarefa 05
+
+Na implementação candidata, a navegação mantém Meus cofres (espaço pessoal) e Compartilhados comigo (vínculos diretos). O administrador da instância acessa Administração da instância, fora do workspace: cria, lista, edita, desativa e reativa contas, sem acesso automático a notas privadas. Não há cadastro público. Desativação não apaga conteúdo; o titular deve transferir seus cofres primeiro. No próprio cofre, o titular pode abrir Transferir titularidade, confirmar a senha e indicar um editor ativo já vinculado; o acesso do antigo titular passa a depender das concessões existentes. A recuperação de senha é solicitada ao operador autorizado; após recuperação ou mudança de estado, sessões anteriores não retornam. A etapa ainda requer homologação; grupos, MFA e convites não são disponibilizados aqui.

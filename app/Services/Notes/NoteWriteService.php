@@ -4,101 +4,103 @@ namespace App\Services\Notes;
 
 use App\Models\Note;
 use App\Models\NoteRevision;
+use App\Models\User;
 use App\Models\Vault;
 use Closure;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Throwable;
 
 class NoteWriteService
 {
+    public const ABORT_REASONS = ['operator_discard', 'actor_revoked', 'missing_content', 'unknown_actor', 'divergent_content'];
+
     public function __construct(private readonly ?Closure $checkpoint = null) {}
 
-    /**
-     * Cada operação possui um registro PostgreSQL durável ANTES de gravar
-     * um novo objeto Markdown, e publica a referência em outro commit.
-     * Nenhum objeto confirmado é substituído ou excluído.
-     */
-    public function write(Vault $vault, ?Note $note, string $title, string $body, ?int $expectedVersion = null): Note
+    public function write(Vault $vault, ?Note $note, string $title, string $body, ?int $expectedVersion = null, ?User $actor = null, ?string $requestId = null): Note
     {
-        $revision = DB::transaction(function () use ($vault, $note, $title, $body, $expectedVersion): NoteRevision {
+        $actorId = $actor?->getKey();
+        $hash = hash('sha256', $body);
+        $revision = DB::transaction(function () use ($vault, $note, $title, $hash, $expectedVersion, $actorId, $requestId): NoteRevision {
+            $locked = JournalAuthorization::lock($vault->getKey(), $actorId);
+            if ($requestId !== null) {
+                abort_unless(Str::isUuid($requestId), 422, 'Identificador de operacao invalido.');
+                $existing = NoteRevision::query()->where('vault_id', $locked->getKey())
+                    ->where('actor_id', $actorId)->where('request_id', $requestId)->first();
+                if ($existing !== null) {
+                    abort_unless($existing->operation === ($note === null ? 'create' : 'update')
+                        && ($note === null || $existing->note_id === $note->getKey())
+                        && $existing->base_version === ($expectedVersion ?? 0)
+                        && $existing->title === $title && hash_equals($existing->sha256, $hash), 409, 'Identificador ja utilizado para outra operacao.');
+                    abort_if($existing->status === 'aborted', 409, 'Operacao abortada; use novo identificador.');
+
+                    return $existing;
+                }
+            }
             if ($note === null) {
-                $note = $vault->notes()->create(['title' => $title, 'version' => 0]);
+                $note = $locked->notes()->create(['title' => $title, 'version' => 0]);
                 $base = 0;
                 $operation = 'create';
             } else {
-                abort_unless($note->vault_id === $vault->getKey(), 404);
-                $note = $vault->notes()->whereKey($note->getKey())->lockForUpdate()->firstOrFail();
+                abort_unless($note->vault_id === $locked->getKey(), 404);
+                $note = $locked->notes()->whereKey($note->getKey())->lockForUpdate()->firstOrFail();
                 abort_if($note->revision_id === null, 503, 'Nota legada: migracao supervisionada necessaria.');
                 abort_if($note->version !== $expectedVersion, 409, 'Versao desatualizada. Preserve seu rascunho.');
                 abort_if($this->hasPending($note), 409, 'Gravacao pendente de reconciliacao.');
-                $this->read($note); // Não editar uma referência já inconsistente.
+                $this->read($note);
                 $base = $note->version;
                 $operation = 'update';
             }
+            abort_if($base >= 2147483647, 409, 'Limite de versao atingido.');
 
             return NoteRevision::query()->create([
                 'id' => (string) Str::uuid(),
                 'note_id' => $note->getKey(),
-                'vault_id' => $vault->getKey(),
+                'vault_id' => $locked->getKey(),
+                'actor_id' => $actorId,
+                'authorization_epoch' => (int) $locked->authorization_epoch,
+                'request_id' => $requestId,
                 'operation' => $operation,
                 'base_version' => $base,
                 'version' => $base + 1,
                 'title' => $title,
-                'sha256' => hash('sha256', $body),
+                'sha256' => $hash,
                 'status' => 'prepared',
             ]);
         });
 
         $this->checkpoint('after_prepare');
-        $disk = Storage::disk('local');
-        $path = $revision->storagePath();
-        $temporary = $path.'.pending-'.Str::uuid();
-
         $this->checkpoint('before_file_write');
-        try {
-            if ($disk->exists($path) || ! $disk->put($temporary, $body)) {
-                abort(503, 'Falha ao preparar Markdown; operacao preservada para investigacao.');
-            }
-
-            if (! $disk->move($temporary, $path)) {
-                abort(503, 'Falha ao publicar Markdown; operacao preservada para investigacao.');
-            }
-        } catch (Throwable $error) {
-            // Não tentar compensar destruindo objetos: pode haver crash/commit incerto.
-            abort(503, 'Gravacao nao confirmada; reconciliacao necessaria.');
-        }
-
-        $this->checkpoint('after_file_write');
-        $this->readRevision($revision);
-        $this->checkpoint('before_commit');
-        $result = $this->finalize($revision);
+        // Locks são mantidos durante a escrita e publicação. Abort/reconcile
+        // concorrentes não conseguem invalidar a revisão durante este trecho.
+        $result = $this->complete($revision, $body);
         $this->checkpoint('after_commit');
 
         return $result;
     }
 
-    /**
-     * Pode ser reexecutado. Só confirma a revisão preparada quando a
-     * versão base ainda coincide e o arquivo possui o hash esperado.
-     */
     public function finalize(NoteRevision $revision): Note
     {
-        return DB::transaction(function () use ($revision): Note {
-            $note = Note::query()->whereKey($revision->note_id)->lockForUpdate()->firstOrFail();
-            $revision = NoteRevision::query()->whereKey($revision->getKey())->lockForUpdate()->firstOrFail();
+        return $this->complete($revision);
+    }
 
-            abort_if($revision->vault_id !== $note->vault_id, 503, 'Escopo divergente; investigacao necessaria.');
+    private function complete(NoteRevision $revision, ?string $body = null): Note
+    {
+        return DB::transaction(function () use ($revision, $body): Note {
+            $locked = JournalAuthorization::lock($revision->vault_id, $revision->actor_id);
+            $note = Note::withTrashed()->where('vault_id', $locked->getKey())->whereKey($revision->note_id)->lockForUpdate()->firstOrFail();
+            $revision = NoteRevision::query()->whereKey($revision->getKey())->lockForUpdate()->firstOrFail();
+            abort_if($revision->vault_id !== $note->vault_id || $revision->note_id !== $note->getKey(), 503, 'Escopo divergente.');
 
             if ($revision->status === 'committed' && $note->revision_id === $revision->getKey()) {
                 $this->readRevision($revision);
 
                 return $note;
             }
-
             abort_if($revision->status !== 'prepared', 409, 'Operacao nao pode ser publicada.');
-            abort_if($note->trashed() || $note->version !== $revision->base_version, 409, 'Estado divergente; investigacao necessaria.');
+            abort_if($revision->actor_id === null || $revision->authorization_epoch === null
+                || (int) $locked->authorization_epoch !== $revision->authorization_epoch, 409, 'Autorizacao alterada; revisao requer resolucao.');
+            abort_if($note->trashed() || $note->version !== $revision->base_version, 409, 'Estado divergente.');
             abort_unless($revision->version === $revision->base_version + 1, 503, 'Sequencia de revisao invalida.');
             if ($revision->operation === 'create') {
                 abort_unless($note->version === 0 && $note->revision_id === null, 503, 'Criacao ambigua.');
@@ -108,17 +110,54 @@ class NoteWriteService
             } else {
                 abort(503, 'Operacao de journal desconhecida.');
             }
-            $this->readRevision($revision);
 
+            $disk = new DurableMarkdown;
+            try {
+                if ($body !== null) {
+                    abort_unless(hash_equals($revision->sha256, hash('sha256', $body)), 409);
+                    $disk->publish($revision->storagePath(), $body, $revision->sha256);
+                }
+                $disk->verifyDurable($revision->storagePath(), $revision->sha256);
+            } catch (Throwable $error) {
+                abort(503, 'Gravacao nao confirmada; reconciliacao necessaria.');
+            }
+            if ($body !== null) {
+                $this->checkpoint('after_file_write');
+                $this->checkpoint('before_commit');
+            }
+
+            $revision->status = 'committed';
+            $revision->save();
             $note->title = $revision->title;
             $note->version = $revision->version;
             $note->revision_id = $revision->getKey();
             $note->save();
 
-            $revision->status = 'committed';
-            $revision->save();
-
             return $note;
+        });
+    }
+
+    /** Operador explícito, sem publicar conteúdo nem remover arquivos. */
+    public function abortPrepared(NoteRevision $revision, string $reason): void
+    {
+        abort_unless(in_array($reason, self::ABORT_REASONS, true), 422, 'Motivo invalido.');
+        DB::transaction(function () use ($revision, $reason): void {
+            Vault::query()->whereKey($revision->vault_id)->lockForUpdate()->firstOrFail();
+            $note = Note::withTrashed()->whereKey($revision->note_id)->lockForUpdate()->firstOrFail();
+            $revision = NoteRevision::query()->whereKey($revision->getKey())->lockForUpdate()->firstOrFail();
+            abort_unless($note->vault_id === $revision->vault_id, 503);
+            if ($revision->status === 'aborted' && $revision->abort_reason === $reason) {
+                return;
+            }
+            abort_unless($revision->status === 'prepared' && $note->revision_id !== $revision->getKey(), 409, 'Operacao nao pode ser abortada.');
+            if ($note->revision_id !== null) {
+                $this->read($note);
+            } else {
+                abort_unless($note->version === 0 && $revision->operation === 'create', 503);
+            }
+            $revision->status = 'aborted';
+            $revision->abort_reason = $reason;
+            $revision->save();
         });
     }
 
@@ -127,17 +166,12 @@ class NoteWriteService
         if ($note->revision_id === null) {
             abort_if($note->version === 0, 503, 'Criacao pendente de reconciliacao.');
 
-            // Compatibilidade somente de leitura; não alterar o arquivo legado.
             return $this->readFile($note->storagePath());
         }
-
         $revision = NoteRevision::query()->find($note->revision_id);
-        abort_if(
-            $revision === null || $revision->note_id !== $note->getKey()
-                || $revision->vault_id !== $note->vault_id || $revision->status !== 'committed',
-            503,
-            'Referencia de conteudo invalida.',
-        );
+        abort_if($revision === null || $revision->note_id !== $note->getKey()
+            || $revision->vault_id !== $note->vault_id || $revision->status !== 'committed'
+            || $revision->version > $note->version, 503, 'Referencia de conteudo invalida.');
 
         return $this->readRevision($revision);
     }
@@ -150,11 +184,12 @@ class NoteWriteService
         return $body;
     }
 
-    public function archive(Note $note, int $version, bool $restore = false): Note
+    public function archive(Note $note, int $version, bool $restore = false, ?User $actor = null): Note
     {
-        return DB::transaction(function () use ($note, $version, $restore): Note {
+        return DB::transaction(function () use ($note, $version, $restore, $actor): Note {
+            JournalAuthorization::lock($note->vault_id, $actor?->getKey());
             $note = Note::withTrashed()->whereKey($note->getKey())->lockForUpdate()->firstOrFail();
-            abort_if($note->version !== $version, 409, 'Versao desatualizada.');
+            abort_if($note->version !== $version || $note->version >= 2147483647 || $note->version === 0, 409, 'Versao desatualizada.');
             abort_if($this->hasPending($note), 409, 'Gravacao pendente de reconciliacao.');
             abort_if($restore ? ! $note->trashed() : $note->trashed(), 409, 'Estado de arquivamento divergente.');
             $this->read($note);
@@ -179,18 +214,10 @@ class NoteWriteService
     private function readFile(string $path): string
     {
         try {
-            $disk = Storage::disk('local');
-            if (! $disk->exists($path)) {
-                abort(503, 'Arquivo Markdown ausente.');
-            }
-            $body = $disk->get($path);
+            return (new DurableMarkdown)->read($path);
         } catch (Throwable $error) {
             abort(503, 'Nao foi possivel ler o Markdown privado.');
         }
-
-        abort_unless(is_string($body), 503, 'Arquivo Markdown indisponivel.');
-
-        return $body;
     }
 
     private function checkpoint(string $name): void

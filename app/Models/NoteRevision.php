@@ -12,7 +12,7 @@ class NoteRevision extends Model
 
     protected $fillable = [
         'id', 'note_id', 'vault_id', 'operation', 'base_version',
-        'version', 'title', 'sha256', 'status',
+        'version', 'title', 'sha256', 'status', 'actor_id', 'authorization_epoch', 'request_id', 'abort_reason',
     ];
 
     protected function casts(): array
@@ -21,6 +21,8 @@ class NoteRevision extends Model
             'base_version' => 'integer',
             'version' => 'integer',
             'vault_id' => 'integer',
+            'actor_id' => 'integer',
+            'authorization_epoch' => 'integer',
         ];
     }
 

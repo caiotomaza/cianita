@@ -44,7 +44,7 @@ class NoteController extends Controller
         ]);
 
         return response()->json(['data' => $this->storage->write(
-            $vault, null, $data['title'], $data['body'] ?? '',
+            $vault, null, $data['title'], $data['body'] ?? '', null, $request->user(), $request->header('Idempotency-Key'),
         )], 201);
     }
 
@@ -59,7 +59,7 @@ class NoteController extends Controller
         ]);
 
         return response()->json(['data' => $this->storage->write(
-            $vault, $note, $data['title'], $data['body'] ?? '', (int) $data['version'],
+            $vault, $note, $data['title'], $data['body'] ?? '', (int) $data['version'], $request->user(), $request->header('Idempotency-Key'),
         )]);
     }
 
@@ -68,7 +68,7 @@ class NoteController extends Controller
         Gate::authorize('update', $vault);
         $note = $this->findNote($vault, $note);
         $data = $request->validate(['version' => ['required', 'integer', 'min:1']]);
-        $this->storage->archive($note, (int) $data['version']);
+        $this->storage->archive($note, (int) $data['version'], false, $request->user());
 
         return response()->json(['message' => 'Nota arquivada.']);
     }
@@ -80,7 +80,7 @@ class NoteController extends Controller
         $data = $request->validate(['version' => ['required', 'integer', 'min:1']]);
         abort_unless($record->trashed(), 409, 'Nota não está arquivada.');
 
-        return response()->json(['data' => $this->storage->archive($record, (int) $data['version'], true)]);
+        return response()->json(['data' => $this->storage->archive($record, (int) $data['version'], true, $request->user())]);
     }
 
     // Somente após autorização da ação no cofre. Não resolver nota globalmente.
@@ -89,7 +89,7 @@ class NoteController extends Controller
         $id = NoteReference::canonicalUuid($reference);
         abort_if($id === null, 404);
 
-        $query = $vault->notes();
+        $query = $vault->notes()->where('version', '>=', 1);
         if ($includeArchived) {
             $query->withTrashed();
         }

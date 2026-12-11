@@ -48,7 +48,7 @@ final class GroupRecoveryContract
             $sender = $invite['sender_id'] ?? null;
             $recipient = $invite['recipient_id'] ?? null;
             $state = $invite['state'] ?? null;
-            self::require(is_string($invite['id']) && preg_match('/\A[0-9a-f-]{36}\z/', $invite['id']) === 1
+            self::require(is_string($invite['id']) && preg_match('/\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\z/', $invite['id']) === 1
                 && is_int($gid) && is_int($sender) && is_int($recipient) && $sender !== $recipient
                 && isset($groups[$gid], $users[$sender], $users[$recipient])
                 && in_array($state, ['pending', 'accepted', 'declined', 'expired', 'revoked'], true)

@@ -5,6 +5,7 @@ Registro de mudanças integradas em português brasileiro. A seção [Não lanç
 ## [Não lançado]
 
 ### Adicionado
+- Tarefa 06 — grupos, convites individuais, espaço coletivo, gestão de papéis, sucessão e auditoria persistida; associação explícita de cofres sem concessão implícita de acesso (validação pendente).
 - Ensaios de recuperação interrompem o intercâmbio quando o produtor do artefato termina sem sucesso na mesma tentativa de CI; mantém verificação de digest, independência e timeout para indisponibilidade da API.
 - Correção de validação da tarefa 05: teardown de fixtures PostgreSQL respeita a FK restritiva de espaço pessoal; diagnóstico de captura/restore distingue inicialização, migração, lock e bootstrap; consultas de manifesto Docker têm três tentativas limitadas, sem dispensar falha final.
 - Tarefa 05 — identidade: contas ativas/inativas, administrador explícito via CLI, espaço pessoal único, gestão web isolada, recuperação local e revogação de sessões/journal; transferência de titularidade restrita e backup core-v4/contrato 5 (validação integral pendente).

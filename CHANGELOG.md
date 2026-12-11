@@ -5,6 +5,7 @@ Registro de mudanças integradas em português brasileiro. A seção [Não lanç
 ## [Não lançado]
 
 ### Adicionado
+- Corrige carregamento do contrato de grupos no bridge PHP independente do ensaio de backup; regressão em subprocesso sem autoload do Composer.
 - Corrige seletor E2E de grupo para funcionar com URLs absolutas geradas por route() do Laravel, mantendo o aceite e a leitura autorizada no navegador.
 - Rastreabilidade de requisitos, roadmap e matriz de grupos (06); registra integração de identidade (05) e limites de ACL.
 - Documentação técnica de grupos, modelo, fronteira de autorização, operação, UX, riscos e evidências de teste.

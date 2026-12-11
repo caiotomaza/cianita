@@ -5,6 +5,7 @@ namespace Tests\Unit;
 use App\Services\Backup\BackupRecoveryCandidate as Recovery;
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Process\Process;
 
 class BackupRecoveryCandidateTest extends TestCase
 {
@@ -83,6 +84,15 @@ class BackupRecoveryCandidateTest extends TestCase
         $manifest = Recovery::create(self::COMMIT, 17, $files, $core, $hash);
         $this->assertSame(6, $manifest['format_version']);
         Recovery::verify($manifest, self::COMMIT, 17, $files, $core, $hash);
+        // O bridge do laboratório roda em processo PHP separado, sem autoload do Composer.
+        $input = ['commit' => self::COMMIT, 'postgres' => 17, 'entries' => $files, 'core' => $core, 'logical_sha256' => $hash];
+        $bridge = new Process([PHP_BINARY, __DIR__.'/../probes/backup_contract.php']);
+        $bridge->setInput(json_encode($input, JSON_THROW_ON_ERROR));
+        $bridge->mustRun();
+        $this->assertSame($manifest, json_decode($bridge->getOutput(), true, 512, JSON_THROW_ON_ERROR));
+        $bridge->setInput(json_encode($input + ['manifest' => $manifest], JSON_THROW_ON_ERROR));
+        $bridge->mustRun();
+        $this->assertSame("OK\n", $bridge->getOutput());
         $invalid = [];
         foreach (['collective_spaces', 'group_memberships'] as $key) {
             $candidate = $core;

@@ -212,6 +212,31 @@ jobs:
         run: |
           composer install --no-interaction --prefer-dist --no-progress
           composer check-platform-reqs
+      - name: Medir DDL de identidade e restaurado em PostgreSQL pinado
+        env:
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          docker exec "$PG_CONTAINER" createdb -U cianita_ci cianita_identity_origin
+          for migration in database/migrations/*.php; do
+            case "$migration" in *000003_add_account_identity.php) continue;; esac
+            DB_DATABASE=cianita_identity_origin php artisan migrate --force --path="$migration"
+          done
+          docker exec "$PG_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U cianita_ci -d cianita_identity_origin -c "INSERT INTO users(name,email,password) VALUES ('Fixture','fixture@example.invalid','fixture'); INSERT INTO vaults(name,owner_id) VALUES ('Fixture',1);"
+          DB_DATABASE=cianita_identity_origin php artisan migrate --force
+          docker exec "$PG_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U cianita_ci -d cianita_identity_origin -c "DO \$\$ BEGIN IF NOT EXISTS(SELECT 1 FROM users u JOIN personal_spaces s ON s.user_id=u.id JOIN vaults v ON v.owner_id=u.id WHERE u.id=1 AND v.id=1 AND u.is_active AND NOT u.is_instance_admin) THEN RAISE EXCEPTION 'Backfill divergente'; END IF; END \$\$;"
+          docker exec "$PG_CONTAINER" pg_dump --schema-only --no-owner --no-privileges -U cianita_ci -d cianita_identity_origin > /tmp/identity-origin.sql
+          docker exec "$PG_CONTAINER" pg_dump -Fc --no-owner --no-privileges -U cianita_ci -d cianita_identity_origin > /tmp/identity.dump
+          docker exec "$PG_CONTAINER" createdb -U cianita_ci cianita_identity_restored
+          docker exec -i "$PG_CONTAINER" pg_restore --single-transaction --exit-on-error --no-owner --no-privileges -U cianita_ci -d cianita_identity_restored < /tmp/identity.dump
+          docker exec "$PG_CONTAINER" pg_dump --schema-only --no-owner --no-privileges -U cianita_ci -d cianita_identity_restored > /tmp/identity-restored.sql
+          PYTHONPATH=scripts python3 - <<'PY'
+          from pathlib import Path
+          from backup_schema import migration_digest, schema_digest
+          print("MIGRATIONS_SHA", migration_digest(Path("database/migrations")))
+          for name in ("origin", "restored"):
+              print(name, schema_digest(Path("/tmp/identity-"+name+".sql").read_bytes()))
+          PY
+          diff -u /tmp/identity-origin.sql /tmp/identity-restored.sql || test "$?" = 1
       - name: Testes unitários da classificação experimental de legado
         run: vendor/bin/phpunit --testsuite Unit --filter LegacyMigrationPlannerTest
       - name: Validar padrao PHP para a nova persistencia
@@ -234,7 +259,7 @@ jobs:
         run: |
           cp .env.example .env
           php artisan key:generate --force
-          php artisan test --filter='(NoteConsistencyTest|VaultAndNoteTest|LegacyMigrationServiceTest)'
+          php artisan test --filter='(NoteConsistencyTest|VaultAndNoteTest|LegacyMigrationServiceTest|AccountIdentityTest)'
       - name: Busca experimental em PostgreSQL real, ACL e reconstrução
         env:
           CIANITA_SEARCH_LAB: '1'

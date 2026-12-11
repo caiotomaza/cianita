@@ -29,6 +29,7 @@ IDENTIFIER = re.compile(r"[a-z_][a-z0-9_]*")
 TABLES = {"users", "password_reset_tokens", "sessions", "cache", "cache_locks", "jobs",
           "job_batches", "failed_jobs", "vaults", "vault_user", "notes", "note_revisions",
           "migrations"}
+IDENTITY_TABLES = TABLES | {"personal_spaces"}
 PHASE = "preflight"
 CORE_QUERY = """SELECT json_build_object(
     'migrations',(SELECT json_agg(migration ORDER BY migration) FROM migrations),
@@ -40,6 +41,13 @@ CORE_QUERY = """SELECT json_build_object(
       FROM (SELECT id,vault_id,version,revision_id,deleted_at IS NOT NULL AS archived FROM notes) t),
     'revisions',(SELECT COALESCE(json_agg(t ORDER BY id),'[]'::json)
       FROM (SELECT id,note_id,vault_id,version,base_version,operation,status,sha256,actor_id,authorization_epoch,request_id,abort_reason FROM note_revisions) t));"""
+
+
+IDENTITY_CORE_QUERY = CORE_QUERY.replace(
+    "SELECT id FROM users", "SELECT id,is_active,is_instance_admin,credential_epoch FROM users"
+).replace(
+    "'vaults',", "'spaces',(SELECT COALESCE(json_agg(t ORDER BY user_id),'[]'::json) FROM personal_spaces t),'vaults',"
+)
 
 
 def phase(name):
@@ -261,7 +269,7 @@ class Instance:
         self.assert_quiescent()
         self.schema(schema)
         tables = self.sql("SELECT tablename FROM pg_tables WHERE schemaname='public' ORDER BY tablename;").splitlines()
-        require(schema["contract_version"] in (3, 4) and set(tables) == TABLES,
+        require(schema["contract_version"] in (3, 4, 5) and set(tables) == (IDENTITY_TABLES if schema["contract_version"] == 5 else TABLES),
                 "Inventário de tabelas sem contrato suportado.")
         require(self.sql("SELECT count(*) FROM jobs;") == "0", "Fila PostgreSQL não drenada.")
         digest = hashlib.sha256()
@@ -294,7 +302,7 @@ class Instance:
             require(IDENTIFIER.fullmatch(seq), "Sequência desconhecida.")
             value = self.sql(f'SELECT last_value,is_called FROM public."{seq}";')
             digest.update(seq.encode() + b"\0" + value.encode() + b"\0")
-        core = json.loads(self.sql(CORE_QUERY))
+        core = json.loads(self.sql(IDENTITY_CORE_QUERY if schema["contract_version"] == 5 else CORE_QUERY))
         return core, digest.hexdigest()
 
     def contract(self, staging, state, manifest=None, *, legacy_plan=False):
@@ -561,7 +569,7 @@ def migration_marker(instance, plan_id, remove=False):
 def apply_legacy(instance, snapshot, work, key, app_key, schema, receipt, plan_id):
     require(isinstance(plan_id, str) and re.fullmatch(r"[0-9a-f]{64}", plan_id),
             "Aplicação exige identificador exato do dry-run.")
-    require(schema["contract_version"] == 4, "Aplicação exige schema de baseline registrado.")
+    require(schema["contract_version"] in (4, 5), "Aplicação exige schema de baseline registrado.")
     original = verify_manifest(snapshot, key, app_key, instance.commit, schema)
     expected = expected_point(instance, original, receipt, key, True)
     checkpoint = work / ("legacy-" + plan_id + ".json")

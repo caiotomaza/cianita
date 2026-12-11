@@ -234,7 +234,7 @@ jobs:
         run: |
           cp .env.example .env
           php artisan key:generate --force
-          php artisan test --filter='(NoteConsistencyTest|VaultAndNoteTest)'
+          php artisan test --filter='(NoteConsistencyTest|VaultAndNoteTest|LegacyMigrationServiceTest)'
       - name: Busca experimental em PostgreSQL real, ACL e reconstrução
         env:
           CIANITA_SEARCH_LAB: '1'

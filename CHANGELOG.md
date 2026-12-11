@@ -5,6 +5,8 @@ Registro de mudanças integradas em português brasileiro. A seção [Não lanç
 ## [Não lançado]
 
 ### Adicionado
+- Testes PostgreSQL de baseline legada, versão alta/arquivada, Unicode, preservação de metadados, retomada após cópia e rejeição por epoch/hash divergente; teste unitário de semântica de journal.
+
 - Registro core-v3 e contrato de recuperação v4: fingerprints PostgreSQL medidos na CI 48855128907; diferença textual de casts equivalentes após pg_restore. Sem aceitar esquemas desconhecidos.
 
 - Implementação de aplicação supervisionada do legado: receipt HMAC de restauração independente, checkpoint autenticado, objetos determinísticos duráveis, transação PostgreSQL de baseline, bloqueio persistente de runtime e validação de retomada. Compatibilidade e aceite condicionados aos testes da PR.

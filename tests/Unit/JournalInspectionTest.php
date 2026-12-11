@@ -24,6 +24,16 @@ class JournalInspectionTest extends TestCase
         ];
     }
 
+    public function test_baseline_represents_observed_version_without_edit(): void
+    {
+        $note = ['id' => self::NOTE, 'vault_id' => 7, 'version' => 9, 'archived' => true, 'revision_id' => self::NEXT];
+        $revision = ['id' => self::NEXT, 'note_id' => self::NOTE, 'vault_id' => 7, 'operation' => 'baseline',
+            'base_version' => 9, 'version' => 9, 'status' => 'committed', 'sha256' => hash('sha256', 'legado')];
+        $this->assertSame('current_verified', JournalInspection::inspect($note, $revision, $revision['sha256']));
+        $this->assertSame('invalid_state', JournalInspection::inspect($note, array_replace($revision, ['status' => 'prepared']), $revision['sha256']));
+        $this->assertSame('invalid_state', JournalInspection::inspect($note, array_replace($revision, ['base_version' => 8]), $revision['sha256']));
+    }
+
     public function test_prepared_update_is_only_a_candidate_and_repeated_inspection_is_pure(): void
     {
         [$note, $revision, $current] = self::fixture();

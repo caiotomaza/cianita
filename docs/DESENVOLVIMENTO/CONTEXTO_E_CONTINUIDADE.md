@@ -97,3 +97,5 @@ Medição transitória de DDL para a tarefa 04: operação baseline e contrato v
 Implementação de aplicação: guard migrate, comprovante HMAC de restore, checkpoint autenticado, objetos determinísticos e publicação transacional sem alterar versão ou timestamps. Verificar schema registrado e ensaios antes do merge; não promover alpha.
 
 Core-v3 registrado com hashes efetivamente medidos na [CI 48855128907](https://github.com/caiotomaza/cianita/actions/runs/48855128907), DDL migrado/restaurado com casts equivalentes. O job integral falhou porque o registro não existia naquele SHA, não utilizar como gate aprovado. Retirada medição temporária. A CI parcial anterior 48854407979 passou dry-run e 9 jobs, falhou transferência no restore; revalidar.
+
+Testes de serviço e inspeção adicionados ao gate PostgreSQL; conferir resultado CI antes de classificar como verificado.

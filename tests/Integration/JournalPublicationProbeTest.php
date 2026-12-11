@@ -2,6 +2,7 @@
 
 namespace Tests\Integration;
 
+use App\Services\Notes\DurableMarkdown;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -64,8 +65,8 @@ class JournalPublicationProbeTest extends TestCase
 
         try {
             $this->expectException(RuntimeException::class);
-            $this->expectExceptionMessage('Escrita ou sincronizacao falhou.');
-            $this->writeAndSync($stream, 'sintetico');
+            $this->expectExceptionMessage('Escrita de Markdown falhou.');
+            DurableMarkdown::writeAndSync($stream, 'sintetico');
         } finally {
             @fclose($stream);
         }
@@ -77,16 +78,9 @@ class JournalPublicationProbeTest extends TestCase
         $this->assertIsResource($stream);
 
         try {
-            $this->writeAndSync($stream, $bytes);
+            DurableMarkdown::writeAndSync($stream, $bytes);
         } finally {
             fclose($stream);
-        }
-    }
-
-    private function writeAndSync($stream, string $bytes): void
-    {
-        if (@fwrite($stream, $bytes) !== strlen($bytes) || ! @fflush($stream) || ! @fsync($stream)) {
-            throw new RuntimeException('Escrita ou sincronizacao falhou.');
         }
     }
 

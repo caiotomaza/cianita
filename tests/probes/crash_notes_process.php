@@ -84,7 +84,7 @@ function testNewNoteCut(): void
 {
     [$vault, $writer] = fixture('create');
     killedAt('after_file_write', static function (NoteWriteService $writer) use ($vault): void {
-        $writer->write($vault, null, 'Criada no ensaio', 'Corpo sintético de criação');
+        $writer->write($vault, null, 'Criada no ensaio', 'Corpo sintético de criação', null, User::findOrFail($vault->owner_id));
     });
 
     $note = Note::query()->where('vault_id', $vault->getKey())->firstOrFail();
@@ -100,14 +100,14 @@ function testNewNoteCut(): void
 function testUpdateCut(string $point): void
 {
     [$vault, $writer] = fixture($point);
-    $note = $writer->write($vault, null, 'Original', 'Corpo sintético original');
+    $note = $writer->write($vault, null, 'Original', 'Corpo sintético original', null, User::findOrFail($vault->owner_id));
     $oldPath = $note->revision->storagePath();
     $id = $note->getKey();
 
     killedAt($point, static function (NoteWriteService $writer) use ($vault, $id): void {
         $writer->write(
             $vault, Note::findOrFail($id),
-            'Atualizada', 'Corpo sintético atualizado', 1,
+            'Atualizada', 'Corpo sintético atualizado', 1, User::findOrFail($vault->owner_id),
         );
     });
 
@@ -154,7 +154,7 @@ function testUpdateCut(string $point): void
 function testConcurrentEditors(): void
 {
     [$vault, $writer] = fixture('two-editors');
-    $note = $writer->write($vault, null, 'Original', 'Versão inicial concorrente');
+    $note = $writer->write($vault, null, 'Original', 'Versão inicial concorrente', null, User::findOrFail($vault->owner_id));
     $id = $note->getKey();
 
     DB::disconnect('pgsql');
@@ -177,7 +177,7 @@ function testConcurrentEditors(): void
             try {
                 (new NoteWriteService)->write(
                     $vault, Note::findOrFail($id),
-                    'Editor '.$editor, 'Corpo sintético do editor '.$editor, 1,
+                    'Editor '.$editor, 'Corpo sintético do editor '.$editor, 1, User::findOrFail($vault->owner_id),
                 );
                 exit(0);
             } catch (HttpException $error) {
@@ -225,11 +225,54 @@ function testConcurrentEditors(): void
     );
 }
 
+function testRevocationBetweenPrepareAndPublication(): void
+{
+    [$vault, $writer] = fixture('revocation');
+    $owner = User::findOrFail($vault->owner_id);
+    $actor = User::factory()->create();
+    $vault->members()->attach($actor->id, ['role' => 'editor']);
+    $note = $writer->write($vault, null, 'Original', 'Anterior', null, $owner);
+    // Outra conexão/processo confirma revoke/regrant após PREPARED.
+    DB::disconnect('pgsql');
+    $pid = pcntl_fork();
+    requireState($pid !== -1, 'revocation fork');
+    if ($pid === 0) {
+        DB::purge('pgsql');
+        try {
+            (new NoteWriteService(static function (string $event): void {
+                if ($event === 'after_prepare') {
+                    posix_kill(getmypid(), SIGKILL);
+                }
+            }))->write($vault, Note::findOrFail($note->id), 'Tentativa', 'Nao publicar', 1, $actor);
+            exit(43);
+        } catch (Throwable $error) {
+            exit(44);
+        }
+    }
+    requireState(pcntl_waitpid($pid, $status) === $pid && pcntl_wifsignaled($status), 'prepared interrompido');
+    DB::purge('pgsql');
+    $pending = NoteRevision::query()->where('note_id', $note->id)->where('status', 'prepared')->firstOrFail();
+    $vault->members()->detach($actor->id);
+    $vault->members()->attach($actor->id, ['role' => 'editor']);
+    try {
+        $writer->finalize($pending);
+        throw new RuntimeException('Grant novo reativou operacao antiga.');
+    } catch (HttpException $error) {
+        requireState($error->getStatusCode() === 409, 'epoch invalida prepared');
+    }
+    $writer->abortPrepared($pending, 'actor_revoked');
+    $writer->abortPrepared($pending, 'actor_revoked');
+    requireState($writer->read(Note::findOrFail($note->id)) === 'Anterior', 'conteudo anterior preservado');
+    $writer->write($vault, Note::findOrFail($note->id), 'Novo', 'Autorizado', 1, $actor);
+    requireState(Note::findOrFail($note->id)->version === 2, 'aborto desbloqueia nova edicao');
+}
+
 testNewNoteCut();
 testUpdateCut('after_file_write');
 testUpdateCut('before_commit');
 testUpdateCut('after_commit');
 testUpdateCut('before_file_write');
 testConcurrentEditors();
+testRevocationBetweenPrepareAndPublication();
 
-fwrite(STDOUT, "APROVADO: SIGKILL real em criacao, escrita, pre-commit, pos-commit, objeto ausente, dois editores reais e reconciliacao repetida.\n");
+fwrite(STDOUT, "APROVADO: SIGKILL real em criacao, escrita, pre-commit, pos-commit, objeto ausente, dois editores reais, revoke/regrant e reconciliacao repetida.\n");

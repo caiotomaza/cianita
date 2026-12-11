@@ -142,3 +142,7 @@ Tarefa 04: aplicação de baseline e ensaios operacionais adicionados; aceite co
 ### Atualização da tarefa 06 — 11/12/2026
 
 05 integrada #52, develop 01ccaf899a4745bd1d40c25edf4e359eeb7b6121. 06 em feat/grupos-operacionais, PR #53: grupos, convites, espaços coletivos e backup core-v5 implementados, validação final pendente. 07 não iniciada; #6 aberta.
+
+### Estado 06/07 — 11/12/2026
+
+06 integrada #53; 07 em feat/pastas-operacionais, PR #54, árvore lógica, organização de notas, UI/API e contrato core-v6; validação final pendente. 08 tratará ACL persistida, audiência e revogação; não introduzir concessões de pasta antes disso.

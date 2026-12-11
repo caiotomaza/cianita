@@ -56,3 +56,7 @@ Tarefa 04: `app/Services/Notes/LegacyMigrationService.php` publica baselines sob
 ### Atualização da tarefa 06 — 11/12/2026
 
 app/Services/Identity/GroupService.php centraliza transações e auditoria; KnowledgeGroup, KnowledgeGroupPolicy, GroupRequest, GroupController, resources/views/groups/index.blade.php e entrada Vue; GroupRecoveryContract valida novo schema. Testes Feature GroupOperationsTest, Integration GroupOwnershipPostgresTest, probes e browser. Não criar ACL paralela.
+
+### Tarefa 07
+
+FolderService e FolderNames em Services/Notes, FolderRequest/FolderController, Folder model e views/folders; TreeRecoveryContract em Services/Backup. LogicalTree permanece classe pura reutilizada, sem autoridade de ACL. Testes FolderOperationsTest, FolderTreePostgresTest, LogicalTreeTest, BackupRecoveryCandidateTest, browser e probes.

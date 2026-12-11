@@ -40,6 +40,8 @@ class SearchPostgresCandidateTest extends TestCase
         DB::statement('DROP FUNCTION IF EXISTS cianita_personal_space() CASCADE');
         DB::statement('DROP FUNCTION IF EXISTS cianita_group_validate() CASCADE');
         DB::statement('DROP FUNCTION IF EXISTS cianita_check_group(bigint) CASCADE');
+        DB::statement('DROP FUNCTION IF EXISTS cianita_tree_lock() CASCADE');
+        DB::statement('DROP FUNCTION IF EXISTS cianita_tree_validate() CASCADE');
     }
 
     protected function setUp(): void

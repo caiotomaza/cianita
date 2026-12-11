@@ -66,3 +66,7 @@ A seção de propostas anterior descreve o estado histórico. A implementação 
 ## Grupos — fronteira de autorização (06)
 
 `GroupService` utiliza `GroupGovernance` com snapshot relido sob lock de identidade compartilhado com AccountService. `KnowledgeGroupPolicy` exige vínculo ativo e conta atual; não membros recebem 404, inclusive admin da instância; caixa de entrada revela apenas convite individual válido ao destinatário. Owner administra, manager apenas renomeia, member sai. Transferência a membro ativo exige senha, demove titular anterior e revoga convites. Conta desativada perde vínculos não titulares e convites; titular não pode ser desativado sem sucessão. Sem cache de ACL de grupo; associação preserva owner_id e vault_user. Novas requisições revalidam estado, sem cancelar resposta já autorizada em voo. Concessões grupo/pasta e revalidação em jobs são tarefa 08. Ver ADR 0004.
+
+## Árvore (07)
+
+FolderService obtém lock de cofre e conta, compara geração e usa VaultPolicy: view para consulta, transfer (titular) para mutações. Sem concessão por grupo/pasta. Snapshot completo somente no cofre autorizado; leitor/editor vê ativos, titular também arquivados. Parent e nota sempre filtrados pelo cofre; versão global e versão individual impedem ações obsoletas. Nota move verifica journal, hash e versão sob lock; não publica conteúdo. ACL granular posterior deve usar a mesma fronteira transacional e rever operações de audiência.

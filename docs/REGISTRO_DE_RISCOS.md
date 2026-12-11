@@ -67,3 +67,7 @@ A separação admin/cofre e revogação por geração mitigam escalada e reuso d
 ## Grupos (06)
 
 Mitigações: titular único, lock compartilhado, constraints diferidas, expiração inclusiva, estado terminal, auditoria, negação padrão e conteúdo independente. Riscos residuais: serialização ampla em grupos numerosos, titular indisponível sem sucessor, expiração materializada por operações (sem job periódico), associação sem ACL pode gerar expectativa incorreta; UI explicita limite. D02/08 e jornadas futuras permanecem. Root/operador é fronteira de confiança; não prometer revogação de resposta em voo. Gate de alpha e físico não concluídos.
+
+## Árvore (07)
+
+Mitiga travessia, colisões Unicode, ciclos e referência cruzada via normalização, chave de colisão, FKs e locks de cofre. Riscos residuais: custo de snapshot e trigger para árvores grandes; limites defensivos documentados, não cotas; diferenças futuras ICU exigem validação de chaves; namespace de notas/anexos na exportação, referências quebradas após rename/move (aviso sem reescrita); ACL uniforme atual não equivale a ACL granular. Negar movimentos entre cofres/alteração de audiência até 08–09. Nenhuma evidência física ou gate alpha concluído.

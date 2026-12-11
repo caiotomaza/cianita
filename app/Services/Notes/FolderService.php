@@ -1,0 +1,218 @@
+<?php
+
+namespace App\Services\Notes;
+
+use App\Models\Folder;
+use App\Models\User;
+use App\Models\Vault;
+use App\Support\NoteReference;
+use Closure;
+use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\ValidationException;
+
+final class FolderService
+{
+    public function overview(User $actor, int $vaultId): array
+    {
+        return $this->locked($actor, $vaultId, false, function (Vault $vault) use ($actor): array {
+            $rows = $this->rows($vault);
+            $paths = $this->paths($vault, $rows);
+            $owner = $vault->owner_id === $actor->id;
+            $folders = [];
+            foreach ($rows as $row) {
+                if ($row['archived'] && ! $owner) {
+                    continue;
+                }
+                unset($row['name_key']);
+                $folders[] = $row + ['path' => $paths[$row['id']]];
+            }
+
+            return ['vault_id' => $vault->id, 'vault_name' => $vault->name, 'tree_version' => (int) $vault->tree_version,
+                'can_manage' => $owner, 'folders' => $folders,
+                'notes' => $vault->notes()->where('version', '>=', 1)->orderBy('title')->get(['id', 'title', 'folder_id', 'version'])];
+        });
+    }
+
+    public function renameVault(User $actor, int $vaultId, string $name, int $version): array
+    {
+        return $this->locked($actor, $vaultId, true, function (Vault $vault) use ($name, $version): array {
+            $this->expectTree($vault, $version);
+            $vault->name = $name;
+            $this->bump($vault);
+
+            return ['vault_id' => $vault->id, 'name' => $vault->name, 'tree_version' => (int) $vault->tree_version];
+        });
+    }
+
+    public function create(User $actor, int $vaultId, array $data): Folder
+    {
+        return $this->locked($actor, $vaultId, true, function (Vault $vault) use ($data): Folder {
+            $this->expectTree($vault, (int) $data['tree_version']);
+            $rows = $this->rows($vault);
+            $parent = isset($data['parent_id']) ? (int) $data['parent_id'] : null;
+            $this->activeParent($rows, $parent);
+            $name = $this->name($data['name']);
+            $folder = Folder::query()->create(['vault_id' => $vault->id, 'parent_id' => $parent, 'name' => $name,
+                'name_key' => FolderNames::key($name), 'version' => 1]);
+            $this->paths($vault, $this->rows($vault));
+            $this->bump($vault);
+
+            return $folder;
+        });
+    }
+
+    public function action(User $actor, int $vaultId, int $folderId, string $action, array $data): array
+    {
+        return $this->locked($actor, $vaultId, true, function (Vault $vault) use ($folderId, $action, $data): array {
+            $this->expectTree($vault, (int) $data['tree_version']);
+            $folder = Folder::query()->where('vault_id', $vault->id)->whereKey($folderId)->lockForUpdate()->firstOrFail();
+            abort_unless($folder->version === (int) $data['version'], 409, 'Versão da pasta desatualizada.');
+            $rows = $this->rows($vault);
+            $before = $this->paths($vault, $rows);
+            $index = array_search($folderId, array_column($rows, 'id'), true);
+            abort_if($index === false, 503);
+            if ($action === 'archive') {
+                abort_if($folder->archived_at !== null, 409);
+                abort_if(Folder::query()->where('vault_id', $vault->id)->where('parent_id', $folderId)->whereNull('archived_at')->exists()
+                    || $vault->notes()->where('folder_id', $folderId)->exists(), 409, 'Arquive ou mova os filhos ativos antes da pasta.');
+                $folder->archived_at = now();
+            } elseif ($action === 'restore') {
+                abort_if($folder->archived_at === null, 409);
+                $this->activeParent($rows, $folder->parent_id);
+                $folder->archived_at = null;
+            } else {
+                abort_if($folder->archived_at !== null, 409);
+                if ($action === 'rename') {
+                    $folder->name = $this->name($data['name']);
+                    $folder->name_key = FolderNames::key($folder->name);
+                } elseif ($action === 'move') {
+                    $parent = isset($data['parent_id']) ? (int) $data['parent_id'] : null;
+                    $this->activeParent($rows, $parent);
+                    $folder->parent_id = $parent;
+                } else {
+                    abort(404);
+                }
+                $rows[$index]['name'] = $folder->name;
+                $rows[$index]['parent_id'] = $folder->parent_id;
+                $rows[$index]['name_key'] = $folder->name_key;
+                $after = $this->paths($vault, $rows);
+                // A ACL vigente é uniforme por cofre. Não há alteração de audiência,
+                // nem reescrita de links. Prévia não publica nem modifica estado.
+                $impact = ['from' => $before[$folderId], 'to' => $after[$folderId],
+                    'changed_paths' => count(array_filter($after, fn (string $path, int $id): bool => $path !== $before[$id], ARRAY_FILTER_USE_BOTH)),
+                    'warning' => 'Referências Markdown podem precisar de ajuste; nenhum link será reescrito.'];
+                if (! ($data['confirm'] ?? false)) {
+                    return ['preview' => $impact, 'tree_version' => (int) $vault->tree_version, 'version' => $folder->version];
+                }
+            }
+            abort_if($folder->version >= 2147483647, 409);
+            $folder->version++;
+            $folder->save();
+            $this->paths($vault, $this->rows($vault));
+            $this->bump($vault);
+
+            return ['folder' => $folder, 'tree_version' => (int) $vault->tree_version];
+        });
+    }
+
+    public function moveNote(User $actor, int $vaultId, string $reference, array $data): array
+    {
+        return $this->locked($actor, $vaultId, true, function (Vault $vault) use ($reference, $data): array {
+            $this->expectTree($vault, (int) $data['tree_version']);
+            $id = NoteReference::canonicalUuid($reference);
+            abort_if($id === null, 404);
+            $note = $vault->notes()->whereKey($id)->where('version', '>=', 1)->lockForUpdate()->firstOrFail();
+            abort_unless($note->version === (int) $data['version'], 409, 'Versão da nota desatualizada.');
+            $storage = app(NoteWriteService::class);
+            abort_if($note->revision_id === null || $storage->hasPending($note) || $note->version >= 2147483647, 409, 'Nota requer reconciliação ou migração.');
+            $rows = $this->rows($vault);
+            $parent = isset($data['parent_id']) ? (int) $data['parent_id'] : null;
+            $this->activeParent($rows, $parent);
+            $paths = $this->paths($vault, $rows);
+            $storage->read($note);
+            if (! ($data['confirm'] ?? false)) {
+                return ['preview' => ['from' => $note->folder_id === null ? 'Raiz' : $paths[$note->folder_id],
+                    'to' => $parent === null ? 'Raiz' : $paths[$parent],
+                    'warning' => 'Nenhum link ou arquivo Markdown será alterado.'],
+                    'tree_version' => (int) $vault->tree_version, 'version' => $note->version];
+            }
+            if ($note->folder_id !== $parent) {
+                $note->folder_id = $parent;
+                $note->version++;
+                $note->save();
+                $this->bump($vault);
+            }
+
+            return ['note' => $note, 'tree_version' => (int) $vault->tree_version];
+        });
+    }
+
+    private function locked(User $actor, int $vaultId, bool $write, Closure $callback): mixed
+    {
+        try {
+            return DB::transaction(function () use ($actor, $vaultId, $write, $callback): mixed {
+                $vault = Vault::query()->whereKey($vaultId)->lockForUpdate()->firstOrFail();
+                $fresh = User::query()->whereKey($actor->id)->lockForUpdate()->first();
+                abort_unless($fresh?->is_active && $fresh->credential_epoch === $actor->credential_epoch, 403);
+                Gate::forUser($fresh)->authorize($write ? 'transfer' : 'view', $vault);
+
+                return $callback($vault);
+            });
+        } catch (QueryException $error) {
+            // Não divulgar SQL, bindings ou nomes privados.
+            abort(in_array((string) $error->getCode(), ['23505', '23514', '23503', '23000'], true) ? 409 : 503,
+                'Operação de árvore não confirmada.');
+        }
+    }
+
+    private function rows(Vault $vault): array
+    {
+        return Folder::query()->where('vault_id', $vault->id)->orderBy('id')->limit(FolderNames::MAX_NODES + 1)->get()
+            ->map(fn (Folder $folder): array => ['id' => $folder->id, 'vault_id' => $folder->vault_id,
+                'parent_id' => $folder->parent_id, 'name' => $folder->name, 'name_key' => $folder->name_key,
+                'version' => $folder->version, 'archived' => $folder->archived_at !== null])->all();
+    }
+
+    private function paths(Vault $vault, array $rows): array
+    {
+        $paths = FolderNames::paths($vault->id, $rows);
+        abort_if($paths === null, 409, 'Árvore inválida, colisão de nomes ou limite defensivo.');
+        foreach ($rows as $row) {
+            abort_unless(FolderNames::key($row['name']) === $row['name_key'], 503, 'Normalização divergente.');
+        }
+
+        return $paths;
+    }
+
+    private function activeParent(array $rows, ?int $parent): void
+    {
+        if ($parent !== null) {
+            $indexed = array_column($rows, null, 'id');
+            abort_unless(isset($indexed[$parent]) && ! $indexed[$parent]['archived'], 404);
+        }
+    }
+
+    private function name(string $name): string
+    {
+        $normalized = FolderNames::normalize($name);
+        if ($normalized === null) {
+            throw ValidationException::withMessages(['folder_name' => 'Nome de pasta inválido.']);
+        }
+
+        return $normalized;
+    }
+
+    private function expectTree(Vault $vault, int $expected): void
+    {
+        abort_unless((int) $vault->tree_version === $expected, 409, 'Árvore desatualizada. Recarregue antes de alterar.');
+    }
+
+    private function bump(Vault $vault): void
+    {
+        abort_if((int) $vault->tree_version >= 2147483647, 409);
+        $vault->tree_version = (int) $vault->tree_version + 1;
+        $vault->save();
+    }
+}

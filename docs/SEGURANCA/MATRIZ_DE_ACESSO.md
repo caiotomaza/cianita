@@ -105,3 +105,7 @@ Papel global é concedido exclusivamente pelo operador local confiável. Desativ
 | Ler conteúdo coletivo | Apenas grant direto | Apenas grant direto | Apenas grant direto | Apenas grant direto |
 
 Conta inativa: nenhum acesso. Convite respondível apenas por destinatário ativo e no grupo correto; antes do aceite não autoriza detalhe. Arquivado: só titular vê/restaura, sem alterar grants de cofre. Revogação de grupo não revoga grants diretos independentes; tarefa 08 futura. Auditoria transacional. Validação integral pendente.
+
+## Árvore (07)
+
+Titular: listar ativos/arquivados, criar/renomear/mover/arquivar/restaurar pastas, mover notas e renomear cofre, com versão/locks e confirmação de impacto. Editor/leitor direto: lista árvore ativa do cofre e notas atualmente autorizadas; não organiza pastas. Não membro/admin sem vínculo/grupo sem concessão direta: negado. Destinos cruzados e pais arquivados negados; nenhuma ACL de pasta antes de 08. Arquivamento de cofre inteiro/movimento de espaço que mude audiência não habilitado. Todos os filhos ativos herdam somente a ACL uniforme atual, sem vazamento entre cofres.

@@ -20,7 +20,7 @@ from smoke_http import Session, await_http, provision  # noqa: E402
 TABLES = ("users", "password_reset_tokens", "sessions", "cache", "cache_locks",
           "jobs", "job_batches", "failed_jobs", "vaults", "vault_user", "notes",
           "note_revisions", "migrations", "personal_spaces", "knowledge_groups",
-          "collective_spaces", "group_memberships", "group_invitations", "group_events")
+          "collective_spaces", "group_memberships", "group_invitations", "group_events", "folders")
 PORTS = {"source": 18080, "target": 18081, "failure": 18082}
 PROJECTS = {}
 PHASE = "preflight"
@@ -100,7 +100,12 @@ def fixture(kind):
     archived = owner.api("POST", f"/api/vaults/{vid}/notes",
                          {"title": "Arquivo", "body": "Arquivada"}, expected=201)
     archive_path = f"/api/vaults/{vid}/notes/{archived['id']}"
-    owner.api("DELETE", archive_path, {"version": 1})
+    folders = f"/api/vaults/{vid}/folders"
+    root = owner.api("POST", folders, {"folder_name": "Café", "parent_id": None, "tree_version": 0}, expected=201)
+    child = owner.api("POST", folders, {"folder_name": "Arquivo", "parent_id": root["id"], "tree_version": 1}, expected=201)
+    owner.api("POST", folders + f"/notes/{archived['id']}/move", {"parent_id": child["id"], "tree_version": 2, "version": 1, "confirm": True})
+    owner.api("DELETE", archive_path, {"version": 2})
+    owner.api("POST", folders + f"/{child['id']}/actions/archive", {"tree_version": 3, "version": 1})
     legacy_id = "00000000-0000-4000-8000-000000000019"
     sql(kind, f"""
         INSERT INTO vault_user(vault_id,user_id,role)
@@ -140,6 +145,10 @@ def verify_groups(owner, viewer, member, path):
           and member.api("GET", endpoint)["vaults"] == [], "Papel de grupo vazou cofre")
     viewer.api("GET", endpoint, expected=404)
     member.api("GET", path, expected=403)
+    folders = "/".join(path.split("/")[:4]) + "/folders"
+    check([f["path"] for f in owner.api("GET", folders)["folders"]] == ["Café", "Café/Arquivo"], "Árvore restaurada divergente")
+    check([f["path"] for f in viewer.api("GET", folders)["folders"]] == ["Café"], "Pasta arquivada exposta")
+    member.api("GET", folders, expected=403)
 
 
 def quiescent(kind):
@@ -176,11 +185,12 @@ def state(kind):
         'group_memberships',(SELECT COALESCE(json_agg(t ORDER BY group_id,user_id),'[]'::json) FROM (SELECT group_id,user_id,role,membership_active FROM group_memberships) t),
         'group_invitations',(SELECT COALESCE(json_agg(t ORDER BY id),'[]'::json) FROM (SELECT id,group_id,recipient_id,sender_id,state,resolved_at IS NOT NULL AS resolved FROM group_invitations) t),
         'group_events',(SELECT COALESCE(json_agg(t ORDER BY id),'[]'::json) FROM (SELECT id,group_id,actor_id,target_id,invitation_id,action FROM group_events) t),
-        'vaults',(SELECT COALESCE(json_agg(t ORDER BY id),'[]'::json) FROM (SELECT id,owner_id,collective_space_id FROM vaults) t),
+        'folders',(SELECT COALESCE(json_agg(t ORDER BY id),'[]'::json) FROM (SELECT id,vault_id,parent_id,name,name_key,version,archived_at IS NOT NULL AS archived FROM folders) t),
+        'vaults',(SELECT COALESCE(json_agg(t ORDER BY id),'[]'::json) FROM (SELECT id,owner_id,collective_space_id,tree_version FROM vaults) t),
         'members',(SELECT COALESCE(json_agg(t ORDER BY vault_id,user_id),'[]'::json)
           FROM (SELECT vault_id,user_id,role FROM vault_user) t),
         'notes',(SELECT COALESCE(json_agg(t ORDER BY id),'[]'::json)
-          FROM (SELECT id,vault_id,version,revision_id,deleted_at IS NOT NULL AS archived FROM notes) t),
+          FROM (SELECT id,vault_id,folder_id,version,revision_id,deleted_at IS NOT NULL AS archived FROM notes) t),
         'revisions',(SELECT COALESCE(json_agg(t ORDER BY id),'[]'::json)
           FROM (SELECT id,note_id,vault_id,version,base_version,operation,status,sha256,actor_id,authorization_epoch,request_id,abort_reason FROM note_revisions) t));"""))
     return core, digest.hexdigest()

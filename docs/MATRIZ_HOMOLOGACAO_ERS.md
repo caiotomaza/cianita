@@ -150,3 +150,7 @@ Tarefa 05 — PARCIAL. RP-01/T01/T02 e RF-01/02/03/04/07: PHP e suíte PostgreSQ
 ### Atualização da tarefa 06 — 11/12/2026
 
 05 integrada em develop 01ccaf899a4745bd1d40c25edf4e359eeb7b6121, CI 48868765079 11/11, restore e Docker reexecutado. 06: RP-01/T01/T02 e RF-03/04/07, CX-RF-02/07/08/09/13, CX-RNF-01/13 PARCIAL; DDL core-v5 medido, grupo/convite/associação e testes implementados, checks finais não confirmados. Não fechar #6 ou avançar 07 antes do gate.
+
+### Evidência 06/07 — 11/12/2026
+
+06 integrada #53, develop 1e148beae42241f7bc78c9e42cc49ea1d2fe928c; 07 PARCIAL, RF-09/RNF-01/03/06, CX-RF-03/10/14/22/23, CX-RNF-01, RP-01/T01/T06. DDL e filtro PostgreSQL 50 testes/545 assertions aprovados no run 48895751479; ainda sem comprovação de todos os checks no SHA final. Não fechar #6, não promover gate alpha.

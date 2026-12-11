@@ -231,3 +231,7 @@ Tarefa 05: D01 (ADR 0013) materializada em contas ativas/inativas, papel global 
 ### Atualização da tarefa 06 — 11/12/2026
 
 CX-RF-02/07/08/09/13; CX-RNF-01/13; D01/D02; RP-01; T01/T02: implementação candidata de grupos e espaço coletivo, preservando grants diretos até 08. Não aprovar integralmente baseline ERS ou alterar IDs.
+
+### Atualização 07 — 11/12/2026
+
+CX-RF-03/10/14/22/23, CX-RNF-01, T01/T06, RP-01: persistência e organização implementadas na PR #54, links não reescritos; namespace de exportação, ACL granular e mudança de audiência ficam nos gates correspondentes. IDs e prioridades preservados.

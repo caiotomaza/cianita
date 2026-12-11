@@ -3,6 +3,7 @@
 namespace Tests\Unit;
 
 use App\Services\Backup\BackupRecoveryCandidate as Recovery;
+use App\Services\Notes\FolderNames;
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Process\Process;
@@ -118,6 +119,48 @@ class BackupRecoveryCandidateTest extends TestCase
             try {
                 Recovery::create(self::COMMIT, 17, $files, $candidate, $hash);
                 $this->fail('Estado de grupo inválido aceito.');
+            } catch (InvalidArgumentException) {
+                $this->addToAssertionCount(1);
+            }
+        }
+    }
+
+    public function test_tree_contract_and_standalone_bridge_reject_invalid_folder_edges(): void
+    {
+        [$files, $core] = self::fixture();
+        $core['migrations'] = Recovery::TREE_MIGRATIONS;
+        $core['users'] = [
+            ['id' => 1, 'is_active' => true, 'is_instance_admin' => false, 'credential_epoch' => 0],
+            ['id' => 2, 'is_active' => true, 'is_instance_admin' => false, 'credential_epoch' => 0],
+        ];
+        $core['spaces'] = [['user_id' => 1], ['user_id' => 2]];
+        $core['vaults'][0] += ['collective_space_id' => null, 'tree_version' => 2];
+        $core['notes'][0]['folder_id'] = 10;
+        $core['revisions'][0] += ['actor_id' => null, 'authorization_epoch' => null, 'request_id' => null, 'abort_reason' => null];
+        foreach (['groups', 'collective_spaces', 'group_memberships', 'group_invitations', 'group_events'] as $key) {
+            $core[$key] = [];
+        }
+        $core['folders'] = [['id' => 10, 'vault_id' => 1, 'parent_id' => null, 'name' => 'Café',
+            'name_key' => FolderNames::key('Café'), 'version' => 1, 'archived' => true]];
+        $hash = hash('sha256', 'logical');
+        $manifest = Recovery::create(self::COMMIT, 17, $files, $core, $hash);
+        $this->assertSame(7, $manifest['format_version']);
+        $bridge = new Process([PHP_BINARY, __DIR__.'/../probes/backup_contract.php']);
+        $bridge->setInput(json_encode(['commit' => self::COMMIT, 'postgres' => 17, 'entries' => $files, 'core' => $core, 'logical_sha256' => $hash, 'manifest' => $manifest], JSON_THROW_ON_ERROR));
+        $bridge->mustRun();
+        $this->assertSame("OK\n", $bridge->getOutput());
+        foreach (['cycle', 'scope', 'key', 'archive', 'missing'] as $kind) {
+            $invalid = $core;
+            match ($kind) {
+                'cycle' => $invalid['folders'][0]['parent_id'] = 10,
+                'scope' => $invalid['folders'][0]['vault_id'] = 99,
+                'key' => $invalid['folders'][0]['name_key'] = str_repeat('0', 64),
+                'archive' => $invalid['notes'][0]['archived'] = false,
+                'missing' => $invalid['notes'][0]['folder_id'] = 99,
+            };
+            try {
+                Recovery::create(self::COMMIT, 17, $files, $invalid, $hash);
+                $this->fail('Árvore inválida aceita.');
             } catch (InvalidArgumentException) {
                 $this->addToAssertionCount(1);
             }

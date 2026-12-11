@@ -20,7 +20,7 @@ class NoteController extends Controller
 
         return response()->json([
             'data' => $vault->notes()->where('version', '>=', 1)->orderBy('title')
-                ->get(['id', 'vault_id', 'title', 'version', 'updated_at']),
+                ->get(['id', 'vault_id', 'title', 'folder_id', 'version', 'updated_at']),
         ]);
     }
 

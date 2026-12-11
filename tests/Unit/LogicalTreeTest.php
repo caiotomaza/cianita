@@ -2,12 +2,23 @@
 
 namespace Tests\Unit;
 
+use App\Services\Notes\FolderNames;
 use App\Support\Experimental\Knowledge\LogicalTree;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 class LogicalTreeTest extends TestCase
 {
+    public function test_operational_key_is_nfc_and_casefolded_without_losing_display_name(): void
+    {
+        $this->assertSame('Café', FolderNames::normalize("Cafe\u{0301}"));
+        $this->assertSame(FolderNames::key('Straße'), FolderNames::key('STRASSE'));
+        $this->assertSame(FolderNames::key('CAFÉ'), FolderNames::key("Cafe\u{0301}"));
+        $this->assertNull(FolderNames::key('../x'));
+        $this->assertNull(FolderNames::key(str_repeat('é', 121)));
+        $this->assertNotSame(FolderNames::key('Cafe'), FolderNames::key('Café'));
+    }
+
     public static function segments(): array
     {
         return [

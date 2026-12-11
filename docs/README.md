@@ -82,6 +82,8 @@ A pesquisa não é especificação de requisitos, aprovação de D01–D08, obri
 - [Proteção de dados e retenção](SEGURANCA/DADOS_E_PRIVACIDADE.md).
 
 ### Decisões e atribuições
+
+- [ADR 0015 — bootstrap seguro](DECISOES/0015-bootstrap-seguro.md): configuração inicial sem sobrescrita, preflight e plataforma efetiva.
 - [ADR 0014 — Fundação visual](DECISOES/0014-fundacao-design-system.md) — decisões próprias da tarefa 00A.
 
 - [ADR 0001 — monólito modular](DECISOES/0001-monolito-modular.md) — aceita.

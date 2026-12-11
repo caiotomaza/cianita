@@ -73,3 +73,7 @@ Consulta inicial autenticada em 07/12/2026: develop `bba5af04b8ac49089982eef0c75
 ## Checkpoint — tarefa 00A
 
 Base de trabalho: `bb639a242c77171c747e8802def9372021d80e52`; PR #45 integrado e [CI pós-merge](https://github.com/caiotomaza/cianita/actions/runs/47831528564) aprovada. Branch `feat/design-system-fundacao`: tokens, componentes, painéis ajustáveis, temas, estado de edição e testes da fundação; [ADR 0014](../DECISOES/0014-fundacao-design-system.md). A aprovação desta implementação depende dos checks no SHA exato e da integração via PR. Não promover critérios integrais de acessibilidade ou homologação; leitor de tela, zoom real, jornadas completas e hardware continuam nos gates posteriores. A próxima tarefa 01 depende da integração de 00A. Nenhuma release ou instalação em host real autorizada. Consultar PR e CI para confirmar estado atual.
+
+## Checkpoint — tarefa 01 (11/12/2026)
+
+Base inicial `1bd6c9f8418987d077811ff139facdc8c2ad4ed0` (00A). Auditoria detectou seis avisos médios novos; reparo isolado #47 integrou Laravel 13.46.0 no SHA `cba13f1fdc522eb517f3806c60fa4d04cfc78d1d`, CI [pós-merge](https://github.com/caiotomaza/cianita/actions/runs/48828274286) 8/8. A tarefa 01 incorpora essa base na branch `fix/bootstrap-estrutura-segura`. Implementa [ADR 0015](../DECISOES/0015-bootstrap-seguro.md); consultar PR e CI do HEAD atual antes de classificar como integrada. Próxima tarefa 02 somente após merge e validação pós-merge. #3/#4/#9 e gate alpha permanecem; sem dados reais ou deploy.

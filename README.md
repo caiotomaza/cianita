@@ -1,6 +1,6 @@
 # Cianita
 
-**Cianita** é uma plataforma web independente e self-hosted para gestão de conhecimento pessoal e coletivo, organização de notas Markdown e acervos documentais privados, com controle de acesso, portabilidade, segurança e recuperação de dados. A aplicação está em desenvolvimento incremental; consulte o estado das funcionalidades abaixo. O projeto utiliza **Laravel 13, PHP 8.4, Vue 3, TypeScript, PostgreSQL, Redis e Docker Compose**.
+**Cianita** é uma plataforma web independente e self-hosted para gestão de conhecimento pessoal e coletivo, organização de notas Markdown e acervos documentais privados, com controle de acesso, portabilidade, segurança e recuperação de dados. A aplicação está em desenvolvimento incremental; consulte o estado das funcionalidades abaixo. O projeto utiliza **Laravel 13, PHP 8.4 (mínimo 8.4.1), Vue 3, TypeScript, PostgreSQL, Redis e Docker Compose**.
 
 > **Estado: base inicial (alpha).** O núcleo está em desenvolvimento e ainda não está pronto para guardar dados insubstituíveis. Não há rotina automática de backup/restauração; os lockfiles PHP/Node já estão versionados, mas persistência e recuperação ainda exigem homologação.
 
@@ -27,29 +27,28 @@ Para contribuir ou retomar o desenvolvimento com qualquer agente, consulte [AGEN
 
 Docker Engine com plugin Docker Compose (ou instalação equivalente compatível), conectividade para baixar imagens/dependências e uma porta local livre. O projeto não foi testado ainda em máquinas de usuários.
 
-## Primeira inicialização
+## Primeira inicialização — somente laboratório
 
-1. Copie `.env.example` para `.env` no diretório do projeto (pelo gerenciador de arquivos ou shell).
-2. Edite `.env` e configure **DB_PASSWORD** com um segredo aleatório forte. Não publique o arquivo. Se alterar a porta, alinhe `CIANITA_PORT` e `APP_URL`.
-3. Na raiz do repositório, execute:
+Em CI ou VM descartável, confirme o daemon Docker e o projeto padrão `cianita`, sem overrides `COMPOSE_*` e sem outros operadores concorrentes. O auxiliar requer Python 3 em sistema POSIX, com suporte a hard link e fsync; a aplicação roda exclusivamente no Compose. Não executar em host real nesta fase.
 
-```shell
-docker compose build
-docker compose run --rm --no-deps app php artisan key:generate --show
+```bash
+python3 scripts/bootstrap.py init &&
+docker compose build app &&
+docker compose up -d --wait db redis &&
+docker compose run --rm --no-deps app php artisan cianita:bootstrap --initial &&
+docker compose run --rm app php artisan migrate --force
 ```
 
-4. Copie a chave `base64:...` retornada para `APP_KEY` no seu `.env`. **Nunca a publique nem regenere após armazenar dados sem um plano de recuperação.**
-5. Prepare o banco e crie seu primeiro usuário (a senha é solicitada sem eco):
+Somente após sucesso de toda a sequência, provisionar conta fictícia e iniciar a aplicação:
 
-```shell
-docker compose run --rm app php artisan migrate --force
-docker compose run --rm -it app php artisan cianita:user:create seu-email@exemplo.com
+```bash
+docker compose run --rm -it app php artisan cianita:user:create exemplo@dominio.invalid
 docker compose up -d
 ```
 
-6. Acesse `http://localhost:8080` (ou a porta configurada) e entre com a conta criada.
+`init` cria `.env` somente se ausente e sem evidência de instalação anterior; gera chave e senha aleatórias sem exibi-las. Se `.env` existe, apenas valida, sem substituir bytes ou regenerar chave. `check` é somente leitura. A pré-validação inicial recusa banco ocupado ou storage/Redis incompatíveis com banco vazio. Não executa migrations; a migration acima é explícita e condicionada ao sucesso das etapas anteriores. Guardar cópia protegida da configuração fora do repositório. Não confundir chave válida em formato com comprovação de que é a chave histórica correta.
 
-A publicação da porta é restrita a `127.0.0.1` intencionalmente. Para acesso em outros dispositivos, implemente HTTPS por um proxy reverso com controle de acesso ou pela sua rede privada (ex.: Tailscale), depois configure `APP_URL` adequadamente. **Não exponha o serviço diretamente à internet nessa fase.**
+Acesse `http://localhost:8080/login`. A publicação é restrita ao loopback. Para instância existente, **não repetir a migration de instalação**: consultar [Runbook](docs/RUNBOOK.md) e [implantação/upgrade](docs/INFRAESTRUTURA/IMPLANTACAO_E_AMBIENTES.md). Não expor à internet nem utilizar dados importantes.
 
 ### Operação
 
@@ -94,17 +93,7 @@ compose.yaml                   app, banco, cache e worker
 
 ## Desenvolvimento e verificação
 
-O repositório inclui testes PHPUnit e CI para PHP 8.4 e Node 22. Um desenvolvedor com PHP, Composer e Node compatíveis pode executar:
-
-```shell
-composer install
-npm ci
-npm run typecheck
-npm run build
-php artisan test
-```
-
-Para testes PHP, configure `.env` e banco SQLite conforme `phpunit.xml`. `composer.lock` e `package-lock.json` são versionados desde a PR #11; utilize `composer install` e `npm ci`. O pinning das imagens de base não elimina todas as fontes de variação de build. Permanecem os bloqueadores de integridade e recuperação (#3 e #4).
+A CI usa PHP 8.4 (mínimo do lock 8.4.1) e Node 22 (mínimo 22.12 nessa linha). O ambiente nativo é apenas auxiliar de testes em runner/VM descartável, nunca um caminho de implantação. Os lockfiles são versionados; usar `composer install`, `composer validate --strict`, `composer check-platform-reqs` e `npm ci --engine-strict`. `composer setup` apenas chama o verificador de configuração, sem instalar dependências, gerar chaves ou migrar dados. O script Composer `dev` foi retirado. `npm run dev` permanece ferramenta de assets, não servidor de produção. Consultar [testes](docs/DESENVOLVIMENTO/TESTES_E_QUALIDADE.md). Permanecem os bloqueadores #3 e #4.
 
 ## Segurança e dados
 

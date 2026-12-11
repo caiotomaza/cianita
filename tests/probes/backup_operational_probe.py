@@ -62,7 +62,7 @@ def cli(action, project, snapshot, key, work=None, failure=False, limit=False):
                              preexec_fn=restrict if limit else None)
     result = json.loads(process.stderr if process.returncode else process.stdout)
     print(json.dumps({k: result[k] for k in ("id", "utc", "commit", "action", "result", "seconds")}
-                     | ({"phase": result["phase"], "message": result["message"]} if failure else {})),
+                     | ({"phase": result["phase"], "message": result["message"]} if result["result"] == "blocked" else {})),
           flush=True)
     check(process.returncode == int(failure) and result["result"] == ("blocked" if failure else "ok"),
           "Estado CLI inesperado.")
@@ -229,6 +229,12 @@ def capture_job():
               "Snapshot inelegível publicado.")
         # A remoção da fixture symlink altera mtime do diretório; não comparar tar bruto aqui.
         check(lab.state("source") == before[:2], "Falhas alteraram metadados originais.")
+        # Estado terminal preservado, sem ponteiro publicado e sem arquivo obrigatório.
+        lab.sql("source", """INSERT INTO notes(id,vault_id,title,version,created_at,updated_at)
+            SELECT '00000000-0000-4000-8000-000000000031',id,'Criacao abortada',0,now(),now() FROM vaults LIMIT 1;
+            INSERT INTO note_revisions(id,note_id,vault_id,operation,base_version,version,title,sha256,status,abort_reason,created_at,updated_at)
+            SELECT '00000000-0000-4000-8000-000000000032',id,vault_id,'create',0,1,'Criacao abortada',repeat('a',64),'aborted','unknown_actor',now(),now()
+            FROM notes WHERE id='00000000-0000-4000-8000-000000000031';""")
         before = original_state()
         PHASE = "capture"
         snapshot = snapshots / "snapshot"
@@ -357,11 +363,13 @@ def restore_job():
         for cookie in fixture["cookies"]:
             replay.cookies.set_cookie(http.cookiejar.Cookie(**cookie))
         replay.api("GET", "/api/vaults", expected=401)
+        check(lab.sql("target", "SELECT count(*) FROM note_revisions WHERE status=\x27aborted\x27;") == "1", "Aborto nao preservado no restore.")
         owner, viewer, revoked = [Session(base).login(*account) for account in fixture["accounts"]]
         path = fixture["path"]
         check(owner.api("GET", path)["body"] == "Segunda revisão", "Ponto recuperado divergente.")
         check(owner.api("GET", fixture["legacy"])["body"] == "legado", "Legado ausente.")
         owner.api("GET", fixture["archived"], expected=404)
+        owner.api("GET", path.rsplit("/", 1)[0] + "/00000000-0000-4000-8000-000000000031", expected=404)
         check(viewer.api("GET", path)["body"] == "Segunda revisão", "ACL viewer divergente.")
         viewer.api("PUT", path, {"title": "Não", "body": "Não", "version": 2}, expected=403)
         revoked.api("GET", path, expected=403)

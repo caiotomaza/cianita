@@ -141,3 +141,11 @@ Proposta de retenção conservadora: cópia completa autenticada mais recente e 
 O registro de schema `core-v1` vincula migrações reais e hash normalizado de pg_dump --schema-only medidos em [CI 48833890867](https://github.com/caiotomaza/cianita/actions/runs/48833890867). Não aceitar evolução automaticamente: novo handler/inventário/compatibilidade, medição limpa e teste de expansão são obrigatórios. O v2 histórico continua contrato interno; envelope v3 é restrito ao mesmo build/commit. Upgrade entre builds é outra tarefa.
 
 Referências: [PostgreSQL pg_dump](https://www.postgresql.org/docs/17/app-pgdump.html), [pg_restore](https://www.postgresql.org/docs/17/app-pgrestore.html), [OpenSSL CMS](https://docs.openssl.org/3.0/man1/openssl-cms/), [artefatos Actions](https://docs.github.com/en/rest/actions/artifacts).
+
+## Evolução do schema — tarefa 03
+
+[ADR 0017](../DECISOES/0017-journal-duravel-autorizado.md): core-v2 (migration 2026_12_11_000001), fingerprint real [CI 48842988671](https://github.com/caiotomaza/cianita/actions/runs/48842988671), contrato interno v3. Envelope v3 autenticado permanece. Origem e destino devem usar mesmo checkout; journal PREPARED bloqueia, abortado preserva metadados e qualquer arquivo como opaco, inclusive tombstone invisível de criação interrompida. Histórico confirmado e legado continuam obrigatórios. Revalidar backup/restore independente após mudança de schema; não abrir tráfego com pendências. Restore de backup de build anterior exige ambiente com o build original, sem upgrade automático.
+
+### Schema de journal restaurado (tarefa 03)
+
+Core-v2 admite os dois fingerprints exatos medidos no PostgreSQL 17 pinado, antes e após pg_restore ([CI 48845522459](https://github.com/caiotomaza/cianita/actions/runs/48845522459)). A diferença revisada é somente a forma textual dos casts na CHECK `journal_transition_check`; todo o restante do DDL normalizado é idêntico. O registro local continua sendo autoridade, e terceiro fingerprint é recusado. Ver [ADR 0017](../DECISOES/0017-journal-duravel-autorizado.md). A equivalência isolada não substitui verificação de dados, ACL, conteúdo ou restore independente.

@@ -73,3 +73,7 @@ Consulte [estrutura do repositório](DESENVOLVIMENTO/ESTRUTURA_DO_REPOSITORIO.md
 ## Recuperação operacional do núcleo
 
 O [ADR 0016](DECISOES/0016-backup-operacional.md) introduz comandos de operador Compose, sem socket no runtime, esquema explícito e autenticação do manifesto. O script host Python é auxiliar, não runtime nativo; testes antigos da ADR 0012 permanecem como regressão. Ver [backup](INFRAESTRUTURA/BACKUP_E_RESTAURACAO.md) e [qualidade](DESENVOLVIMENTO/TESTES_E_QUALIDADE.md). A CI passa de oito para dez jobs, sem dispensar os oito anteriores; #9 deve considerar os dois novos checks. Não usar evidência de laboratório como homologação de produção.
+
+## Journal operacional — tarefa 03
+
+[ADR 0017](DECISOES/0017-journal-duravel-autorizado.md): toda publicação usa vault → ator → nota → revisão; mutações de grants PostgreSQL serializam no vault e invalidam epoch. Extensão de contas/grupos/pastas deverá preservar a fronteira transacional. Não criar pendência em nome de ator implícito; preservar autoria histórica nula. Backup core-v2, testes PostgreSQL e restore independente exigidos. Ver [runbook](RUNBOOK.md).

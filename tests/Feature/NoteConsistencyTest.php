@@ -185,4 +185,84 @@ class NoteConsistencyTest extends TestCase
         $this->edit($vault, $note->id)->assertStatus(503);
         $this->assertSame('Legado intacto', Storage::disk('local')->get($note->storagePath()));
     }
+
+    public function test_idempotency_key_replays_same_creation_and_rejects_other_payload(): void
+    {
+        $user = User::factory()->create();
+        $vault = Vault::query()->create(['name' => 'Teste', 'owner_id' => $user->id]);
+        $this->actingAs($user);
+        $headers = ['Idempotency-Key' => '00000000-0000-4000-8000-000000000011'];
+        $url = '/api/vaults/'.$vault->id.'/notes';
+        $payload = ['title' => 'Unica', 'body' => 'Corpo'];
+        $id = $this->postJson($url, $payload, $headers)->assertCreated()->json('data.id');
+        $this->postJson($url, $payload, $headers)->assertCreated()->assertJsonPath('data.id', $id);
+        $this->postJson($url, ['title' => 'Outra', 'body' => 'Corpo'], $headers)->assertStatus(409);
+        $this->assertDatabaseCount('notes', 1);
+        $this->assertDatabaseCount('note_revisions', 1);
+        $this->assertSame($user->id, Note::findOrFail($id)->revision->actor_id);
+    }
+
+    public function test_revoked_actor_cannot_reconcile_and_abort_preserves_evidence(): void
+    {
+        [$vault, $id] = $this->newNote();
+        $editor = User::factory()->create();
+        $vault->members()->attach($editor->id, ['role' => 'editor']);
+        $this->actingAs($editor);
+        $this->inject('after_file_write');
+        $this->edit($vault, $id)->assertStatus(500);
+        $this->clearInjection();
+        $pending = NoteRevision::where('note_id', $id)->where('status', 'prepared')->firstOrFail();
+        $this->assertSame($editor->id, $pending->actor_id);
+        $vault->members()->detach($editor->id);
+        $this->artisan('notes:reconcile', ['--apply' => true])->assertExitCode(1);
+        $this->assertSame(1, Note::findOrFail($id)->version);
+        $this->artisan('notes:reconcile', ['--abort' => $pending->id, '--reason' => 'actor_revoked'])->assertExitCode(0);
+        $this->artisan('notes:reconcile', ['--abort' => $pending->id, '--reason' => 'actor_revoked'])->assertExitCode(0);
+        Storage::disk('local')->assertExists($pending->storagePath());
+        $this->assertSame('aborted', $pending->fresh()->status);
+        $this->actingAs(User::findOrFail($vault->owner_id));
+        $this->edit($vault, $id)->assertOk()->assertJsonPath('data.version', 2);
+        $this->assertDatabaseCount('note_revisions', 3);
+    }
+
+    public function test_reconciler_detects_corrupt_history_not_only_current_pointer(): void
+    {
+        [$vault, $id] = $this->newNote();
+        $old = Note::findOrFail($id)->revision;
+        $this->edit($vault, $id)->assertOk();
+        Storage::disk('local')->put($old->storagePath(), 'Divergente');
+        $this->artisan('notes:reconcile')->assertExitCode(1);
+        $this->getJson('/api/vaults/'.$vault->id.'/notes/'.$id)->assertOk()->assertJsonPath('data.body', 'Segundo corpo');
+    }
+
+    public function test_unknown_historical_actor_is_not_inferred_from_owner(): void
+    {
+        [$vault, $id] = $this->newNote();
+        $this->inject('after_file_write');
+        $this->edit($vault, $id)->assertStatus(500);
+        $this->clearInjection();
+        $pending = NoteRevision::where('note_id', $id)->where('status', 'prepared')->firstOrFail();
+        $pending->update(['actor_id' => null, 'authorization_epoch' => null]);
+        $this->artisan('notes:reconcile', ['--apply' => true])->assertExitCode(1);
+        $this->assertSame(1, Note::findOrFail($id)->version);
+        $this->artisan('notes:reconcile', ['--abort' => $pending->id, '--reason' => 'unknown_actor'])->assertExitCode(0);
+        $this->assertNull($pending->fresh()->actor_id);
+    }
+
+    public function test_aborted_creation_is_not_listed_or_readable(): void
+    {
+        $user = User::factory()->create();
+        $vault = Vault::query()->create(['name' => 'Teste', 'owner_id' => $user->id]);
+        $this->actingAs($user);
+        $this->inject('before_file_write');
+        $url = '/api/vaults/'.$vault->id.'/notes';
+        $this->postJson($url, ['title' => 'Pendente'])->assertStatus(500);
+        $this->clearInjection();
+        $pending = NoteRevision::where('status', 'prepared')->firstOrFail();
+        $this->artisan('notes:reconcile', ['--abort' => $pending->id, '--reason' => 'missing_content'])->assertExitCode(0);
+        $this->getJson($url)->assertOk()->assertJsonCount(0, 'data');
+        $this->getJson($url.'/'.$pending->note_id)->assertNotFound();
+        $this->assertDatabaseCount('notes', 1);
+        $this->assertDatabaseCount('note_revisions', 1);
+    }
 }

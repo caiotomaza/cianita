@@ -19,3 +19,7 @@ Snapshot autenticado e copiado em staging protegido antes de criação de destin
 ## CI e limites
 
 Conservar oito jobs históricos e acrescentar captura/restauração em dois runners, com dados sintéticos, certificado RSA efêmero gerado no destino, CMS AES-256-GCM, artefatos imutáveis do mesmo run obtidos por API autenticada, digest ZIP e prova boot/runner distintos. Nunca publicar dump em claro, credenciais reais ou chave privada; contexto sintético separado do snapshot. Limite de arquivo/falha dump/symlink/journal/schema, assinatura/APP_KEY/checksum, lock, falha parcial/reexecução e HTTP ACL/login testados conforme resultados reais. Medir segundos e divergência no ponto, não RPO/RTO físico. [GitHub artefatos](https://docs.github.com/en/rest/actions/artifacts), [OpenSSL CMS](https://docs.openssl.org/3.0/man1/openssl-cms/). Não concluir #4 integral, não autorizar release, migração legada real ou host físico. Procedimento em [backup](../INFRAESTRUTURA/BACKUP_E_RESTAURACAO.md), [Runbook](../RUNBOOK.md) e [testes](../DESENVOLVIMENTO/TESTES_E_QUALIDADE.md).
+
+## Novo esquema do journal — tarefa 03
+
+Registro core-v2 e contrato interno v3, conforme [ADR 0017](0017-journal-duravel-autorizado.md); envelope externo v3 preservado. Inventário inclui ator/epoch/chave de idempotência e motivo de aborto no estado lógico, tombstone de criação abortada e bytes opacos. PREPARED permanece inelegível. Mesmo commit/esquema exigido; não declarar compatibilidade de upgrade entre builds.

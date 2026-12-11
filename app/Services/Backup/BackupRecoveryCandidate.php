@@ -17,18 +17,23 @@ final class BackupRecoveryCandidate
         '2026_11_15_000002_create_note_revisions',
     ];
 
+    public const JOURNAL_MIGRATIONS = [...self::MIGRATIONS, '2026_12_11_000001_harden_note_journal'];
+
     public static function create(string $commit, int $postgresMajor, array $entries, array $core, string $logicalHash): array
     {
         $inventory = BackupManifest::create($commit, $postgresMajor, $entries);
         self::require(preg_match('/\A[0-9a-f]{64}\z/', $logicalHash) === 1);
-        $types = self::validateCore($inventory['entries'], $core);
+        $migrations = $core['migrations'] ?? null;
+        self::require(in_array($migrations, [self::MIGRATIONS, self::JOURNAL_MIGRATIONS], true));
+        $journal = $migrations === self::JOURNAL_MIGRATIONS;
+        $types = self::validateCore($inventory['entries'], $core, $journal);
 
         return [
-            'format_version' => 2,
+            'format_version' => $journal ? 3 : 2,
             'state' => 'complete',
             'inventory' => $inventory,
             'logical_sha256' => $logicalHash,
-            'migrations' => self::MIGRATIONS,
+            'migrations' => $migrations,
             'types' => $types,
         ];
     }
@@ -39,9 +44,9 @@ final class BackupRecoveryCandidate
     }
 
     /** Valida o modelo efetivamente persistido, sem inferir grupos ou ACL futura. */
-    private static function validateCore(array $entries, array $core): array
+    private static function validateCore(array $entries, array $core, bool $journal): array
     {
-        self::require(count($core) === 6 && ($core['migrations'] ?? null) === self::MIGRATIONS);
+        self::require(count($core) === 6);
         $users = self::index($core['users'] ?? null);
         $vaults = self::index($core['vaults'] ?? null);
         $notes = self::index($core['notes'] ?? null);
@@ -67,11 +72,43 @@ final class BackupRecoveryCandidate
         }
         $latest = [];
         $versions = [];
+        $aborted = [];
+        $requests = [];
         foreach ($revisions as $revision) {
             $noteId = $revision['note_id'] ?? null;
             self::require(is_string($noteId) && isset($notes[$noteId]));
             $note = $notes[$noteId];
             $path = 'private/'.JournalInspection::revisionPath($revision['vault_id'], $noteId, $revision['id']);
+            if ($journal) {
+                self::require($revision['vault_id'] === $note['vault_id'] && array_key_exists('actor_id', $revision)
+                    && array_key_exists('authorization_epoch', $revision) && array_key_exists('request_id', $revision)
+                    && array_key_exists('abort_reason', $revision));
+                $actor = $revision['actor_id'];
+                $epoch = $revision['authorization_epoch'];
+                $request = $revision['request_id'];
+                self::require(($actor === null && $epoch === null && $request === null)
+                    || (is_int($actor) && isset($users[$actor]) && is_int($epoch) && $epoch >= 0));
+                if ($request !== null) {
+                    self::require(is_string($request) && preg_match('/\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\z/', $request) === 1);
+                    $requestKey = $revision['vault_id'].':'.$actor.':'.$request;
+                    self::require(! isset($requests[$requestKey]));
+                    $requests[$requestKey] = true;
+                }
+                if (($revision['status'] ?? null) === 'aborted') {
+                    self::require(in_array($revision['abort_reason'], ['operator_discard', 'actor_revoked', 'missing_content', 'unknown_actor', 'divergent_content'], true)
+                        && $note['revision_id'] !== $revision['id']
+                        && is_int($revision['base_version']) && $revision['base_version'] >= 0
+                        && $revision['version'] === $revision['base_version'] + 1
+                        && (($revision['operation'] === 'create' && $revision['base_version'] === 0)
+                            || ($revision['operation'] === 'update' && $revision['base_version'] >= 1))
+                        && is_string($revision['sha256']) && preg_match('/\A[0-9a-f]{64}\z/', $revision['sha256']) === 1);
+                    // Conteúdo abortado pode faltar ou divergir: preservar como opaco, nunca publicar.
+                    $aborted[$noteId] = true;
+
+                    continue;
+                }
+                self::require($revision['abort_reason'] === null);
+            }
             self::require(isset($files[$path]) && ($revision['status'] ?? null) === 'committed');
             $hash = $files[$path]['sha256'];
             self::require(in_array(JournalInspection::inspect($note, $revision, $hash), ['current_verified', 'historical_verified'], true));
@@ -88,8 +125,13 @@ final class BackupRecoveryCandidate
             $id = $note['id'];
             $vault = $note['vault_id'] ?? null;
             self::require(is_string($id) && preg_match('/\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\z/', $id) === 1
-                && is_int($vault) && isset($vaults[$vault]) && is_int($note['version'] ?? null) && $note['version'] > 0
+                && is_int($vault) && isset($vaults[$vault]) && is_int($note['version'] ?? null) && $note['version'] >= ($journal ? 0 : 1)
                 && $note['version'] <= 2147483647 && is_bool($note['archived'] ?? null) && array_key_exists('revision_id', $note));
+            if ($journal && $note['version'] === 0) {
+                self::require($note['revision_id'] === null && ! $note['archived'] && ! isset($latest[$id]) && isset($aborted[$id]));
+
+                continue;
+            }
             if ($note['revision_id'] === null) {
                 self::require(! isset($latest[$id]) && isset($files['private/vaults/'.$vault.'/notes/'.$id.'.md']));
                 $types['legacy']++;

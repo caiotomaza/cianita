@@ -56,7 +56,10 @@ const dirty = computed(() => currentNote.value !== null &&
 
 const status = computed(() => workspaceStatus(busy.value, error.value, dirty.value, suspendedDraft.value, message.value));
 
-async function api<T>(url: string, method = 'GET', payload?: unknown): Promise<T> {
+let pendingCreate: { vault: number; title: string; key: string } | null = null;
+let pendingSave: { vault: number; note: string; version: number; title: string; body: string; key: string } | null = null;
+
+async function api<T>(url: string, method = 'GET', payload?: unknown, operationKey?: string): Promise<T> {
     const response = await fetch(url, {
         method,
         credentials: 'same-origin',
@@ -65,6 +68,7 @@ async function api<T>(url: string, method = 'GET', payload?: unknown): Promise<T
         headers: {
             Accept: 'application/json',
             'X-CSRF-TOKEN': csrfToken,
+            ...(operationKey ? { 'Idempotency-Key': operationKey } : {}),
             ...(payload !== undefined ? { 'Content-Type': 'application/json' } : {}),
         },
         body: payload === undefined ? undefined : JSON.stringify(payload),
@@ -96,6 +100,8 @@ function clearContext(): void {
 function reportFailure(reason: unknown): void {
     if (requestLifetime.signal.aborted) return;
     if (reason instanceof ApiFailure && isAccessLoss(reason.status)) {
+        pendingCreate = null;
+        pendingSave = null;
         const state = deniedEditor(dirty.value || suspendedDraft.value, draftTitle.value, draftBody.value);
         // Nunca mostrar ou enviar conteúdo após uma negação observada.
         currentVaultId.value = null;
@@ -214,15 +220,22 @@ async function createVault(): Promise<void> {
 
 async function createNote(): Promise<void> {
     if (busy.value || currentVaultId.value === null || !canEdit.value || !canDiscard()) return;
-    const title = window.prompt('Título da nova nota:')?.trim();
+    const vault = currentVaultId.value;
+    const title = window.prompt('Título da nova nota:', pendingCreate?.vault === vault ? pendingCreate.title : '')?.trim();
     if (!title) return;
+    if (pendingCreate && (pendingCreate.vault !== vault || pendingCreate.title !== title)
+        && !window.confirm('Uma criação anterior não foi confirmada. Verifique o cofre antes de iniciar outra operação. Continuar?')) return;
+    if (!pendingCreate || pendingCreate.vault !== vault || pendingCreate.title !== title) {
+        pendingCreate = { vault, title, key: crypto.randomUUID() };
+    }
     busy.value = true;
     error.value = '';
     try {
-        const result = await api<Envelope<NoteSummary>>('/api/vaults/' + currentVaultId.value + '/notes', 'POST', {
+        const result = await api<Envelope<NoteSummary>>('/api/vaults/' + vault + '/notes', 'POST', {
             title, body: '',
-        });
-        notes.value.push(result.data);
+        }, pendingCreate.key);
+        pendingCreate = null;
+        if (!notes.value.some((note) => note.id === result.data.id)) notes.value.push(result.data);
         notes.value.sort((a, b) => a.title.localeCompare(b.title));
         await openNote(result.data.id);
         message.value = 'Nota criada';
@@ -237,6 +250,11 @@ async function saveNote(): Promise<void> {
     if (busy.value || !currentNote.value || currentVaultId.value === null || !canEdit.value) return;
     const title = draftTitle.value.trim();
     if (!title) { error.value = 'O título não pode ficar vazio.'; return; }
+    const candidate = { vault: currentVaultId.value, note: currentNote.value.id, version: currentNote.value.version, title, body: draftBody.value };
+    if (!pendingSave || pendingSave.vault !== candidate.vault || pendingSave.note !== candidate.note
+        || pendingSave.version !== candidate.version || pendingSave.title !== title || pendingSave.body !== candidate.body) {
+        pendingSave = { ...candidate, key: crypto.randomUUID() };
+    }
     busy.value = true;
     error.value = '';
     try {
@@ -244,7 +262,9 @@ async function saveNote(): Promise<void> {
             '/api/vaults/' + currentVaultId.value + '/notes/' + currentNote.value.id,
             'PUT',
             { title, body: draftBody.value, version: currentNote.value.version },
+            pendingSave.key,
         );
+        pendingSave = null;
         currentNote.value = { ...result.data, body: draftBody.value };
         draftTitle.value = result.data.title;
         notes.value = notes.value.map((note) => note.id === result.data.id ? result.data : note);

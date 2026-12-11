@@ -157,7 +157,7 @@ def state(kind):
         'notes',(SELECT COALESCE(json_agg(t ORDER BY id),'[]'::json)
           FROM (SELECT id,vault_id,version,revision_id,deleted_at IS NOT NULL AS archived FROM notes) t),
         'revisions',(SELECT COALESCE(json_agg(t ORDER BY id),'[]'::json)
-          FROM (SELECT id,note_id,vault_id,version,base_version,operation,status,sha256 FROM note_revisions) t));"""))
+          FROM (SELECT id,note_id,vault_id,version,base_version,operation,status,sha256,actor_id,authorization_epoch,request_id,abort_reason FROM note_revisions) t));"""))
     return core, digest.hexdigest()
 
 

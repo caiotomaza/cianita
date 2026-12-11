@@ -135,3 +135,7 @@ Grafo e outline são derivados reconstruíveis da nota ativa/versão/hash e snap
 ## Conciliação de direção (tarefa 00)
 
 [ADR 0013](../DECISOES/0013-baseline-e-politica-alpha.md) decide D01/D02 quanto a espaços únicos, preservação de IDs/titularidade e ACL aditiva. As propostas de tabelas, migrações, chaves, constraints e algoritmos acima ainda não representam schema implantado; validação e migração segura continuam nas tarefas 05–09. D04/D05 mantêm parâmetros e retenção pendentes.
+
+## Journal operacional — tarefa 03
+
+Migration incremental `2026_12_11_000001_harden_note_journal`: vault.authorization_epoch (incrementada por mutação de grant/titularidade no PostgreSQL), note_revisions.actor_id (FK restritiva, NULL para legado desconhecido), authorization_epoch, request_id opcional UUID único no escopo vault/actor, abort_reason enumerado. Índice parcial de PREPARED por nota e versão committed única, FKs compostas entre nota/revisão/cofre, checks de sequência, estado e hash. ABORTED terminal preserva metadados e bytes sem publicar; criação abortada versão 0 invisível. `notes.revision_id` continua ponteiro do conteúdo confirmado; versão lógica inclui archive/restore. Sem backfill de autoria. Ver [ADR 0017](../DECISOES/0017-journal-duravel-autorizado.md).

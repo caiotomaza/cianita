@@ -206,7 +206,7 @@ def verify_manifest(root, key, app_key, commit, schema):
             "APP_KEY não corresponde ao ponto de recuperação.")
     entries, directories = inventory(root)
     contract = manifest["contract"]
-    require(isinstance(contract, dict) and contract.get("format_version") == 2
+    require(isinstance(contract, dict) and contract.get("format_version") == schema["contract_version"]
             and contract.get("state") == "complete"
             and isinstance(contract.get("inventory"), dict)
             and contract["inventory"].get("source_commit") == commit

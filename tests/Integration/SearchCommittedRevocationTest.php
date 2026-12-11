@@ -30,7 +30,7 @@ class SearchCommittedRevocationTest extends TestCase
             $actor = User::factory()->create();
             $vault = Vault::query()->create(['name' => 'Fixture revogação', 'owner_id' => $owner->id]);
             $vault->members()->attach($actor->id, ['role' => 'viewer']);
-            $note = $storage->write($vault, null, 'Café revogação', 'Café sintético');
+            $note = $storage->write($vault, null, 'Café revogação', 'Café sintético', null, $owner);
 
             return [$owner, $actor, $vault, $note];
         });

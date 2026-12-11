@@ -26,7 +26,8 @@ final class ReadinessCommand extends Command
                     }
                 }
 
-                return true;
+                return $schema->hasColumns('note_revisions', ['actor_id', 'authorization_epoch', 'request_id', 'abort_reason'])
+                    && $schema->hasColumn('vaults', 'authorization_epoch');
             },
             static fn (): bool => Readiness::redisPong(Redis::connection()->ping()),
             static function (): bool {

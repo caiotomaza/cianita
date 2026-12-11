@@ -12,6 +12,7 @@ use App\Models\User;
 use App\Models\Vault;
 use App\Services\Notes\NoteWriteService;
 use Illuminate\Contracts\Console\Kernel;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpKernel\Exception\HttpException;
@@ -84,7 +85,7 @@ function testNewNoteCut(): void
 {
     [$vault, $writer] = fixture('create');
     killedAt('after_file_write', static function (NoteWriteService $writer) use ($vault): void {
-        $writer->write($vault, null, 'Criada no ensaio', 'Corpo sintético de criação');
+        $writer->write($vault, null, 'Criada no ensaio', 'Corpo sintético de criação', null, User::findOrFail($vault->owner_id));
     });
 
     $note = Note::query()->where('vault_id', $vault->getKey())->firstOrFail();
@@ -100,14 +101,14 @@ function testNewNoteCut(): void
 function testUpdateCut(string $point): void
 {
     [$vault, $writer] = fixture($point);
-    $note = $writer->write($vault, null, 'Original', 'Corpo sintético original');
+    $note = $writer->write($vault, null, 'Original', 'Corpo sintético original', null, User::findOrFail($vault->owner_id));
     $oldPath = $note->revision->storagePath();
     $id = $note->getKey();
 
     killedAt($point, static function (NoteWriteService $writer) use ($vault, $id): void {
         $writer->write(
             $vault, Note::findOrFail($id),
-            'Atualizada', 'Corpo sintético atualizado', 1,
+            'Atualizada', 'Corpo sintético atualizado', 1, User::findOrFail($vault->owner_id),
         );
     });
 
@@ -154,7 +155,7 @@ function testUpdateCut(string $point): void
 function testConcurrentEditors(): void
 {
     [$vault, $writer] = fixture('two-editors');
-    $note = $writer->write($vault, null, 'Original', 'Versão inicial concorrente');
+    $note = $writer->write($vault, null, 'Original', 'Versão inicial concorrente', null, User::findOrFail($vault->owner_id));
     $id = $note->getKey();
 
     DB::disconnect('pgsql');
@@ -177,7 +178,7 @@ function testConcurrentEditors(): void
             try {
                 (new NoteWriteService)->write(
                     $vault, Note::findOrFail($id),
-                    'Editor '.$editor, 'Corpo sintético do editor '.$editor, 1,
+                    'Editor '.$editor, 'Corpo sintético do editor '.$editor, 1, User::findOrFail($vault->owner_id),
                 );
                 exit(0);
             } catch (HttpException $error) {
@@ -225,11 +226,143 @@ function testConcurrentEditors(): void
     );
 }
 
-testNewNoteCut();
-testUpdateCut('after_file_write');
-testUpdateCut('before_commit');
-testUpdateCut('after_commit');
-testUpdateCut('before_file_write');
-testConcurrentEditors();
+function testRevocationBetweenPrepareAndPublication(): void
+{
+    [$vault, $writer] = fixture('revocation');
+    $owner = User::findOrFail($vault->owner_id);
+    $actor = User::factory()->create();
+    $vault->members()->attach($actor->id, ['role' => 'editor']);
+    $note = $writer->write($vault, null, 'Original', 'Anterior', null, $owner);
+    // Outra conexão/processo confirma revoke/regrant após PREPARED.
+    DB::disconnect('pgsql');
+    $pid = pcntl_fork();
+    requireState($pid !== -1, 'revocation fork');
+    if ($pid === 0) {
+        DB::purge('pgsql');
+        try {
+            (new NoteWriteService(static function (string $event): void {
+                if ($event === 'after_prepare') {
+                    posix_kill(getmypid(), SIGKILL);
+                }
+            }))->write($vault, Note::findOrFail($note->id), 'Tentativa', 'Nao publicar', 1, $actor);
+            exit(43);
+        } catch (Throwable $error) {
+            exit(44);
+        }
+    }
+    requireState(pcntl_waitpid($pid, $status) === $pid && pcntl_wifsignaled($status), 'prepared interrompido');
+    DB::purge('pgsql');
+    $pending = NoteRevision::query()->where('note_id', $note->id)->where('status', 'prepared')->firstOrFail();
+    $vault->members()->detach($actor->id);
+    $vault->members()->attach($actor->id, ['role' => 'editor']);
+    try {
+        $writer->finalize($pending);
+        throw new RuntimeException('Grant novo reativou operacao antiga.');
+    } catch (HttpException $error) {
+        requireState($error->getStatusCode() === 409, 'epoch invalida prepared');
+    }
+    $writer->abortPrepared($pending, 'actor_revoked');
+    $writer->abortPrepared($pending, 'actor_revoked');
+    requireState($writer->read(Note::findOrFail($note->id)) === 'Anterior', 'conteudo anterior preservado');
+    $writer->write($vault, Note::findOrFail($note->id), 'Novo', 'Autorizado', 1, $actor);
+    requireState(Note::findOrFail($note->id)->version === 2, 'aborto desbloqueia nova edicao');
+}
 
-fwrite(STDOUT, "APROVADO: SIGKILL real em criacao, escrita, pre-commit, pos-commit, objeto ausente, dois editores reais e reconciliacao repetida.\n");
+function testRevocationLockDuringPublication(): void
+{
+    [$vault, $writer] = fixture('lock-revocation');
+    $owner = User::findOrFail($vault->owner_id);
+    $actor = User::factory()->create();
+    $vault->members()->attach($actor->id, ['role' => 'editor']);
+    $note = $writer->write($vault, null, 'Original', 'Anterior', null, $owner);
+    config(['database.connections.journal_second' => config('database.connections.pgsql')]);
+    $second = DB::connection('journal_second');
+    $second->statement("SET lock_timeout = '300ms'");
+    $blocked = false;
+    $contended = new NoteWriteService(static function (string $point) use ($second, $vault, $actor, &$blocked): void {
+        if ($point !== 'after_file_write') {
+            return;
+        }
+        try {
+            $second->table('vault_user')->where('vault_id', $vault->id)->where('user_id', $actor->id)->delete();
+        } catch (QueryException $error) {
+            requireState($error->getCode() === '55P03', 'revogacao concorrente bloqueada');
+            $blocked = true;
+        }
+    });
+    $contended->write($vault, $note, 'Publicada', 'Antes da revogacao', 1, $actor);
+    requireState($blocked, 'lock de vault protege publicacao');
+    requireState($second->table('vault_user')->where('vault_id', $vault->id)->where('user_id', $actor->id)->delete() === 1, 'revogacao confirma depois da publicacao');
+    try {
+        $writer->write($vault, Note::findOrFail($note->id), 'Negada', 'Nao publicar', 2, $actor);
+        throw new RuntimeException('Ator revogado escreveu.');
+    } catch (HttpException $error) {
+        requireState($error->getStatusCode() === 403, 'escrita revogada negada');
+    }
+    requireState($writer->read(Note::findOrFail($note->id)) === 'Antes da revogacao', 'publicacao linearizavel');
+    DB::purge('journal_second');
+}
+
+function testJournalDatabaseConstraints(): void
+{
+    [$vault, $writer] = fixture('constraints');
+    [$other] = fixture('other-constraints');
+    $note = $writer->write($vault, null, 'Nota', 'Original', null, User::findOrFail($vault->owner_id));
+    $foreign = $writer->write($other, null, 'Outra', 'Outra', null, User::findOrFail($other->owner_id));
+    foreach ([
+        [static fn () => DB::table('notes')->where('id', $foreign->id)->update(['revision_id' => $note->revision_id]), '23503'],
+        [static fn () => DB::table('note_revisions')->where('id', $note->revision_id)->update(['vault_id' => $other->id]), '23503'],
+        [static fn () => DB::table('note_revisions')->where('id', $note->revision_id)->update(['status' => 'unknown']), '23514'],
+        [static fn () => DB::table('note_revisions')->where('id', $note->revision_id)->update(['version' => 999]), '23514'],
+    ] as [$operation, $expected]) {
+        try {
+            $operation();
+            throw new RuntimeException('Constraint PostgreSQL nao bloqueou alteracao.');
+        } catch (QueryException $error) {
+            requireState($error->getCode() === $expected, 'constraint SQLSTATE');
+        }
+    }
+    $row = (array) DB::table('note_revisions')->where('id', $note->revision_id)->first();
+    $row['id'] = '00000000-0000-4000-8000-000000000071';
+    try {
+        DB::table('note_revisions')->insert($row);
+        throw new RuntimeException('Versao duplicada aceita.');
+    } catch (QueryException $error) {
+        requireState($error->getCode() === '23505', 'unicidade committed');
+    }
+    $row['id'] = '00000000-0000-4000-8000-000000000072';
+    $row['status'] = 'prepared';
+    $row['operation'] = 'update';
+    $row['base_version'] = 1;
+    $row['version'] = 2;
+    DB::table('note_revisions')->insert($row);
+    $row['id'] = '00000000-0000-4000-8000-000000000073';
+    try {
+        DB::table('note_revisions')->insert($row);
+        throw new RuntimeException('PREPARED duplicado aceito.');
+    } catch (QueryException $error) {
+        requireState($error->getCode() === '23505', 'unicidade prepared');
+    }
+    $writer->abortPrepared(NoteRevision::findOrFail('00000000-0000-4000-8000-000000000072'), 'missing_content');
+    requireState($writer->read(Note::findOrFail($note->id)) === 'Original', 'constraints preservam versao anterior');
+}
+
+try {
+    testNewNoteCut();
+    testUpdateCut('after_file_write');
+    testUpdateCut('before_commit');
+    testUpdateCut('after_commit');
+    testUpdateCut('before_file_write');
+    testConcurrentEditors();
+    testRevocationBetweenPrepareAndPublication();
+    testRevocationLockDuringPublication();
+    testJournalDatabaseConstraints();
+
+    fwrite(STDOUT, "APROVADO: SIGKILL real em criacao, escrita, pre-commit, pos-commit, objeto ausente, dois editores reais, revoke/regrant, constraints PG e reconciliacao repetida.\n");
+    exit(0);
+} catch (Throwable $error) {
+    // O handler global Laravel pode imprimir a exceção sem exit code não-zero.
+    // Não deixar uma invariante violada parecer aprovada, nem imprimir SQL.
+    fwrite(STDERR, "FALHA: invariante do ensaio de journal nao confirmada.\n");
+    exit(1);
+}

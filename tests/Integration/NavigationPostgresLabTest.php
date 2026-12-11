@@ -34,9 +34,9 @@ class NavigationPostgresLabTest extends TestCase
             $vault = Vault::query()->create(['name' => 'Fixture navegação', 'owner_id' => $owner->id]);
             $other = Vault::query()->create(['name' => 'Fixture isolada', 'owner_id' => $outsider->id]);
             $vault->members()->attach($reader->id, ['role' => 'viewer']);
-            $a = $storage->write($vault, null, 'Origem', "# Início\n[[Destino]] [[Privada]]");
-            $b = $storage->write($vault, null, 'Destino', "## Detalhe\n[[Origem]]");
-            $hidden = $storage->write($other, null, 'Privada', "# Segredo sintético\n[[Origem]]");
+            $a = $storage->write($vault, null, 'Origem', "# Início\n[[Destino]] [[Privada]]", null, $owner);
+            $b = $storage->write($vault, null, 'Destino', "## Detalhe\n[[Origem]]", null, $owner);
+            $hidden = $storage->write($other, null, 'Privada', "# Segredo sintético\n[[Origem]]", null, $outsider);
 
             return [$owner, $reader, $outsider, $vault, $other, $a, $b, $hidden];
         });

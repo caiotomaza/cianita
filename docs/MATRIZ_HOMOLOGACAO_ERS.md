@@ -134,3 +134,7 @@ RNF-03/04/05/10/11, CX-RNF-02/03/04/06/11 e T04/T09: [ADR 0015](DECISOES/0015-bo
 ## Evidência complementar — tarefa 02
 
 RF-13, RNF-03/07/10, CX-RNF-09/10/11, T04/T07/T09: comandos operacionais e guard de captura/restore do núcleo, manifesto HMAC e schema registrado, ensaio de falhas e restore entre runners (ADR 0016). Status de verificação condicionado ao SHA e logs dos dez jobs; preservar PARCIAL enquanto faltar evidência crítica. Não confundir ponto recuperado sintético com RPO/RTO físico, nem mesmo commit com upgrade entre builds. #4 permanece para acervo ampliado, política de retenção, destino físico e homologação.
+
+## Evidência complementar — tarefa 03
+
+RF-04/05, RNF-01/02/03/10, CX-RF-13/20, CX-RNF-01/03/07/11, T01–T04/T07: [ADR 0017](DECISOES/0017-journal-duravel-autorizado.md), publicação durável local, serialização/epoch, autoria, idempotência, constraints, resolução e restore core-v2. Classificações permanecem PARCIAL enquanto faltar migração legada, durabilidade física, ACL ampliada ou gates integrais. Evidência depende dos resultados do SHA real.

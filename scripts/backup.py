@@ -18,7 +18,7 @@ import time
 from backup_format import (BackupError, copy_snapshot, create_manifest, create_tar, inventory,
                            private_directory, publish, read_secret, require, save, unpack_private,
                            verify_manifest)
-from backup_schema import migration_digest, schema_digest, select_schema
+from backup_schema import migration_digest, schema_digest, schema_matches, select_schema
 from bootstrap import BootstrapError, read_key, validate_config
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -37,7 +37,7 @@ CORE_QUERY = """SELECT json_build_object(
     'notes',(SELECT COALESCE(json_agg(t ORDER BY id),'[]'::json)
       FROM (SELECT id,vault_id,version,revision_id,deleted_at IS NOT NULL AS archived FROM notes) t),
     'revisions',(SELECT COALESCE(json_agg(t ORDER BY id),'[]'::json)
-      FROM (SELECT id,note_id,vault_id,version,base_version,operation,status,sha256 FROM note_revisions) t));"""
+      FROM (SELECT id,note_id,vault_id,version,base_version,operation,status,sha256,actor_id,authorization_epoch,request_id,abort_reason FROM note_revisions) t));"""
 
 
 def phase(name):
@@ -253,13 +253,13 @@ class Instance:
     def schema(self, expected):
         require(self.sql("SHOW server_version_num;").startswith("17"), "Major PostgreSQL incompatível.")
         actual = schema_digest(self.pg("pg_dump", "--schema-only --no-owner --no-privileges"))
-        require(actual == expected["schema_sha256"], "Esquema PostgreSQL não suportado.")
+        require(schema_matches(actual, expected), "Esquema PostgreSQL não suportado.")
 
     def state(self, schema):
         self.assert_quiescent()
         self.schema(schema)
         tables = self.sql("SELECT tablename FROM pg_tables WHERE schemaname='public' ORDER BY tablename;").splitlines()
-        require(schema["contract_version"] == 2 and set(tables) == TABLES,
+        require(schema["contract_version"] == 3 and set(tables) == TABLES,
                 "Inventário de tabelas sem contrato suportado.")
         require(self.sql("SELECT count(*) FROM jobs;") == "0", "Fila PostgreSQL não drenada.")
         digest = hashlib.sha256()

@@ -85,3 +85,7 @@ O operador confiável usa `plan-legacy` e `apply-legacy` conforme [backup](INFRA
 ## Identidade operacional
 
 Referência: ADR 0004, ADR 0013 (D01), matriz de acesso e Runbook. A tarefa 05 introduz `Services/Identity/AccountService`, policies, FormRequests e telas administrativas separadas. Revalide estado e geração da credencial em qualquer nova superfície e sob lock em publicação; administração global nunca substitui autorização de cofre. Use a mesma ordem de locks de identidade/cofre/conta, não introduza exclusão física ou caminho paralelo de autenticação. A FK/trigger e o contrato de backup são parte do modelo, não apenas UI. Gate de integração depende de evidência no SHA correspondente.
+
+## Engenharia de grupos (06)
+
+`GroupService`, `KnowledgeGroupPolicy`, `GroupRequest` e `GroupController` compartilham regras entre UI/API. Locks de identidade (advisory 2147439121) serializam conta/sucessão/convites; constraints PG diferidas garantem espaço/titular/contas ativas. Nunca adicionar bypass em VaultPolicy/JournalAuthorization por papel de grupo. Associação não é ACL. Mudança de esquema exige contrato e ensaios de recuperação; ver ADR 0004, Runbook e matriz.

@@ -52,3 +52,7 @@ Tarefa 04: `app/Services/Notes/LegacyMigrationService.php` publica baselines sob
 ### Atualização da tarefa 05 — 11/12/2026
 
 05: app/Services/Identity/AccountService.php centraliza identidade; app/Models/PersonalSpace.php, RequireActiveAccount, UserPolicy e FormRequests/Controllers de contas/transferência; telas em resources/views/admin e resources/views/vaults; navegação Vue existente; tests/Feature/AccountIdentityTest.php e probes atualizados. Migrations e backup schema versionados.
+
+### Atualização da tarefa 06 — 11/12/2026
+
+app/Services/Identity/GroupService.php centraliza transações e auditoria; KnowledgeGroup, KnowledgeGroupPolicy, GroupRequest, GroupController, resources/views/groups/index.blade.php e entrada Vue; GroupRecoveryContract valida novo schema. Testes Feature GroupOperationsTest, Integration GroupOwnershipPostgresTest, probes e browser. Não criar ACL paralela.

@@ -63,3 +63,7 @@ R-01/R-02: marcador persistente, checkpoint HMAC, transação de lote, digest no
 ## Tarefa 05 — identidade
 
 A separação admin/cofre e revogação por geração mitigam escalada e reuso de sessão. Permanecem riscos de operador local comprometido, canal de entrega de credencial inadequado, serialização administrativa de muitos cofres e titular sem editor elegível; procedimento seguro, recusa padrão e escopo de pequenos grupos reduzem exposição. A ausência de MFA/recuperação pública é explícita; tarefa 20 permanece. Restore, navegação real e regressões PostgreSQL são gates da mudança de schema; indisponibilidade de infraestrutura de CI não comprova segurança. Não fechar #6 nem liberar produção.
+
+## Grupos (06)
+
+Mitigações: titular único, lock compartilhado, constraints diferidas, expiração inclusiva, estado terminal, auditoria, negação padrão e conteúdo independente. Riscos residuais: serialização ampla em grupos numerosos, titular indisponível sem sucessor, expiração materializada por operações (sem job periódico), associação sem ACL pode gerar expectativa incorreta; UI explicita limite. D02/08 e jornadas futuras permanecem. Root/operador é fronteira de confiança; não prometer revogação de resposta em voo. Gate de alpha e físico não concluídos.

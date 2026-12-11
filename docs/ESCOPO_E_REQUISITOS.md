@@ -128,3 +128,7 @@ Evolução tarefa 04: baseline legada sem edição fictícia, migração supervi
 ### Atualização da tarefa 05 — 11/12/2026
 
 Tarefa 05: RF-01/02/03/04/07, RNF-01/02/08 — identidade, administração e espaço pessoal implementados na branch; validação integral pendente. Não estende grupos/ACL nem MFA.
+
+### Atualização da tarefa 06 — 11/12/2026
+
+RF-03/04/07; RNF-01/02: grupos privados, espaço coletivo 1:1, convites, papéis, sucessão, revogação e associação direta implementados na branch; validação final pendente. Sem ACL herdada ou autorização implícita; IDs e prioridades preservados.

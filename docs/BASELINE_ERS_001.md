@@ -227,3 +227,7 @@ A [ADR 0014](DECISOES/0014-fundacao-design-system.md) formaliza o Design System 
 ### Atualização da tarefa 05 — 11/12/2026
 
 Tarefa 05: D01 (ADR 0013) materializada em contas ativas/inativas, papel global explícito, espaço pessoal único e transferência restrita. CX-RF-01/04/05/06/09 e CX-RNF-01/02/03/13: implementação candidata; T01/T02 e RP-01 ainda sujeitos à evidência integral. IDs/prioridades preservados.
+
+### Atualização da tarefa 06 — 11/12/2026
+
+CX-RF-02/07/08/09/13; CX-RNF-01/13; D01/D02; RP-01; T01/T02: implementação candidata de grupos e espaço coletivo, preservando grants diretos até 08. Não aprovar integralmente baseline ERS ou alterar IDs.

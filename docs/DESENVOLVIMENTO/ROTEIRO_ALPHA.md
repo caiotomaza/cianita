@@ -89,3 +89,7 @@ Checkpoint tarefa 04: PR #51 implementa aplicação e validações; confirmar CI
 ### Atualização da tarefa 05 — 11/12/2026
 
 05: código, schema, UI, recuperação administrativa local, transferência e backup core-v4 implementados na PR #52; gate integral pendente. Tarefa 06 não iniciada.
+
+### Atualização da tarefa 06 — 11/12/2026
+
+05 integrada (#52, CI 48868765079 11/11). 06 em PR #53, implementação candidata de owner único, convites, UI/API, associação e backup core-v5; validação integral pendente. 07 não iniciada.

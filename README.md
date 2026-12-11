@@ -127,3 +127,7 @@ Consulte o [procedimento de backup e migração](docs/INFRAESTRUTURA/BACKUP_E_RE
 ### Identidade e administração (tarefa 05, em validação)
 
 O administrador é concedido explicitamente pelo operador local, sem leitura implícita de cofres. A interface administrativa é separada do workspace. Consulte o [Runbook](docs/RUNBOOK.md) para provisionamento e recuperação administrativa; não há cadastro público ou MFA nesta etapa. Uso em host real ainda bloqueado.
+
+### Atualização da tarefa 06 — 11/12/2026
+
+Implementação candidata permite grupos privados, convite a conta existente, gestão restrita e espaço coletivo. Associação de cofre não concede leitura por papel de grupo: grants diretos continuam em vigor. Ver [guia](docs/GUIA_DO_USUARIO.md) e [ADR 0004](docs/DECISOES/0004-identidade-e-espacos.md). Não é release nem produção.

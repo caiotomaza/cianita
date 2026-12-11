@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AccountAdminController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\GroupController;
 use App\Http\Controllers\NoteController;
 use App\Http\Controllers\VaultController;
 use App\Http\Controllers\VaultTransferController;
@@ -26,6 +27,14 @@ Route::middleware(['auth', RequireActiveAccount::class])->group(function (): voi
     Route::post('/vaults/{vault}/transfer', [VaultTransferController::class, 'store'])
         ->middleware([PreventPrivateResponseCaching::class, 'throttle:5,1'])->name('vaults.transfer.store');
 
+    Route::prefix('groups')->middleware([PreventPrivateResponseCaching::class, 'throttle:60,1'])->group(function (): void {
+        Route::get('/', [GroupController::class, 'index'])->name('groups.index');
+        Route::post('/', [GroupController::class, 'store'])->name('groups.store');
+        Route::get('/{group}', [GroupController::class, 'show'])->whereNumber('group')->name('groups.show');
+        Route::post('/{group}/actions/{action}', [GroupController::class, 'action'])
+            ->whereNumber('group')->whereIn('action', ['rename', 'archive', 'restore', 'invite', 'respond', 'revoke-invite', 'remove', 'leave', 'change-role', 'transfer', 'associate'])->name('groups.action');
+    });
+
     Route::prefix('admin')->middleware([PreventPrivateResponseCaching::class, 'throttle:30,1'])->group(function (): void {
         Route::get('/accounts', [AccountAdminController::class, 'index'])->name('admin.accounts');
         Route::post('/accounts', [AccountAdminController::class, 'store'])->name('admin.accounts.store');
@@ -35,6 +44,13 @@ Route::middleware(['auth', RequireActiveAccount::class])->group(function (): voi
     });
 
     Route::prefix('api')->middleware(PreventPrivateResponseCaching::class)->group(function (): void {
+        Route::prefix('groups')->middleware('throttle:60,1')->group(function (): void {
+            Route::get('/', [GroupController::class, 'index']);
+            Route::post('/', [GroupController::class, 'store']);
+            Route::get('/{group}', [GroupController::class, 'show'])->whereNumber('group');
+            Route::post('/{group}/actions/{action}', [GroupController::class, 'action'])
+                ->whereNumber('group')->whereIn('action', ['rename', 'archive', 'restore', 'invite', 'respond', 'revoke-invite', 'remove', 'leave', 'change-role', 'transfer', 'associate']);
+        });
         Route::get('/vaults', [VaultController::class, 'index']);
         Route::post('/vaults', [VaultController::class, 'store']);
         Route::get('/vaults/{vault}/notes', [NoteController::class, 'index']);

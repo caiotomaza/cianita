@@ -15,6 +15,6 @@ class PersonalSpace extends Model
 
     public function vaults(): HasMany
     {
-        return $this->hasMany(Vault::class, 'owner_id', 'user_id');
+        return $this->hasMany(Vault::class, 'owner_id', 'user_id')->whereNull('collective_space_id');
     }
 }

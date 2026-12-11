@@ -3,6 +3,7 @@
 // Bridge somente do ensaio CI; entrada/saída privada, sem Laravel ou credenciais.
 require __DIR__.'/../../app/Services/Backup/BackupManifest.php';
 require __DIR__.'/../../app/Services/Notes/JournalInspection.php';
+require __DIR__.'/../../app/Services/Backup/GroupRecoveryContract.php';
 require __DIR__.'/../../app/Services/Backup/BackupRecoveryCandidate.php';
 require __DIR__.'/../../app/Support/VaultMembership.php';
 

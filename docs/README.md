@@ -138,3 +138,7 @@ Regras são normativas para evolução, não comprovação de implementação. O
 - [ADR 0017 — Journal durável e autorização](DECISOES/0017-journal-duravel-autorizado.md): evolução operacional do protocolo, sem prova física.
 
 - [Migração supervisionada de legado](INFRAESTRUTURA/BACKUP_E_RESTAURACAO.md#aplicação-supervisionada-de-legado-tarefa-04): operação de laboratório com comprovante, checkpoint e recuperação; verificar PR #51 e CI antes de declarar aceite.
+
+### Atualização da tarefa 06 — 11/12/2026
+
+Grupos (06): [ADR 0004](DECISOES/0004-identidade-e-espacos.md), [modelo](ARQUITETURA/MODELO_DE_DADOS.md), [autorização](ARQUITETURA/AUTENTICACAO_E_AUTORIZACAO.md), [guia](GUIA_DO_USUARIO.md) e [backup](INFRAESTRUTURA/BACKUP_E_RESTAURACAO.md). Implementação candidata na PR #53; 05 integrada; validação final de 06 pendente.

@@ -252,6 +252,15 @@ try {
     await click('a[href="/"]');
     await ready();
     await viewport(1280,800);
+    await click('a[href="/groups"]');
+    await until(() => evaluate('!!document.querySelector("#groups-main")'), 'gestão de grupos');
+    await evaluate('document.querySelector("#group-name").value="Grupo de interface";document.querySelector("#group-name").form.requestSubmit();true');
+    await until(() => evaluate('document.querySelector("#selected-group")?.textContent==="Grupo de interface"'), 'grupo criado no navegador');
+    await evaluate('document.querySelector("#group-email").value=' + JSON.stringify(credentials[1].email)
+        + ';document.querySelector("#group-email").form.requestSubmit();true');
+    await until(() => evaluate('document.querySelector("[role=status]")?.textContent.includes("Operação concluída")'), 'convite criado no navegador');
+    await click('a[href="/"]');
+    await ready();
     await theme('light'); await contrast('workspace-claro');
     await theme('dark'); await contrast('workspace-escuro');
     await keyboardDisclosure();
@@ -338,6 +347,15 @@ try {
     const assets = await evaluate('(()=>{const e=performance.getEntriesByType("resource").filter(x=>new URL(x.name).pathname.startsWith("/build/assets/"));return {count:e.length,decodedBytes:e.reduce((s,x)=>s+x.decodedBodySize,0),transferBytes:e.reduce((s,x)=>s+x.transferSize,0)}})()');
     assert.ok(assets.count > 0 && assets.decodedBytes > 0, 'medida de assets versionados');
     measurements.push({label:'assets-navegacao-laboratorio',...assets});
+    await click('a[href="/groups"]');
+    await until(() => evaluate('!!document.querySelector("button[name=decision][value=accept]")'), 'convite individual recebido');
+    await click('button[name=decision][value=accept]');
+    await until(() => evaluate('!!document.querySelector("#my-groups") && [...document.querySelectorAll("a")].some(x=>x.textContent==="Grupo de interface")'), 'aceite de convite');
+    await click('section[aria-labelledby="my-groups"] a');
+    await until(() => evaluate('document.querySelector("#selected-group")?.textContent==="Grupo de interface"'), 'grupo acessível ao membro');
+    assert.ok(await evaluate('document.body.textContent.includes("Nenhum cofre acessível neste espaço.")'), 'grupo sem acesso implícito');
+    await click('a[href="/"]');
+    await ready();
     await mkdir(evidenceDir,{recursive:true});
     const manifestPath = join(evidenceDir, 'manifesto.json');
     const manifest = { timestamp:new Date().toISOString(), sha:process.env.GITHUB_SHA??null, run:process.env.GITHUB_RUN_ID??null, browser:await send('Browser.getVersion'), captures, measurements };

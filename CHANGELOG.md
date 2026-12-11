@@ -5,6 +5,14 @@ Registro de mudanças integradas em português brasileiro. A seção [Não lanç
 ## [Não lançado]
 
 ### Adicionado
+- Corrige carregamento do contrato de grupos no bridge PHP independente do ensaio de backup; regressão em subprocesso sem autoload do Composer.
+- Corrige seletor E2E de grupo para funcionar com URLs absolutas geradas por route() do Laravel, mantendo o aceite e a leitura autorizada no navegador.
+- Rastreabilidade de requisitos, roadmap e matriz de grupos (06); registra integração de identidade (05) e limites de ACL.
+- Documentação técnica de grupos, modelo, fronteira de autorização, operação, UX, riscos e evidências de teste.
+- Registro core-v5/contrato 6 com fingerprints medidos no PostgreSQL 17 (CI 48872809225) e seleção de convite de teste por destinatário/estado.
+- Testes de convites terminais, isolamento, revogação, sucessão concorrente em duas conexões PostgreSQL, constraints, contrato de recuperação e jornada de grupo em navegador.
+- Contrato de recuperação de grupos e espaços coletivos (v6), ensaio de ACL direta após restore, proteção da transição expirada e FKs de auditoria por escopo; registro de fingerprint dependente de medição PostgreSQL.
+- Tarefa 06 — grupos, convites individuais, espaço coletivo, gestão de papéis, sucessão e auditoria persistida; associação explícita de cofres sem concessão implícita de acesso (validação pendente).
 - Ensaios de recuperação interrompem o intercâmbio quando o produtor do artefato termina sem sucesso na mesma tentativa de CI; mantém verificação de digest, independência e timeout para indisponibilidade da API.
 - Correção de validação da tarefa 05: teardown de fixtures PostgreSQL respeita a FK restritiva de espaço pessoal; diagnóstico de captura/restore distingue inicialização, migração, lock e bootstrap; consultas de manifesto Docker têm três tentativas limitadas, sem dispensar falha final.
 - Tarefa 05 — identidade: contas ativas/inativas, administrador explícito via CLI, espaço pessoal único, gestão web isolada, recuperação local e revogação de sessões/journal; transferência de titularidade restrita e backup core-v4/contrato 5 (validação integral pendente).

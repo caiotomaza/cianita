@@ -92,3 +92,16 @@ Leitura de nós/arestas e outline exige read atual por nota; favorito próprio a
 | Conceder papel global/recuperar senha | Sem rota pública | Sem rota web de elevação/reset | Sem privilégio adicional | Sem login |
 
 Papel global é concedido exclusivamente pelo operador local confiável. Desativação preserva autoria, espaço e vínculos, invalida geração de credencial, sessões e publicação pendente; reativação não restaura sessões. A interface não autoriza por si. Ver ADR 0004. Estado implementado; aceite integral ainda pendente.
+
+## Grupos (06)
+
+| Operação | Não membro/admin sem vínculo | Membro | Gestor | Proprietário |
+|---|---|---|---|---|
+| Listar/ver grupo ativo | Negado (404 detalhe) | Sim | Sim | Sim |
+| Renomear | Negado | Negado | Sim | Sim |
+| Convidar/revogar/alterar papel/remover/associar cofre | Negado | Negado | Negado | Sim, cofre também próprio |
+| Transferir/arquivar/restaurar | Negado | Negado | Negado | Sim, transferência com senha e membro ativo |
+| Sair | Negado | Sim | Sim | Negado enquanto titular |
+| Ler conteúdo coletivo | Apenas grant direto | Apenas grant direto | Apenas grant direto | Apenas grant direto |
+
+Conta inativa: nenhum acesso. Convite respondível apenas por destinatário ativo e no grupo correto; antes do aceite não autoriza detalhe. Arquivado: só titular vê/restaura, sem alterar grants de cofre. Revogação de grupo não revoga grants diretos independentes; tarefa 08 futura. Auditoria transacional. Validação integral pendente.

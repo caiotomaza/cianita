@@ -5,6 +5,7 @@ namespace Tests\Unit;
 use App\Services\Backup\BackupRecoveryCandidate as Recovery;
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Process\Process;
 
 class BackupRecoveryCandidateTest extends TestCase
 {
@@ -56,6 +57,67 @@ class BackupRecoveryCandidateTest extends TestCase
             try {
                 Recovery::create(self::COMMIT, 17, $files, $candidate, $hash);
                 $this->fail('Identidade divergente aceita.');
+            } catch (InvalidArgumentException) {
+                $this->addToAssertionCount(1);
+            }
+        }
+    }
+
+    public function test_group_contract_rejects_inconsistent_space_owner_invitation_and_audit(): void
+    {
+        [$files, $core] = self::fixture();
+        $core['migrations'] = Recovery::GROUP_MIGRATIONS;
+        $core['users'] = [
+            ['id' => 1, 'is_active' => true, 'is_instance_admin' => false, 'credential_epoch' => 0],
+            ['id' => 2, 'is_active' => true, 'is_instance_admin' => false, 'credential_epoch' => 0],
+        ];
+        $core['spaces'] = [['user_id' => 1], ['user_id' => 2]];
+        $core['vaults'][0]['collective_space_id'] = 3;
+        $core['revisions'][0] += ['actor_id' => null, 'authorization_epoch' => null, 'request_id' => null, 'abort_reason' => null];
+        $core['groups'] = [['id' => 3, 'archived' => false]];
+        $core['collective_spaces'] = [['group_id' => 3]];
+        $core['group_memberships'] = [['group_id' => 3, 'user_id' => 1, 'role' => 'owner', 'membership_active' => true]];
+        $invitation = '00000000-0000-4000-8000-000000000004';
+        $core['group_invitations'] = [['id' => $invitation, 'group_id' => 3, 'recipient_id' => 2, 'sender_id' => 1, 'state' => 'pending', 'resolved' => false]];
+        $core['group_events'] = [['id' => 1, 'group_id' => 3, 'actor_id' => 1, 'target_id' => 2, 'invitation_id' => $invitation, 'action' => 'invite']];
+        $hash = hash('sha256', 'logical');
+        $manifest = Recovery::create(self::COMMIT, 17, $files, $core, $hash);
+        $this->assertSame(6, $manifest['format_version']);
+        Recovery::verify($manifest, self::COMMIT, 17, $files, $core, $hash);
+        // O bridge do laboratório roda em processo PHP separado, sem autoload do Composer.
+        $input = ['commit' => self::COMMIT, 'postgres' => 17, 'entries' => $files, 'core' => $core, 'logical_sha256' => $hash];
+        $bridge = new Process([PHP_BINARY, __DIR__.'/../probes/backup_contract.php']);
+        $bridge->setInput(json_encode($input, JSON_THROW_ON_ERROR));
+        $bridge->mustRun();
+        $this->assertSame($manifest, json_decode($bridge->getOutput(), true, 512, JSON_THROW_ON_ERROR));
+        $bridge->setInput(json_encode($input + ['manifest' => $manifest], JSON_THROW_ON_ERROR));
+        $bridge->mustRun();
+        $this->assertSame("OK\n", $bridge->getOutput());
+        $invalid = [];
+        foreach (['collective_spaces', 'group_memberships'] as $key) {
+            $candidate = $core;
+            $candidate[$key] = [];
+            $invalid[] = $candidate;
+        }
+        $candidate = $core;
+        $candidate['users'][0]['is_active'] = false;
+        $invalid[] = $candidate;
+        $candidate = $core;
+        $candidate['group_memberships'][] = ['group_id' => 3, 'user_id' => 2, 'role' => 'owner', 'membership_active' => true];
+        $invalid[] = $candidate;
+        $candidate = $core;
+        $candidate['group_invitations'][0]['resolved'] = true;
+        $invalid[] = $candidate;
+        $candidate = $core;
+        $candidate['group_events'][0]['target_id'] = 1;
+        $invalid[] = $candidate;
+        $candidate = $core;
+        $candidate['vaults'][0]['collective_space_id'] = 9;
+        $invalid[] = $candidate;
+        foreach ($invalid as $candidate) {
+            try {
+                Recovery::create(self::COMMIT, 17, $files, $candidate, $hash);
+                $this->fail('Estado de grupo inválido aceito.');
             } catch (InvalidArgumentException) {
                 $this->addToAssertionCount(1);
             }

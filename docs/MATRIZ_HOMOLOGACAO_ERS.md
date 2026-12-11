@@ -146,3 +146,7 @@ Evolução tarefa 04: operação baseline, core-v3/v4, aplicação com comprovan
 ### Atualização da tarefa 05 — 11/12/2026
 
 Tarefa 05 — PARCIAL. RP-01/T01/T02 e RF-01/02/03/04/07: PHP e suíte PostgreSQL direcionada aprovados no head 581a028, DDL/backfill medidos no run 48864911200; regressão posterior do harness FTS corrigida, smoke Docker/E2E e restore independente integral do novo schema não comprovados. Não homologar por evidência intermediária.
+
+### Atualização da tarefa 06 — 11/12/2026
+
+05 integrada em develop 01ccaf899a4745bd1d40c25edf4e359eeb7b6121, CI 48868765079 11/11, restore e Docker reexecutado. 06: RP-01/T01/T02 e RF-03/04/07, CX-RF-02/07/08/09/13, CX-RNF-01/13 PARCIAL; DDL core-v5 medido, grupo/convite/associação e testes implementados, checks finais não confirmados. Não fechar #6 ou avançar 07 antes do gate.

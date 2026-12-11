@@ -138,3 +138,7 @@ Tarefa 04: aplicação de baseline e ensaios operacionais adicionados; aceite co
 ### Atualização da tarefa 05 — 11/12/2026
 
 05 — identidade, administração e espaço pessoal: implementação candidata em feat/identidade-operacional, PR #52. 06 depende do gate integral de 05; #6 permanece aberta.
+
+### Atualização da tarefa 06 — 11/12/2026
+
+05 integrada #52, develop 01ccaf899a4745bd1d40c25edf4e359eeb7b6121. 06 em feat/grupos-operacionais, PR #53: grupos, convites, espaços coletivos e backup core-v5 implementados, validação final pendente. 07 não iniciada; #6 aberta.

@@ -5,6 +5,7 @@ Registro de mudanças integradas em português brasileiro. A seção [Não lanç
 ## [Não lançado]
 
 ### Adicionado
+- Contrato de recuperação de grupos e espaços coletivos (v6), ensaio de ACL direta após restore, proteção da transição expirada e FKs de auditoria por escopo; registro de fingerprint dependente de medição PostgreSQL.
 - Tarefa 06 — grupos, convites individuais, espaço coletivo, gestão de papéis, sucessão e auditoria persistida; associação explícita de cofres sem concessão implícita de acesso (validação pendente).
 - Ensaios de recuperação interrompem o intercâmbio quando o produtor do artefato termina sem sucesso na mesma tentativa de CI; mantém verificação de digest, independência e timeout para indisponibilidade da API.
 - Correção de validação da tarefa 05: teardown de fixtures PostgreSQL respeita a FK restritiva de espaço pessoal; diagnóstico de captura/restore distingue inicialização, migração, lock e bootstrap; consultas de manifesto Docker têm três tentativas limitadas, sem dispensar falha final.

@@ -38,6 +38,7 @@ return new class extends Migration
             $table->timestamp('resolved_at')->nullable();
             $table->timestamps();
             $table->index(['recipient_id', 'state']);
+            $table->unique(['id', 'group_id']);
         });
         DB::statement("CREATE UNIQUE INDEX group_pending_invitation ON group_invitations (group_id, recipient_id) WHERE state = 'pending'");
         Schema::create('group_events', function (Blueprint $table): void {
@@ -45,7 +46,8 @@ return new class extends Migration
             $table->foreignId('group_id')->constrained('knowledge_groups')->restrictOnDelete();
             $table->foreignId('actor_id')->constrained('users')->restrictOnDelete();
             $table->foreignId('target_id')->nullable()->constrained('users')->restrictOnDelete();
-            $table->foreignUuid('invitation_id')->nullable()->constrained('group_invitations')->restrictOnDelete();
+            $table->uuid('invitation_id')->nullable();
+            $table->foreign(['invitation_id', 'group_id'])->references(['id', 'group_id'])->on('group_invitations')->restrictOnDelete();
             $table->string('action', 40);
             $table->timestamp('created_at');
             $table->index(['group_id', 'id']);
@@ -63,9 +65,12 @@ return new class extends Migration
                 ALTER TABLE group_invitations ADD CONSTRAINT group_invitation_distinct_accounts CHECK (sender_id <> recipient_id);
                 CREATE FUNCTION cianita_check_group(gid bigint) RETURNS void LANGUAGE plpgsql AS $$
                 BEGIN
-                    IF NOT EXISTS (SELECT 1 FROM knowledge_groups WHERE id = gid FOR UPDATE) THEN
+                    PERFORM 1 FROM knowledge_groups WHERE id = gid FOR UPDATE;
+                    IF NOT FOUND THEN
                         RETURN;
                     END IF;
+                    PERFORM u.id FROM users u JOIN group_memberships m ON m.user_id = u.id
+                        WHERE m.group_id = gid AND m.membership_active ORDER BY u.id FOR SHARE OF u;
                     IF NOT EXISTS (SELECT 1 FROM collective_spaces WHERE group_id = gid)
                        OR (SELECT count(*) FROM group_memberships m JOIN users u ON u.id = m.user_id
                            WHERE m.group_id = gid AND m.role = 'owner' AND m.membership_active AND u.is_active) <> 1

@@ -598,6 +598,7 @@ def post_restore_job():
         check(owner.api("GET", path)["body"] == "Após migração"
               and viewer.api("GET", path)["body"] == "Após migração", "Edição restaurada divergente.")
         revoked.api("GET", path, expected=403)
+        lab.verify_groups(owner, viewer, revoked, path)
         owner.api("GET", path.rsplit("/", 1)[0] + "/" + fixture["legacy_archived_id"], expected=404)
         print("APROVADO: backup → restore independente → migração → edição → backup → restore independente.", flush=True)
 

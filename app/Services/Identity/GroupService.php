@@ -136,8 +136,8 @@ final class GroupService
                     $this->resolve($invitation, $fresh->id, 'revoke');
                     break;
                 case 'associate':
-                    $vault = Vault::query()->whereKey((int) $data['vault_id'])->lockForUpdate()->firstOrFail();
-                    abort_unless($vault->owner_id === $fresh->id && $vault->collective_space_id === null, 403);
+                    $vault = Vault::query()->whereKey((int) $data['vault_id'])->where('owner_id', $fresh->id)
+                        ->whereNull('collective_space_id')->lockForUpdate()->firstOrFail();
                     abort_unless(DB::table('collective_spaces')->where('group_id', $groupId)->exists(), 409);
                     $vault->collective_space_id = $groupId;
                     $vault->save();
@@ -189,7 +189,13 @@ final class GroupService
         $snapshot = DB::table('group_memberships as m')->join('users as u', 'u.id', '=', 'm.user_id')
             ->where('m.group_id', $group->id)->orderBy('m.user_id')
             ->get(['m.group_id', 'm.user_id', 'm.role', 'm.membership_active', 'u.is_active as account_active'])
-            ->map(fn (stdClass $row): array => (array) $row)->all();
+            ->map(fn (stdClass $row): array => [
+                'group_id' => (int) $row->group_id,
+                'user_id' => (int) $row->user_id,
+                'role' => $row->role,
+                'membership_active' => (bool) $row->membership_active,
+                'account_active' => (bool) $row->account_active,
+            ])->all();
         $newRole = $data['role'] ?? null;
         abort_unless(GroupGovernance::membershipChangeCandidate($group->id, true, $snapshot, $actor->id, $target, $action, $newRole), 403);
         $old = $this->role($group->id, $target);
@@ -238,7 +244,7 @@ final class GroupService
         $expiry = new DateTimeImmutable($invitation->expires_at);
         $now = now()->toImmutable();
         if ($now >= $expiry) {
-            $this->resolve($invitation, $actor->id, 'expire');
+            $this->resolve($invitation, $actor->id, 'expire', $now);
 
             return true;
         }
@@ -249,15 +255,15 @@ final class GroupService
         if ($decision === 'accept') {
             $this->membership($group->id, $actor->id, 'member', true);
         }
-        $this->resolve($invitation, $actor->id, $decision);
+        $this->resolve($invitation, $actor->id, $decision, $now);
 
         return false;
     }
 
-    private function resolve(stdClass $invitation, int $actorId, string $action): void
+    private function resolve(stdClass $invitation, int $actorId, string $action, ?DateTimeImmutable $now = null): void
     {
         $expiry = new DateTimeImmutable($invitation->expires_at);
-        $now = now()->toImmutable();
+        $now ??= now()->toImmutable();
         if ($now >= $expiry) {
             $action = 'expire';
         }

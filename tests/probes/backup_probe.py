@@ -19,7 +19,8 @@ from smoke_http import Session, await_http, provision  # noqa: E402
 
 TABLES = ("users", "password_reset_tokens", "sessions", "cache", "cache_locks",
           "jobs", "job_batches", "failed_jobs", "vaults", "vault_user", "notes",
-          "note_revisions", "migrations", "personal_spaces")
+          "note_revisions", "migrations", "personal_spaces", "knowledge_groups",
+          "collective_spaces", "group_memberships", "group_invitations", "group_events")
 PORTS = {"source": 18080, "target": 18081, "failure": 18082}
 PROJECTS = {}
 PHASE = "preflight"
@@ -120,7 +121,25 @@ def fixture(kind):
     sql(kind, f"""DELETE FROM vault_user WHERE vault_id={vid}
          AND user_id=(SELECT id FROM users WHERE email='backup-revoked@example.invalid');""")
     revoked.api("GET", path, expected=403)
+    group = owner.api("POST", "/api/groups", {"name": "Grupo sintético"}, expected=201)["id"]
+    endpoint = f"/api/groups/{group}"
+    owner.api("POST", endpoint + "/actions/invite", {"email": accounts[2][0]})
+    invitation = owner.api("GET", endpoint)["invitations"][0]["id"]
+    revoked.api("POST", endpoint + "/actions/respond", {"invitation_id": invitation, "decision": "accept"})
+    owner.api("POST", endpoint + "/actions/associate", {"vault_id": vid})
+    verify_groups(owner, viewer, revoked, path)
     return accounts, path, archive_path, f"/api/vaults/{vid}/notes/{legacy_id}", owner
+
+
+def verify_groups(owner, viewer, member, path):
+    groups = owner.api("GET", "/api/groups")
+    check(len(groups) == 1 and groups[0]["role"] == "owner", "Titularidade coletiva divergente")
+    endpoint = f"/api/groups/{groups[0]['id']}"
+    check(len(owner.api("GET", endpoint)["vaults"]) == 1, "Associação coletiva ausente")
+    check(member.api("GET", endpoint)["role"] == "member"
+          and member.api("GET", endpoint)["vaults"] == [], "Papel de grupo vazou cofre")
+    viewer.api("GET", endpoint, expected=404)
+    member.api("GET", path, expected=403)
 
 
 def quiescent(kind):
@@ -152,7 +171,12 @@ def state(kind):
         'migrations',(SELECT json_agg(migration ORDER BY migration) FROM migrations),
         'users',(SELECT COALESCE(json_agg(t ORDER BY id),'[]'::json) FROM (SELECT id,is_active,is_instance_admin,credential_epoch FROM users) t),
         'spaces',(SELECT COALESCE(json_agg(t ORDER BY user_id),'[]'::json) FROM personal_spaces t),
-        'vaults',(SELECT COALESCE(json_agg(t ORDER BY id),'[]'::json) FROM (SELECT id,owner_id FROM vaults) t),
+        'groups',(SELECT COALESCE(json_agg(t ORDER BY id),'[]'::json) FROM (SELECT id,archived_at IS NOT NULL AS archived FROM knowledge_groups) t),
+        'collective_spaces',(SELECT COALESCE(json_agg(t ORDER BY group_id),'[]'::json) FROM collective_spaces t),
+        'group_memberships',(SELECT COALESCE(json_agg(t ORDER BY group_id,user_id),'[]'::json) FROM (SELECT group_id,user_id,role,membership_active FROM group_memberships) t),
+        'group_invitations',(SELECT COALESCE(json_agg(t ORDER BY id),'[]'::json) FROM (SELECT id,group_id,recipient_id,sender_id,state,resolved_at IS NOT NULL AS resolved FROM group_invitations) t),
+        'group_events',(SELECT COALESCE(json_agg(t ORDER BY id),'[]'::json) FROM (SELECT id,group_id,actor_id,target_id,invitation_id,action FROM group_events) t),
+        'vaults',(SELECT COALESCE(json_agg(t ORDER BY id),'[]'::json) FROM (SELECT id,owner_id,collective_space_id FROM vaults) t),
         'members',(SELECT COALESCE(json_agg(t ORDER BY vault_id,user_id),'[]'::json)
           FROM (SELECT vault_id,user_id,role FROM vault_user) t),
         'notes',(SELECT COALESCE(json_agg(t ORDER BY id),'[]'::json)
@@ -246,9 +270,11 @@ def main():
     with tempfile.TemporaryDirectory(prefix="cianita-backup-") as tmp:
         root = Path(tmp)
         try:
-            PHASE = "fixture"
+            PHASE = "fixture-db-redis"
             start_db("source")
+            PHASE = "fixture-migrations"
             app_run("source", "php", "artisan", "migrate", "--force")
+            PHASE = "fixture-http"
             start_app("source")
             accounts, path, archive_path, legacy, old_session = fixture("source")
             PHASE = "capture"
@@ -342,6 +368,7 @@ def main():
             check(viewer.api("GET", path)["body"] == "Segunda revisão", "ACL viewer")
             viewer.api("PUT", path, {"title": "Não", "body": "Não", "version": 2}, expected=403)
             revoked.api("GET", path, expected=403)
+            verify_groups(owner, viewer, revoked, path)
             owner.api("PUT", path, {"title": "Após restore", "body": "Terceira", "version": 2})
             check(owner.api("GET", path)["body"] == "Terceira", "Escrita após restore")
             # Mudança de papel confirmada no banco, mantendo a sessão HTTP original.

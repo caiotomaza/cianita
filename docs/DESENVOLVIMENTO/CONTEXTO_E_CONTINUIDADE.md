@@ -103,3 +103,5 @@ Testes de serviço e inspeção adicionados ao gate PostgreSQL; conferir resulta
 Probe de restauração agora ensaia migração e edição após restore independente; conferir resultados reais da PR #51. Ainda falta prova de restore do snapshot pós-migração e testes específicos de falta de espaço/conflito.
 
 Gate legacy-post-restore acrescentado para o fluxo pós-edição em terceiro runner; confirmar os 11 checks e prova real do SHA atual. #9 permanece aberto.
+
+Cenários adicionais de revogação, lock PG e ENOSPC em tmpfs privado, sem encher volume original. A CI anterior 48855991721 confirmou 4 casos do serviço PG (34 testes/319 assertions no filtro total); revalidar todos no head novo.

@@ -402,6 +402,50 @@ def restore_job():
         # Falha após cópia real, dentro da transação PostgreSQL.
         instance = op.Instance(TARGET, commit, app_key)
         original_exec = op.Instance.exec
+        def fail_full_tmpfs(self, *args, **kwargs):
+            if args == ("php", "/app/scripts/migrate_legacy.php"):
+                # /dev/shm é tmpfs privado do guard; não preencher volume da origem.
+                return original_exec(self, "php", "-r", r"""
+                    require '/app/vendor/autoload.php';
+                    $app = require '/app/bootstrap/app.php';
+                    $app->make(\Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+                    $data = json_decode(stream_get_contents(STDIN), true, 512, JSON_THROW_ON_ERROR);
+                    $root = '/dev/shm/cianita-legacy-full';
+                    $source = rtrim(\Illuminate\Support\Facades\Storage::disk('local')->path(''), '/');
+                    if (!mkdir($root, 0700) || disk_total_space($root) > 134217728) { exit(21); }
+                    foreach ($data['candidates'] as $item) {
+                        $relative = 'vaults/'.$item['vault_id'].'/notes/'.$item['note_id'].'.md';
+                        if (!is_dir(dirname($root.'/'.$relative)) && !mkdir(dirname($root.'/'.$relative), 0700, true)) { exit(21); }
+                        if (!copy($source.'/'.$relative, $root.'/'.$relative)) { exit(21); }
+                    }
+                    $filler = fopen($root.'/filler', 'xb');
+                    $chunk = str_repeat('x', 1048576);
+                    for ($i = 0; $i < 130; $i++) {
+                        if (@fwrite($filler, $chunk) !== strlen($chunk)) { break; }
+                    }
+                    fclose($filler);
+                    if (disk_free_space($root) != 0) { exit(21); }
+                    config(['filesystems.disks.local.root' => $root]);
+                    \Illuminate\Support\Facades\Storage::forgetDisk('local');
+                    try {
+                        (new \App\Services\Notes\LegacyMigrationService)->apply($data['candidates']);
+                    } catch (\RuntimeException) {
+                        exit(24);
+                    }
+                    exit(0);
+                """, **kwargs)
+            return original_exec(self, *args, **kwargs)
+        with patch.object(op.Instance, "exec", fail_full_tmpfs):
+            try:
+                op.apply_legacy(instance, snapshot, root, key, app_key, schema, receipt, plan["plan_id"])
+            except BackupError as error:
+                check("exit 24" in str(error), "ENOSPC não chegou ao serviço de migração.")
+            else:
+                raise RuntimeError("Filesystem cheio não interrompeu publicação.")
+        check(lab.sql("target", "SELECT count(*) FROM note_revisions WHERE operation='baseline';") == "0"
+              and lab.sql("target", f"SELECT row_to_json(n)::text FROM notes n WHERE id='{legacy_id}';") == original_metadata,
+              "ENOSPC alterou metadados.")
+        print("ENOSPC real em tmpfs limitado, sem preencher volume original: OK.", flush=True)
         def fail_after_copy(self, *args, **kwargs):
             if args == ("php", "/app/scripts/migrate_legacy.php"):
                 return original_exec(self, "php", "-r", r"""
@@ -420,8 +464,8 @@ def restore_job():
         with patch.object(op.Instance, "exec", fail_after_copy):
             try:
                 op.apply_legacy(instance, snapshot, root, key, app_key, schema, receipt, plan["plan_id"])
-            except BackupError:
-                pass
+            except BackupError as error:
+                check("exit 23" in str(error), "Falha após cópia não chegou ao checkpoint.")
             else:
                 raise RuntimeError("Falha de cópia não interrompeu publicação.")
         check(lab.sql("target", "SELECT count(*) FROM note_revisions WHERE operation='baseline';") == "0"

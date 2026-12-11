@@ -5,6 +5,8 @@ Registro de mudanças integradas em português brasileiro. A seção [Não lanç
 ## [Não lançado]
 
 ### Adicionado
+- Cenários de revogação efetiva, lock concorrente PostgreSQL NOWAIT, versão zero e ENOSPC real em tmpfs privado do guard; exigir prova de que a falha atingiu o serviço e preservou os metadados.
+
 - Gate legacy-post-restore em terceiro runner descartável: captura após migração e edição, transferência cifrada e restauração de baselines/ACL/conteúdo. Aceite depende da CI de 11 jobs.
 
 - Probe de migração operacional sobre destino restaurado em runner independente: comprovante, versão alta arquivada, falha após cópia, retomada e edição HTTP com ACL; retry de transporte sem dispensar digest de artefato.

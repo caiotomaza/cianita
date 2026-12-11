@@ -102,6 +102,42 @@ class LegacyMigrationServiceTest extends TestCase
         [$note, $item, , $body] = $this->legacy();
         $viewer = User::factory()->create();
         DB::table('vault_user')->insert(['vault_id' => $note->vault_id, 'user_id' => $viewer->id, 'role' => 'viewer']);
+        $item['epoch'] = (int) Vault::findOrFail($note->vault_id)->authorization_epoch;
+        DB::table('vault_user')->where('vault_id', $note->vault_id)->where('user_id', $viewer->id)->delete();
+        $this->expectException(RuntimeException::class);
+        try {
+            (new LegacyMigrationService)->apply([$item]);
+        } finally {
+            $this->assertNull($note->fresh()->revision_id);
+            $this->assertSame($body, Storage::disk('local')->get($note->storagePath()));
+        }
+    }
+
+    public function test_concurrent_writer_lock_refuses_publication_without_waiting(): void
+    {
+        [$note, $item, , $body] = $this->legacy();
+        config(['database.connections.legacy_concurrent' => config('database.connections.pgsql')]);
+        $connection = DB::connection('legacy_concurrent');
+        try {
+            $connection->beginTransaction();
+            $connection->statement('LOCK TABLE notes IN ROW EXCLUSIVE MODE NOWAIT');
+            try {
+                (new LegacyMigrationService)->apply([$item]);
+                $this->fail('Lock concorrente deveria bloquear migração.');
+            } catch (\Illuminate\Database\QueryException $error) {
+                $this->assertSame('55P03', (string) $error->getCode());
+            }
+            $this->assertNull($note->fresh()->revision_id);
+            $this->assertSame($body, Storage::disk('local')->get($note->storagePath()));
+        } finally {
+            $connection->rollBack();
+            DB::purge('legacy_concurrent');
+        }
+    }
+
+    public function test_version_zero_cannot_be_migrated(): void
+    {
+        [$note, $item, , $body] = $this->legacy(false, 0);
         $this->expectException(RuntimeException::class);
         try {
             (new LegacyMigrationService)->apply([$item]);

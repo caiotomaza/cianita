@@ -237,7 +237,22 @@ jobs:
             DB_DATABASE=cianita_identity_origin php artisan migrate --force --path="$migration"
           done
           docker exec "$PG_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U cianita_ci -d cianita_identity_origin -c "INSERT INTO users(name,email,password) VALUES ('Fixture','fixture@example.invalid','fixture'); INSERT INTO vaults(name,owner_id) VALUES ('Fixture',1);"
-          DB_DATABASE=cianita_identity_origin php artisan migrate --force
+          DB_DATABASE=cianita_identity_origin php artisan migrate --force --path=database/migrations/2026_12_11_000003_add_account_identity.php
+          DB_DATABASE=cianita_identity_origin php artisan migrate --force --path=database/migrations/2026_12_11_000004_create_collective_groups.php
+          # Acervo sintético do schema imediatamente anterior, inclusive arquivado.
+          docker exec "$PG_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U cianita_ci -d cianita_identity_origin -c "INSERT INTO notes(id,vault_id,title,version,created_at,updated_at,deleted_at) VALUES ('00000000-0000-4000-8000-000000000071',1,'Legado',4,now(),now(),NULL), ('00000000-0000-4000-8000-000000000072',1,'Legado arquivado',2,now(),now(),now());"
+          legacy_dir="$(mktemp -d)"
+          mkdir -p "$legacy_dir/app/private/vaults/1/notes"
+          printf 'legado\r\n[[link]]\n' > "$legacy_dir/app/private/vaults/1/notes/00000000-0000-4000-8000-000000000071.md"
+          printf 'arquivado\n' > "$legacy_dir/app/private/vaults/1/notes/00000000-0000-4000-8000-000000000072.md"
+          sha256sum "$legacy_dir"/private/vaults/1/notes/*.md > "$legacy_dir/hashes"
+          docker exec "$PG_CONTAINER" psql -X -qAt -v ON_ERROR_STOP=1 -U cianita_ci -d cianita_identity_origin -c "SELECT to_jsonb(n)::text FROM notes n ORDER BY id" > "$legacy_dir/before"
+          DB_DATABASE=cianita_identity_origin LARAVEL_STORAGE_PATH="$legacy_dir" php artisan migrate --force
+          docker exec "$PG_CONTAINER" psql -X -qAt -v ON_ERROR_STOP=1 -U cianita_ci -d cianita_identity_origin -c "SELECT (to_jsonb(n)-'folder_id')::text FROM notes n ORDER BY id" > "$legacy_dir/after"
+          cmp "$legacy_dir/before" "$legacy_dir/after"
+          sha256sum -c "$legacy_dir/hashes"
+          test "$(docker exec "$PG_CONTAINER" psql -X -qAt -v ON_ERROR_STOP=1 -U cianita_ci -d cianita_identity_origin -c "SELECT count(*) FROM notes WHERE folder_id IS NULL")" = 2
+          echo "APROVADO: upgrade core-v5 para core-v6 preserva metadados, raiz e hashes sintéticos."
           docker exec "$PG_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U cianita_ci -d cianita_identity_origin -c "DO \$\$ BEGIN IF NOT EXISTS(SELECT 1 FROM users u JOIN personal_spaces s ON s.user_id=u.id JOIN vaults v ON v.owner_id=u.id WHERE u.id=1 AND v.id=1 AND u.is_active AND NOT u.is_instance_admin) THEN RAISE EXCEPTION 'Backfill divergente'; END IF; END \$\$;"
           docker exec "$PG_CONTAINER" pg_dump --schema-only --no-owner --no-privileges -U cianita_ci -d cianita_identity_origin > /tmp/identity-origin.sql
           docker exec "$PG_CONTAINER" pg_dump -Fc --no-owner --no-privileges -U cianita_ci -d cianita_identity_origin > /tmp/identity.dump

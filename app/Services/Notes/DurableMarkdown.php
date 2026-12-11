@@ -85,12 +85,12 @@ final class DurableMarkdown
         while ($offset < $length) {
             $written = @fwrite($stream, substr($body, $offset));
             if ($written === false || $written === 0) {
-                throw new RuntimeException('Escrita de Markdown falhou.');
+                throw new RuntimeException('Escrita ou sincronizacao de Markdown falhou.');
             }
             $offset += $written;
         }
         if (! @fflush($stream) || ! @fsync($stream)) {
-            throw new RuntimeException('Sincronizacao de Markdown falhou.');
+            throw new RuntimeException('Escrita ou sincronizacao de Markdown falhou.');
         }
     }
 

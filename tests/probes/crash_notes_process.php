@@ -12,6 +12,7 @@ use App\Models\User;
 use App\Models\Vault;
 use App\Services\Notes\NoteWriteService;
 use Illuminate\Contracts\Console\Kernel;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpKernel\Exception\HttpException;
@@ -284,7 +285,7 @@ function testRevocationLockDuringPublication(): void
         }
         try {
             $second->table('vault_user')->where('vault_id', $vault->id)->where('user_id', $actor->id)->delete();
-        } catch (\Illuminate\Database\QueryException $error) {
+        } catch (QueryException $error) {
             requireState($error->getCode() === '55P03', 'revogacao concorrente bloqueada');
             $blocked = true;
         }
@@ -302,6 +303,50 @@ function testRevocationLockDuringPublication(): void
     DB::purge('journal_second');
 }
 
+function testJournalDatabaseConstraints(): void
+{
+    [$vault, $writer] = fixture('constraints');
+    [$other] = fixture('other-constraints');
+    $note = $writer->write($vault, null, 'Nota', 'Original', null, User::findOrFail($vault->owner_id));
+    $foreign = $writer->write($other, null, 'Outra', 'Outra', null, User::findOrFail($other->owner_id));
+    foreach ([
+        [static fn () => DB::table('notes')->where('id', $foreign->id)->update(['revision_id' => $note->revision_id]), '23503'],
+        [static fn () => DB::table('note_revisions')->where('id', $note->revision_id)->update(['vault_id' => $other->id]), '23503'],
+        [static fn () => DB::table('note_revisions')->where('id', $note->revision_id)->update(['status' => 'unknown']), '23514'],
+        [static fn () => DB::table('note_revisions')->where('id', $note->revision_id)->update(['version' => 999]), '23514'],
+    ] as [$operation, $expected]) {
+        try {
+            $operation();
+            throw new RuntimeException('Constraint PostgreSQL nao bloqueou alteracao.');
+        } catch (QueryException $error) {
+            requireState($error->getCode() === $expected, 'constraint SQLSTATE');
+        }
+    }
+    $row = (array) DB::table('note_revisions')->where('id', $note->revision_id)->first();
+    $row['id'] = '00000000-0000-4000-8000-000000000071';
+    try {
+        DB::table('note_revisions')->insert($row);
+        throw new RuntimeException('Versao duplicada aceita.');
+    } catch (QueryException $error) {
+        requireState($error->getCode() === '23505', 'unicidade committed');
+    }
+    $row['id'] = '00000000-0000-4000-8000-000000000072';
+    $row['status'] = 'prepared';
+    $row['operation'] = 'update';
+    $row['base_version'] = 1;
+    $row['version'] = 2;
+    DB::table('note_revisions')->insert($row);
+    $row['id'] = '00000000-0000-4000-8000-000000000073';
+    try {
+        DB::table('note_revisions')->insert($row);
+        throw new RuntimeException('PREPARED duplicado aceito.');
+    } catch (QueryException $error) {
+        requireState($error->getCode() === '23505', 'unicidade prepared');
+    }
+    $writer->abortPrepared(NoteRevision::findOrFail('00000000-0000-4000-8000-000000000072'), 'missing_content');
+    requireState($writer->read(Note::findOrFail($note->id)) === 'Original', 'constraints preservam versao anterior');
+}
+
 testNewNoteCut();
 testUpdateCut('after_file_write');
 testUpdateCut('before_commit');
@@ -310,5 +355,6 @@ testUpdateCut('before_file_write');
 testConcurrentEditors();
 testRevocationBetweenPrepareAndPublication();
 testRevocationLockDuringPublication();
+testJournalDatabaseConstraints();
 
-fwrite(STDOUT, "APROVADO: SIGKILL real em criacao, escrita, pre-commit, pos-commit, objeto ausente, dois editores reais, revoke/regrant e reconciliacao repetida.\n");
+fwrite(STDOUT, "APROVADO: SIGKILL real em criacao, escrita, pre-commit, pos-commit, objeto ausente, dois editores reais, revoke/regrant, constraints PG e reconciliacao repetida.\n");

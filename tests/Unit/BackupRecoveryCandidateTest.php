@@ -141,7 +141,7 @@ class BackupRecoveryCandidateTest extends TestCase
         $this->assertSame(1, $manifest['types']['revision']);
         Recovery::verify($manifest, self::COMMIT, 17, $files, $core, hash('sha256', 'logical'));
         $core['revisions'][1]['status'] = 'prepared';
-        $this->expectException(\InvalidArgumentException::class);
+        $this->expectException(InvalidArgumentException::class);
         Recovery::create(self::COMMIT, 17, $files, $core, hash('sha256', 'logical'));
     }
 }

@@ -65,7 +65,7 @@ class JournalPublicationProbeTest extends TestCase
 
         try {
             $this->expectException(RuntimeException::class);
-            $this->expectExceptionMessage('Escrita de Markdown falhou.');
+            $this->expectExceptionMessage('Escrita ou sincronizacao de Markdown falhou.');
             DurableMarkdown::writeAndSync($stream, 'sintetico');
         } finally {
             @fclose($stream);

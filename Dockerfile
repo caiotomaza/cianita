@@ -45,7 +45,8 @@ RUN set -eu; binary="$(command -v frankenphp)"; \
     test -z "$(getcap "$binary")"
 RUN chmod 0755 /usr/local/bin/cianita-storage-guard \
     && command -v flock >/dev/null
-LABEL org.cianita.storage-guard="1"
+ARG CIANITA_SOURCE_SHA=unversioned
+LABEL org.cianita.storage-guard="1" org.cianita.source-sha="$CIANITA_SOURCE_SHA"
 ENV SERVER_NAME=:8080
 USER www-data
 EXPOSE 8080

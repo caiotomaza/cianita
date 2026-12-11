@@ -1,0 +1,33 @@
+name: Inventário de esquema do núcleo (temporário)
+on:
+  push:
+    branches: [feat/backup-restore-operacional]
+    paths: [.github/workflows/backup-schema.yml]
+permissions:
+  contents: read
+jobs:
+  schema:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Construir imagem e migrar banco descartável
+        run: |
+          python3 scripts/bootstrap.py init
+          docker compose build app
+          docker compose up -d --wait db redis
+          docker compose run --rm --no-deps app php artisan migrate --force
+      - name: Inventário de esquema e lock real
+        run: |
+          docker compose exec -T db sh -c 'exec pg_dump --schema-only --no-owner --no-privileges -U "$POSTGRES_USER" -d "$POSTGRES_DB"' > /tmp/schema.sql
+          python3 - <<'PY'
+          import hashlib
+          from pathlib import Path
+          raw = Path('/tmp/schema.sql').read_bytes()
+          normalized = b'\n'.join(line for line in raw.splitlines() if not line.startswith((b'\\restrict ', b'\\unrestrict ', b'-- Dumped from database version ', b'-- Dumped by pg_dump version '))) + b'\n'
+          print('SCHEMA_SHA256=' + hashlib.sha256(normalized).hexdigest())
+          print('MIGRATIONS_SHA256=' + hashlib.sha256(b''.join(p.name.encode() + b'\0' + p.read_bytes() + b'\0' for p in sorted(Path('database/migrations').glob('*.php')))).hexdigest())
+          PY
+          docker compose exec -T db sh -c 'psql -X -qAt -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "select tablename from pg_tables where schemaname=\x27public\x27 order by tablename"' || true
+          docker compose run --rm --no-deps app php artisan cianita:ready
+      - if: always()
+        run: docker compose down

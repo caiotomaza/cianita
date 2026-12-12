@@ -53,3 +53,7 @@ No workspace, selecione cofre e abra Pastas e organização. A tela lista caminh
 ## Compartilhamento por subárvore (08, candidata)
 
 Pastas compartilhadas aparece como entrada genérica, sem identificar o cofre privado nem ancestrais. Nota informa leitura/edição efetiva; destino de criação lista somente raiz/pastas com capacidade. Atualizar acessos recarrega o escopo; negação encerra contexto e oculta rascunho conforme política atual. Concessões não são gerenciáveis pela UI até 09. Não mover conteúdo para alterar audiência: operação recusada; links não reescritos. Bytes já entregues não podem ser recolhidos.
+
+## Consulta de compartilhamentos — incremento da tarefa 09
+
+Na branch candidata, abra Pastas e organização e Consulte compartilhamentos do cofre ou da pasta quando houver capacidade share. O titular consulta origens diretas/herdadas do escopo, inclusive vínculo legado; o administrador delegado consulta somente concessões emitidas por ele e ainda administráveis. Sem expansão de membros de grupo, diretório de usuários ou audiência completa. A consulta não habilita emissão, alteração ou revogação via HTTP; a auditoria persistente e a validação de recuperação permanecem pendentes. Não usar como fluxo completo de gestão.

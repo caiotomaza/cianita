@@ -43,7 +43,7 @@ final class FolderService
                 if ($row['parent_id'] !== null && ! isset($visible[$row['parent_id']])) {
                     $row['parent_id'] = null;
                 }
-                $folders[] = $row + ['path' => implode('/', $parts)];
+                $folders[] = $row + ['path' => implode('/', $parts), 'can_create' => ! $row['archived'] && AccessResolver::scopeAllows($snapshot, 'create', $row['id'])];
             }
 
             return ['vault_id' => $vault->id, 'vault_name' => $snapshot['name'], 'tree_version' => $owner ? (int) $vault->tree_version : null,

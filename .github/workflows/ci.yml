@@ -248,7 +248,12 @@ jobs:
           printf 'arquivado\n' > "$legacy_notes/00000000-0000-4000-8000-000000000072.md"
           sha256sum "$legacy_notes/00000000-0000-4000-8000-000000000071.md" "$legacy_notes/00000000-0000-4000-8000-000000000072.md" > "$legacy_dir/hashes"
           docker exec "$PG_CONTAINER" psql -X -qAt -v ON_ERROR_STOP=1 -U cianita_ci -d cianita_identity_origin -c "SELECT to_jsonb(n)::text FROM notes n ORDER BY id" > "$legacy_dir/before"
-          DB_DATABASE=cianita_identity_origin LARAVEL_STORAGE_PATH="$legacy_dir" php artisan migrate --force
+          DB_DATABASE=cianita_identity_origin LARAVEL_STORAGE_PATH="$legacy_dir" php artisan migrate --force --path=database/migrations/2026_12_11_000005_create_logical_folders.php
+          docker exec "$PG_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U cianita_ci -d cianita_identity_origin -c "INSERT INTO users(name,email,password) VALUES ('Leitor sintético','fixture-reader@example.invalid','fixture'); INSERT INTO vault_user(vault_id,user_id,role) SELECT 1,id,'viewer' FROM users WHERE email='fixture-reader@example.invalid';"
+          DB_DATABASE=cianita_identity_origin php artisan migrate --force
+          test "$(docker exec "$PG_CONTAINER" psql -X -qAt -v ON_ERROR_STOP=1 -U cianita_ci -d cianita_identity_origin -c "SELECT count(*) FROM vault_user WHERE vault_id=1 AND role='viewer'")" = 1
+          test "$(docker exec "$PG_CONTAINER" psql -X -qAt -v ON_ERROR_STOP=1 -U cianita_ci -d cianita_identity_origin -c "SELECT count(*) FROM acl_grants")" = 0
+          echo "APROVADO: upgrade core-v6 para core-v7 preserva vínculo direto sem concessão adicional."
           docker exec "$PG_CONTAINER" psql -X -qAt -v ON_ERROR_STOP=1 -U cianita_ci -d cianita_identity_origin -c "SELECT (to_jsonb(n)-'folder_id')::text FROM notes n ORDER BY id" > "$legacy_dir/after"
           cmp "$legacy_dir/before" "$legacy_dir/after"
           sha256sum -c "$legacy_dir/hashes"

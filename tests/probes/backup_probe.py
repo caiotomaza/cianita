@@ -416,6 +416,12 @@ def main():
             check(viewer.api("GET", path)["body"] == "Quarta", "Leitura após downgrade")
             sql("target", f"""DELETE FROM vault_user WHERE vault_id={vid}
                 AND user_id=(SELECT id FROM users WHERE email='backup-viewer@example.invalid');""")
+            # Revogar a origem direta preserva a concessão independente.
+            viewer.api("GET", path, expected=404)
+            viewer.api("PUT", path, {"title": "Não", "body": "Não", "version": 4}, expected=404)
+            check(any(v["id"] == vid and v["access_origin"] == "subtree" for v in viewer.api("GET", "/api/vaults")), "Origem parcial divergente")
+            sql("target", f"""UPDATE acl_grants SET revoked_at=now(),updated_at=now() WHERE vault_id={vid}
+                AND user_id=(SELECT id FROM users WHERE email='backup-viewer@example.invalid');""")
             viewer.api("GET", path, expected=403)
             viewer.api("PUT", path, {"title": "Não", "body": "Não", "version": 4}, expected=403)
             check(owner.api("GET", path)["body"] == "Quarta", "Integridade após revogação")

@@ -95,6 +95,10 @@ class NoteController extends Controller
             $query->withTrashed();
         }
 
-        return AccessResolver::filterNotes($query, $snapshot, $ability)->whereKey($id)->firstOrFail();
+        // Alvo legível sem escrita: 403; alvo invisível ou ausente: 404.
+        $record = AccessResolver::filterNotes($query, $snapshot, 'read')->whereKey($id)->firstOrFail();
+        abort_unless(AccessResolver::scopeAllows($snapshot, $ability, $record->folder_id), 403);
+
+        return $record;
     }
 }

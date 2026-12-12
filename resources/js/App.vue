@@ -25,6 +25,8 @@ const { preference, persistenceAvailable, setPreference } = useTheme(accountId);
 const requestLifetime = new AbortController();
 const vaults = ref<Vault[]>([]);
 const notes = ref<NoteSummary[]>([]);
+const createFolders = ref<{ id: number; path: string }[]>([]);
+const createFolder = ref<number | null>(null);
 const tabIds = ref<string[]>([]);
 const noteFilter = ref('');
 // A abertura é efêmera, não depende de conteúdo e não é persistida.
@@ -49,8 +51,9 @@ const error = ref('');
 
 const groups = computed(() => groupVisibleVaults(vaults.value));
 const currentVault = computed(() => vaults.value.find((v) => v.id === currentVaultId.value && isVisibleVault(v)) ?? null);
-const canCreate = computed(() => mayEdit(currentVault.value));
-const canEdit = computed(() => currentNote.value?.can_edit ?? canCreate.value);
+const canCreateRoot = computed(() => mayEdit(currentVault.value));
+const canCreate = computed(() => currentVault.value !== null && (createFolder.value === null ? canCreateRoot.value : createFolders.value.some(folder => folder.id === createFolder.value)));
+const canEdit = computed(() => currentNote.value?.can_edit ?? canCreateRoot.value);
 const tabs = computed(() => visibleTabs(currentVault.value?.id ?? null, notes.value, tabIds.value));
 const breadcrumb = computed(() => noteBreadcrumb(currentVault.value, currentNote.value));
 const dirty = computed(() => currentNote.value !== null &&
@@ -58,7 +61,7 @@ const dirty = computed(() => currentNote.value !== null &&
 
 const status = computed(() => workspaceStatus(busy.value, error.value, dirty.value, suspendedDraft.value, message.value));
 
-let pendingCreate: { vault: number; title: string; key: string } | null = null;
+let pendingCreate: { vault: number; folder: number | null; title: string; key: string } | null = null;
 let pendingSave: { vault: number; note: string; version: number; title: string; body: string; key: string } | null = null;
 
 async function api<T>(url: string, method = 'GET', payload?: unknown, operationKey?: string): Promise<T> {
@@ -94,6 +97,8 @@ function clearNote(): void {
 function clearContext(): void {
     currentVaultId.value = null;
     notes.value = [];
+    createFolders.value = [];
+    createFolder.value = null;
     tabIds.value = [];
     noteFilter.value = '';
     clearNote();
@@ -109,6 +114,8 @@ function reportFailure(reason: unknown): void {
         currentVaultId.value = null;
         currentNote.value = state.note;
         notes.value = [];
+        createFolders.value = [];
+        createFolder.value = null;
         tabIds.value = [];
         noteFilter.value = '';
         vaults.value = [];
@@ -159,6 +166,9 @@ async function openVault(id: number): Promise<void> {
     currentVaultId.value = id;
     const result = await api<Envelope<NoteSummary[]>>('/api/vaults/' + id + '/notes');
     notes.value = result.data.filter((note) => note.vault_id === id);
+    const tree = await api<Envelope<{ folders: { id: number; path: string; can_create: boolean }[] }>>('/api/vaults/' + id + '/folders');
+    createFolders.value = tree.data.folders.filter(folder => folder.can_create === true).map(({ id, path }) => ({ id, path }));
+    createFolder.value = canCreateRoot.value ? null : createFolders.value[0]?.id ?? null;
 }
 
 async function selectVault(id: number): Promise<void> {
@@ -223,18 +233,19 @@ async function createVault(): Promise<void> {
 async function createNote(): Promise<void> {
     if (busy.value || currentVaultId.value === null || !canCreate.value || !canDiscard()) return;
     const vault = currentVaultId.value;
-    const title = window.prompt('Título da nova nota:', pendingCreate?.vault === vault ? pendingCreate.title : '')?.trim();
+    const folder = createFolder.value;
+    const title = window.prompt('Título da nova nota:', pendingCreate?.vault === vault && pendingCreate.folder === folder ? pendingCreate.title : '')?.trim();
     if (!title) return;
-    if (pendingCreate && (pendingCreate.vault !== vault || pendingCreate.title !== title)
+    if (pendingCreate && (pendingCreate.vault !== vault || pendingCreate.folder !== folder || pendingCreate.title !== title)
         && !window.confirm('Uma criação anterior não foi confirmada. Verifique o cofre antes de iniciar outra operação. Continuar?')) return;
-    if (!pendingCreate || pendingCreate.vault !== vault || pendingCreate.title !== title) {
-        pendingCreate = { vault, title, key: crypto.randomUUID() };
+    if (!pendingCreate || pendingCreate.vault !== vault || pendingCreate.folder !== folder || pendingCreate.title !== title) {
+        pendingCreate = { vault, folder, title, key: crypto.randomUUID() };
     }
     busy.value = true;
     error.value = '';
     try {
         const result = await api<Envelope<NoteSummary>>('/api/vaults/' + vault + '/notes', 'POST', {
-            title, body: '',
+            title, body: '', folder_id: folder,
         }, pendingCreate.key);
         pendingCreate = null;
         if (!notes.value.some((note) => note.id === result.data.id)) notes.value.push(result.data);
@@ -396,7 +407,14 @@ onUnmounted(() => {
             </div>
         </VaultNavigation>
         <NoteNavigation id="notes-panel" v-show="panels.notes" :notes="notes" :vault-id="currentVault?.id ?? null" :selected="currentNote?.id ?? null"
-            :busy="busy" :can-edit="canCreate" v-model:filter="noteFilter" @select="selectNote" @create="createNote" />
+            :busy="busy" :can-edit="canCreate" v-model:filter="noteFilter" @select="selectNote" @create="createNote">
+            <label v-if="createFolders.length" class="filter-label">Destino da nova nota
+                <select v-model="createFolder" :disabled="busy">
+                    <option v-if="canCreateRoot" :value="null">Raiz</option>
+                    <option v-for="folder in createFolders" :key="folder.id" :value="folder.id">{{ folder.path }}</option>
+                </select>
+            </label>
+        </NoteNavigation>
 
         <main id="editor-pane" class="editor-pane" tabindex="-1" :aria-busy="busy">
             <nav v-if="tabs.length" class="note-tabs" aria-label="Notas abertas">

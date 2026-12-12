@@ -155,3 +155,5 @@ Contrato candidato v8 e bridge standalone incluem ACL; delegação limitada a um
 Feature GranularAccessTest adicionada; revogação em origem e cadeia, teste de emissão sem união e grupo, filtro SQL, move de nota com audiência igual. Resta medir DDL core-v7, registrar fingerprints e confirmar CI/restore; UI de compartilhamentos pertence a 09.
 
 CI pós-merge #56 48900920899: 11/11 aprovados. PR #57 CI 48902644017 mediu DDL original/restaurado core-v7 (job 150397341650); falhas iniciais: registro de schema ausente e indentação do VaultController (Pint), corrigidos; novos testes de revogação PG e restore granular. Sem alterar migration após medição. Não declarar aprovação final antes dos checks.
+
+CI 48902880711 cc45acdc6a884783f320ca616b3d460349087fa5: 578/2121 PHP, 54/633 PG, concorrência granular 1/10, SIGKILL e frontend aprovados. Ajuste do HTTP 403/404 e provas de origem independente, E2E de entrada compartilhada, destino de criação autorizado, upgrade de vínculo direto. Validação final pendente; 09–11 não iniciadas.

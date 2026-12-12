@@ -17,7 +17,7 @@ defineEmits<{ select: [id: number]; create: []; refresh: [] }>();
         <nav aria-label="Compartilhados comigo" class="items">
             <button v-for="vault in groups.shared" :key="vault.id" :disabled="busy" :aria-current="selected === vault.id ? 'page' : undefined"
                 :class="['item', { active: selected === vault.id }]" @click="$emit('select', vault.id)">
-                {{ vault.name }} · {{ vault.access_role === 'editor' ? 'Editor' : 'Leitor' }} · {{ vault.access_origin === 'subtree' ? 'Subárvore' : vault.access_origin === 'grant' ? 'Concessão' : 'Direto' }}
+                {{ vault.name }} · {{ vault.access_origin === 'subtree' ? 'Acesso por pasta' : (vault.access_role === 'editor' ? 'Editor' : 'Leitor') + ' · ' + (vault.access_origin === 'grant' ? 'Concessão' : 'Direto') }}
             </button>
             <p v-if="!groups.shared.length && !busy" class="helper">Nenhum cofre compartilhado.</p>
         </nav>

@@ -5,6 +5,7 @@ Registro de mudanças integradas em português brasileiro. A seção [Não lanç
 ## [Não lançado]
 
 ### Adicionado
+- Destino de criação por pasta autorizada no workspace, entrada virtual e regressão E2E de subárvore e revogação; upgrade preserva vínculo direto sem duplicar grants. HTTP distingue alvo legível sem escrita de alvo invisível.
 - Registra core-v7/contrato 8 com fingerprints de DDL medidos; teste de revogação em duas conexões PostgreSQL e verificação de concessão restaurada por HTTP.
 - Testes de isolamento de subárvore, grupo, delegação sem união de poderes e revoke/regrant entre preparo/publicação. Movimento de nota compara capacidades efetivas de conteúdo na origem e destino.
 - Delegação limitada a uma única origem explícita, revogação em cadeia e contrato de recuperação v8 com grants, principais, emissores e vínculos de escopo; registro de schema pendente da medição real.

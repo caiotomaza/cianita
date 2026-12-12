@@ -58,7 +58,10 @@ final class AccountService
                 abort_if($user->is_instance_admin && ! User::query()->where('is_active', true)->where('is_instance_admin', true)->whereKeyNot($id)->exists(), 409, 'Último administrador ativo.');
                 abort_if(Vault::query()->where('owner_id', $id)->exists(), 409, 'Transfira a titularidade dos cofres antes de desativar a conta.');
                 app(GroupService::class)->revokeAccount($id, $actor->id);
-                DB::table('acl_grants')->where('user_id', $id)->whereNull('revoked_at')->update(['revoked_at' => now(), 'updated_at' => now()]);
+                $parents = DB::table('acl_grants')->where('user_id', $id)->pluck('id');
+                DB::table('acl_grants')->whereNull('revoked_at')->where(fn ($q) => $q->where('user_id', $id)
+                    ->orWhereIn('delegated_from_id', $parents)->orWhere(fn ($q) => $q->where('issuer_id', $id)->whereNotNull('delegated_from_id')))
+                    ->update(['revoked_at' => now(), 'updated_at' => now()]);
             }
             $this->revoke($user, $vaults);
             $user->is_active = $active;

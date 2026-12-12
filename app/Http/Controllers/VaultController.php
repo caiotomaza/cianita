@@ -18,8 +18,11 @@ class VaultController extends Controller
         Gate::authorize('viewAny', Vault::class);
 
         $actor = $request->user();
-        $vaults = AccessResolver::visibleVaults(Vault::query(), $actor, true)
-            ->orderBy('name')->get(['id', 'name', 'owner_id', 'created_at'])
+        $vaults = DB::transaction(function () use ($actor) {
+            AccessResolver::serialize();
+
+            return AccessResolver::visibleVaults(Vault::query(), $actor, true)
+            ->orderBy('id')->lockForUpdate()->get(['id', 'name', 'owner_id', 'created_at'])
             ->map(function (Vault $vault) use ($actor): ?array {
                 $current = AccessResolver::snapshot($actor, $vault->id);
                 if ($current === null) {
@@ -31,7 +34,8 @@ class VaultController extends Controller
                     'name' => $current['name'],
                     'owner_id' => $current['owner_id'],
                 ], $current['descriptor']);
-            })->filter()->values();
+            })->filter()->sortBy('name')->values();
+        });
 
         return response()->json(['data' => $vaults]);
     }

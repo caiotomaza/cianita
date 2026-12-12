@@ -233,7 +233,7 @@ jobs:
         run: |
           docker exec "$PG_CONTAINER" createdb -U cianita_ci cianita_identity_origin
           for migration in database/migrations/*.php; do
-            case "$migration" in *000003_add_account_identity.php|*000004_create_collective_groups.php|*000005_create_logical_folders.php) continue;; esac
+            case "$migration" in *000003_add_account_identity.php|*000004_create_collective_groups.php|*000005_create_logical_folders.php|*000006_create_acl_grants.php) continue;; esac
             DB_DATABASE=cianita_identity_origin php artisan migrate --force --path="$migration"
           done
           docker exec "$PG_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U cianita_ci -d cianita_identity_origin -c "INSERT INTO users(name,email,password) VALUES ('Fixture','fixture@example.invalid','fixture'); INSERT INTO vaults(name,owner_id) VALUES ('Fixture',1);"
@@ -290,7 +290,7 @@ jobs:
         run: |
           cp .env.example .env
           php artisan key:generate --force
-          php artisan test --filter='(NoteConsistencyTest|VaultAndNoteTest|LegacyMigrationServiceTest|AccountIdentityTest|GroupOperationsTest|FolderOperationsTest|AccessResolverTest)'
+          php artisan test --filter='(NoteConsistencyTest|VaultAndNoteTest|LegacyMigrationServiceTest|AccountIdentityTest|GroupOperationsTest|FolderOperationsTest|AccessResolverTest|GranularAccessTest)'
       - name: Busca experimental em PostgreSQL real, ACL e reconstrução
         env:
           CIANITA_SEARCH_LAB: '1'

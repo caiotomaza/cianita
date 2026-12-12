@@ -19,6 +19,9 @@ return new class extends Migration
             $table->foreignId('user_id')->nullable()->constrained('users')->restrictOnDelete();
             $table->foreignId('group_id')->nullable()->constrained('knowledge_groups')->restrictOnDelete();
             $table->foreignId('issuer_id')->constrained('users')->restrictOnDelete();
+            $table->unsignedBigInteger('delegated_from_id')->nullable();
+            $table->unique(['vault_id', 'id']);
+            $table->foreign(['vault_id', 'delegated_from_id'])->references(['vault_id', 'id'])->on('acl_grants')->restrictOnDelete();
             $table->enum('role', ['viewer', 'editor', 'admin']);
             $table->boolean('allow_import')->default(false);
             $table->boolean('allow_export')->default(false);
@@ -36,6 +39,7 @@ return new class extends Migration
                     (role = 'admin' OR NOT (allow_import OR allow_export OR allow_share))
                     AND (folder_id IS NULL OR NOT allow_export)
                     AND (user_id IS NULL OR user_id <> issuer_id)
+                    AND (delegated_from_id IS NULL OR (delegated_from_id <> id AND NOT allow_share))
                 );
                 CREATE FUNCTION cianita_acl_serial() RETURNS trigger LANGUAGE plpgsql AS $$
                 BEGIN

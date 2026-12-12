@@ -20,7 +20,7 @@ from smoke_http import Session, await_http, provision  # noqa: E402
 TABLES = ("users", "password_reset_tokens", "sessions", "cache", "cache_locks",
           "jobs", "job_batches", "failed_jobs", "vaults", "vault_user", "notes",
           "note_revisions", "migrations", "personal_spaces", "knowledge_groups",
-          "collective_spaces", "group_memberships", "group_invitations", "group_events", "folders")
+          "collective_spaces", "group_memberships", "group_invitations", "group_events", "folders", "acl_grants")
 PORTS = {"source": 18080, "target": 18081, "failure": 18082}
 PROJECTS = {}
 PHASE = "preflight"
@@ -185,6 +185,7 @@ def state(kind):
         'group_memberships',(SELECT COALESCE(json_agg(t ORDER BY group_id,user_id),'[]'::json) FROM (SELECT group_id,user_id,role,membership_active FROM group_memberships) t),
         'group_invitations',(SELECT COALESCE(json_agg(t ORDER BY id),'[]'::json) FROM (SELECT id,group_id,recipient_id,sender_id,state,resolved_at IS NOT NULL AS resolved FROM group_invitations) t),
         'group_events',(SELECT COALESCE(json_agg(t ORDER BY id),'[]'::json) FROM (SELECT id,group_id,actor_id,target_id,invitation_id,action FROM group_events) t),
+        'acl_grants',(SELECT COALESCE(json_agg(t ORDER BY id),'[]'::json) FROM (SELECT id,vault_id,folder_id,user_id,group_id,issuer_id,delegated_from_id,role,allow_import,allow_export,allow_share,revoked_at IS NOT NULL AS revoked FROM acl_grants) t),
         'folders',(SELECT COALESCE(json_agg(t ORDER BY id),'[]'::json) FROM (SELECT id,vault_id,parent_id,name,name_key,version,archived_at IS NOT NULL AS archived FROM folders) t),
         'vaults',(SELECT COALESCE(json_agg(t ORDER BY id),'[]'::json) FROM (SELECT id,owner_id,collective_space_id,tree_version FROM vaults) t),
         'members',(SELECT COALESCE(json_agg(t ORDER BY vault_id,user_id),'[]'::json)

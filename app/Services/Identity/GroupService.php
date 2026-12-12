@@ -176,6 +176,12 @@ final class GroupService
 
     private function membership(int $groupId, int $userId, string $role, bool $active): void
     {
+        if (! $active) {
+            // Não reativar concessões emitidas durante um vínculo anterior.
+            $parents = DB::table('acl_grants')->where('group_id', $groupId)->pluck('id');
+            DB::table('acl_grants')->where('issuer_id', $userId)->whereIn('delegated_from_id', $parents)->whereNull('revoked_at')
+                ->update(['revoked_at' => now(), 'updated_at' => now()]);
+        }
         $key = ['group_id' => $groupId, 'user_id' => $userId];
         $values = ['role' => $role, 'membership_active' => $active, 'updated_at' => now()];
         if (DB::table('group_memberships')->where($key)->exists()) {

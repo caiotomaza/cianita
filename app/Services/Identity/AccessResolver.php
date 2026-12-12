@@ -51,6 +51,9 @@ final class AccessResolver
         $explicit = DB::table('acl_grants')->where('vault_id', $vaultId)->whereNull('revoked_at')
             ->where(fn ($q) => $q->where('user_id', $actor->id)->orWhereIn('group_id', $groups))->get();
         foreach ($explicit as $grant) {
+            if (! GrantService::validDelegation($grant)) {
+                continue;
+            }
             if (($grant->user_id === null) === ($grant->group_id === null)) {
                 return null;
             }

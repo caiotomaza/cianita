@@ -7,6 +7,7 @@ require __DIR__.'/../../app/Services/Backup/GroupRecoveryContract.php';
 require __DIR__.'/../../app/Support/Experimental/Knowledge/LogicalTree.php';
 require __DIR__.'/../../app/Services/Notes/FolderNames.php';
 require __DIR__.'/../../app/Services/Backup/TreeRecoveryContract.php';
+require __DIR__.'/../../app/Services/Backup/AclRecoveryContract.php';
 require __DIR__.'/../../app/Services/Backup/BackupRecoveryCandidate.php';
 require __DIR__.'/../../app/Support/VaultMembership.php';
 

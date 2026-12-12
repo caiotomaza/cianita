@@ -17,6 +17,8 @@ A branch `main` permanece reservada à produção, mas **não representa uma ver
 
 ## Pontos de entrada
 
+- [ADR 0018 — integração temporária em develop](DECISOES/0018-integracao-temporaria-alpha.md) — dispensa espera da CI remota no desenvolvimento; mantém gate final estrito.
+
 - [Estrutura do repositório e nomenclatura](DESENVOLVIMENTO/ESTRUTURA_DO_REPOSITORIO.md) — mapa técnico, mudanças de caminho, convenções e verificação.
 
 - [Contexto e continuidade entre agentes](DESENVOLVIMENTO/CONTEXTO_E_CONTINUIDADE.md) — checkpoint verificável, decisões, bloqueadores e passagem de trabalho.

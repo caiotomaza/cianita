@@ -75,3 +75,5 @@ Mitiga travessia, colisões Unicode, ciclos e referência cruzada via normaliza�
 ## ACL granular (08)
 
 Mitiga escalada por união, IDOR, ancestral privado, revoke/regrant e publicação concorrente. Riscos residuais: lock global de identidade e cálculo integral por árvore/usuário, histórico de grants legados sem emissor conhecido, identificador de cofre de roteamento em entrada virtual, resposta entregue não revogável. Movimento de nota exige audiência igual e demais mutações de pasta com grants ativos são negadas; 09 conclui gestão/auditoria. Nenhuma homologação física.
+
+**R-11 — exceção temporária de 11/12/2026:** merge ordinário em develop sem espera de CI remota aumenta risco de regressão integrada e acúmulo de validações pendentes. Mitigação: revisão de diff, testes disponíveis, registro por SHA, consulta em execução seguinte, reparo prioritário de falha relevante, preservação das proteções reais e restabelecimento do gate estrito antes da tarefa 24. #9 continua aberta; não publicar com evidência insuficiente. [ADR 0018](DECISOES/0018-integracao-temporaria-alpha.md).

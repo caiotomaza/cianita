@@ -31,14 +31,14 @@ BREAKING CHANGE: clientes devem migrar para o novo contrato.
 
 ## Encerramento de branches após integração
 
-- Confirmar `merged=true`, base `develop`, checks exigidos no SHA correto e integração na branch destino **antes** de remover a referência de trabalho.
+- Confirmar `merged=true`, base `develop`, head e integração na branch destino antes de remover referência exclusiva. Registrar CI observada; não aguardar conclusão durante a exceção temporária. Respeitar checks efetivamente exigidos pelo GitHub e não excluir trabalho alheio.
 - Preferir a opção nativa **Settings → General → Pull Requests → Automatically delete head branches**, sem um workflow extra com token de escrita. Na consulta de 15/11/2026, `delete_branch_on_merge=false` e a ativação administrativa seguia pendente: [#9](https://github.com/caiotomaza/cianita/issues/9).
 - **Verificado em 15/11/2026:** PRs #1, #8 e #10 estão com `merged=true`, base `develop`, e as refs remotas de origem já não aparecem na listagem de branches. Não tentar excluí-las novamente. A configuração automática permanece pendente.
 - Para releases/hotfix, sincronizar a correção em `develop` antes da exclusão. Nunca remover `main` ou `develop`.
 
 ## Continuidade e integração segura
 
-Revalidar base/head, PR, diff e todos os checks exigidos no SHA atual; após aprovação, merge na mesma execução se permitido, confirmar CI pós-merge e só então remover a branch exclusiva. Não simular merge/exclusão, nem desabilitar auditorias preexistentes. Em squash, verificar o head do PR integrado e o commit de merge. A política de pré-release de laboratório em develop está delimitada na [ADR 0013](../DECISOES/0013-baseline-e-politica-alpha.md); não promover main ou publicar sem autorização separada. Ver [roteiro](ROTEIRO_ALPHA.md) e [checkpoint](CONTEXTO_E_CONTINUIDADE.md) para estado atual, inclusive bloqueio de segurança de 07/12/2026.
+Revalidar base/head, PR, diff e estado dos checks no SHA atual. Conforme [ADR 0018](../DECISOES/0018-integracao-temporaria-alpha.md), enquanto vigente, merge ordinário em develop na mesma execução se permitido sem esperar CI pendente; confirmar integração, registrar CI pós-merge sem polling e remover branch exclusiva se elegível. Falha relevante conhecida exige correção, não mascaramento; PR corretiva pode resolver falha da base. Reativar gate estrito antes de 24. Não simular merge/exclusão, nem desabilitar auditorias preexistentes. Em squash, verificar o head do PR integrado e o commit de merge. A política de pré-release de laboratório em develop está delimitada na [ADR 0013](../DECISOES/0013-baseline-e-politica-alpha.md); não promover main ou publicar sem autorização separada. Ver [roteiro](ROTEIRO_ALPHA.md) e [checkpoint](CONTEXTO_E_CONTINUIDADE.md) para estado atual, inclusive bloqueio de segurança de 07/12/2026.
 
 ## CI implementada
 
@@ -58,7 +58,7 @@ Limitações: o serviço PG do job postgres-integrity ainda usa tag sem digest; 
 Os documentos estabelecem a política, mas **a proteção efetiva das branches ainda não está habilitada**. Configurar nas regras do repositório:
 
 1. Exigir PR para `main` e `develop` e bloquear force push/exclusão.
-2. Exigir checks reais `php`, `frontend`, `docker`, `postgres-integrity` no commit atual, sem permitir merge com job pendente/falhando; revisão compatível com mantenedor único requer decisão explícita, sem bypass automático.
+2. Antes da homologação final, restaurar gate estrito e configurar checks reais de todos os jobs vigentes no commit atual, sem merge pendente/falhando; enquanto durar a exceção de develop, seguir ADR 0018 sem alterar regras remotas por inferência. Revisão compatível com mantenedor único requer decisão explícita, sem bypass automático.
 3. Definir revisão antes de merge e política explícita de bypass para mantenedores.
 4. Usar menor privilégio para GitHub Actions; secrets de produção indisponíveis para PRs.
 5. Habilitar prevenção de vazamento de secrets e revisão de dependências quando disponível.

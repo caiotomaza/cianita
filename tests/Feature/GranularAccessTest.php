@@ -102,4 +102,41 @@ class GranularAccessTest extends TestCase
         $this->actingAs($owner)->postJson("/api/groups/$group/actions/remove", ['target_id' => $outsider->id])->assertOk();
         $this->assertFalse(AccessResolver::allows($outsider, $vault->id, 'read', $folder));
     }
+
+    public function test_sharing_inventory_is_scoped_and_revalidated_after_revocation(): void
+    {
+        $owner = User::factory()->create();
+        $delegate = User::factory()->create();
+        $reader = User::factory()->create();
+        $legacy = User::factory()->create();
+        $outsider = User::factory()->create();
+        $admin = User::factory()->create();
+        $admin->forceFill(['is_instance_admin' => true])->save();
+        $vault = Vault::query()->create(['name' => 'Cofre sintético', 'owner_id' => $owner->id]);
+        $path = "/api/vaults/{$vault->id}";
+        $this->actingAs($owner);
+        $root = $this->postJson("$path/folders", ['folder_name' => 'Raiz privada', 'parent_id' => null, 'tree_version' => 0])->assertCreated()->json('data.id');
+        $shared = $this->postJson("$path/folders", ['folder_name' => 'Compartilhada', 'parent_id' => $root, 'tree_version' => 1])->assertCreated()->json('data.id');
+        $sibling = $this->postJson("$path/folders", ['folder_name' => 'Irmã privada', 'parent_id' => $root, 'tree_version' => 2])->assertCreated()->json('data.id');
+        $vault->members()->attach($legacy->id, ['role' => 'viewer']);
+        $grants = app(GrantService::class);
+        $parent = $grants->issue($owner, $vault->id, $shared, $delegate->id, null, 'admin', ['share']);
+        $child = $grants->issue($delegate, $vault->id, $shared, $reader->id, null, 'viewer');
+        $grants->issue($owner, $vault->id, $sibling, $outsider->id, null, 'viewer');
+
+        $this->getJson("$path/sharing/$shared")->assertOk()->assertJsonCount(4, 'data.entries')
+            ->assertJsonPath('data.entries.1.source', 'legacy')->assertJsonPath('data.entries.1.origin', 'inherited')
+            ->assertJsonPath('data.entries.2.grant_id', $parent)->assertJsonPath('data.entries.3.grant_id', $child)
+            ->assertDontSee($outsider->name);
+        $this->withoutVite()->get("/vaults/{$vault->id}/sharing/$shared")->assertOk()->assertSee('Compartilhamentos');
+        $this->actingAs($delegate)->getJson("$path/sharing/$shared")->assertOk()->assertJsonCount(1, 'data.entries')
+            ->assertJsonPath('data.coverage', 'issued')->assertJsonPath('data.entries.0.grant_id', $child)
+            ->assertDontSee('Raiz privada')->assertDontSee($outsider->name)->assertDontSee($legacy->name);
+        $this->getJson("$path/sharing")->assertForbidden();
+        $this->getJson("$path/sharing/$sibling")->assertForbidden();
+        $this->actingAs($reader)->getJson("$path/sharing/$shared")->assertForbidden();
+        $this->actingAs($admin)->getJson("$path/sharing/$shared")->assertForbidden();
+        $grants->revoke($owner, $vault->id, $parent);
+        $this->actingAs($delegate)->getJson("$path/sharing/$shared")->assertForbidden();
+    }
 }

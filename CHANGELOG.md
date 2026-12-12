@@ -5,6 +5,7 @@ Registro de mudanças integradas em português brasileiro. A seção [Não lanç
 ## [Não lançado]
 
 ### Adicionado
+- Incremento da tarefa 09: consulta restrita de origens de compartilhamento por cofre/pasta, com tela e testes; mutações HTTP e auditoria persistente ainda pendentes.
 - Sincroniza rastreabilidade RF/RNF/CX, roadmap, matriz de homologação e evidências da ACL granular.
 - Documenta modelo ACL, contratos, matriz de acesso, guia, ameaças e recuperação core-v7.
 - Destino de criação por pasta autorizada no workspace, entrada virtual e regressão E2E de subárvore e revogação; upgrade preserva vínculo direto sem duplicar grants. HTTP distingue alvo legível sem escrita de alvo invisível.

@@ -10,9 +10,10 @@
     <main class="account-admin" id="folders-main" tabindex="-1">
         <nav aria-label="Organização"><a href="/">Voltar ao workspace</a></nav>
         <h1>Pastas — {{ $tree['vault_name'] }}</h1>
-        <p>Organização lógica, sem movimentar arquivos Markdown. Todos os acessos continuam no escopo do cofre.</p>
+        <p>Organização lógica, sem movimentar arquivos Markdown. As permissões são resolvidas no servidor para cada escopo.</p>
         @if(session('status'))<p role="status">{{ session('status') }}</p>@endif
         @if($errors->any())<div role="alert"><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
+        @if($tree['can_share'])<p><a href="{{ route('vaults.sharing', $tree['vault_id']) }}">Consultar compartilhamentos do cofre</a></p>@endif
         @if($tree['can_manage'])
             <section aria-labelledby="rename-vault-heading">
                 <h2 id="rename-vault-heading">Renomear cofre</h2>
@@ -41,6 +42,7 @@
             @forelse($tree['folders'] as $folder)
                 <article class="account-record" data-folder-id="{{ $folder['id'] }}">
                     <h3>{{ $folder['path'] }}{{ $folder['archived'] ? ' · Arquivada' : '' }}</h3>
+                    @if($folder['can_share'])<p><a href="{{ route('vaults.sharing', [$tree['vault_id'], $folder['id']]) }}">Consultar compartilhamentos da pasta</a></p>@endif
                     @if($tree['can_manage'])
                         @if(!$folder['archived'])
                             <form class="login-form account-form" action="{{ route('folders.action', [$tree['vault_id'], $folder['id'], 'rename']) }}" method="post">

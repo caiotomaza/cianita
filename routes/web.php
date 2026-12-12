@@ -5,6 +5,7 @@ use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\FolderController;
 use App\Http\Controllers\GroupController;
 use App\Http\Controllers\NoteController;
+use App\Http\Controllers\SharingController;
 use App\Http\Controllers\VaultController;
 use App\Http\Controllers\VaultTransferController;
 use App\Http\Middleware\PreventPrivateResponseCaching;
@@ -22,6 +23,9 @@ Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])
 
 Route::middleware(['auth', RequireActiveAccount::class])->group(function (): void {
     Route::view('/', 'app')->middleware(PreventPrivateResponseCaching::class)->name('app');
+
+    Route::get('/vaults/{vault}/sharing/{folder?}', [SharingController::class, 'index'])
+        ->whereNumber('folder')->middleware([PreventPrivateResponseCaching::class, 'throttle:30,1'])->name('vaults.sharing');
 
     Route::get('/vaults/{vault}/transfer', [VaultTransferController::class, 'create'])
         ->middleware(PreventPrivateResponseCaching::class)->name('vaults.transfer');
@@ -69,6 +73,7 @@ Route::middleware(['auth', RequireActiveAccount::class])->group(function (): voi
                 ->whereNumber('folder')->whereIn('action', ['rename', 'move', 'archive', 'restore']);
             Route::post('/notes/{note}/move', [FolderController::class, 'moveNote'])->defaults('action', 'move-note');
         });
+        Route::get('/vaults/{vault}/sharing/{folder?}', [SharingController::class, 'index'])->whereNumber('folder')->middleware('throttle:30,1');
         Route::get('/vaults', [VaultController::class, 'index']);
         Route::post('/vaults', [VaultController::class, 'store']);
         Route::get('/vaults/{vault}/notes', [NoteController::class, 'index']);

@@ -151,3 +151,5 @@ PR #54 integrada, develop 90dd9b0ac2cd6f34478c5915bf32eed22eadd833. CI 488963157
 08, incremento 2: PR #56 já integrada em 1629fe5f1f45ddd095f386b6edb026c7f7a41dd3. Branch feat/acl-operacional-v2 contém grants persistidos, resolver por escopo, filtros SQL e reautorização. Contrato de backup, testes e DDL ainda precisam ser registrados nesta branch antes de integração. Não iniciar 09 enquanto incompleto.
 
 Contrato candidato v8 e bridge standalone incluem ACL; delegação limitada a uma origem não derivada, sem redelegação, revogação de origem e vínculo do emissor. Fingerprint core-v7 deve ser medido em CI antes de registro. Vínculos históricos seguem como grant direto de origem legada no pivot, sem espelhamento. Movimentos/arquivo/restauro de pasta sob grant granular são negados até comparação completa de audiência.
+
+Feature GranularAccessTest adicionada; revogação em origem e cadeia, teste de emissão sem união e grupo, filtro SQL, move de nota com audiência igual. Resta medir DDL core-v7, registrar fingerprints e confirmar CI/restore; UI de compartilhamentos pertence a 09.

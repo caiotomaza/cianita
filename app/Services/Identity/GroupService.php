@@ -60,7 +60,7 @@ final class GroupService
                 ->orderBy('u.name')->get(['m.user_id', 'u.name', 'm.role']);
             // A associação de espaço jamais participa do cálculo de autorização de conteúdo.
             $vaults = Vault::query()->visibleTo($fresh)->where('collective_space_id', $groupId)
-                ->orderBy('name')->get(['id', 'name']);
+                ->orderBy('id')->lockForUpdate()->get(['id', 'name'])->filter(fn (Vault $vault) => AccessResolver::current($fresh, $vault->id) !== null)->sortBy('name')->values();
             $invitations = [];
             $available = [];
             $events = [];

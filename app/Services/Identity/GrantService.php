@@ -57,7 +57,8 @@ final class GrantService
     {
         DB::transaction(function () use ($actor, $vaultId, $grantId): void {
             $vault = AccessResolver::lock($actor, $vaultId, 'share', true);
-            $grant = DB::table('acl_grants')->where('vault_id', $vaultId)->where('id', $grantId)->whereNull('revoked_at')->first();
+            $grant = DB::table('acl_grants')->where('vault_id', $vaultId)->where('id', $grantId)->whereNull('revoked_at')
+                ->when($vault->owner_id !== $actor->id, fn ($q) => $q->where('issuer_id', $actor->id)->whereNotNull('delegated_from_id'))->first();
             abort_if($grant === null, 404);
             abort_unless($vault->owner_id === $actor->id || ($grant->issuer_id === $actor->id && $grant->delegated_from_id !== null && self::validDelegation($grant)), 403);
             DB::table('acl_grants')->where('vault_id', $vaultId)->whereNull('revoked_at')

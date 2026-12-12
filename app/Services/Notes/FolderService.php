@@ -141,7 +141,6 @@ final class FolderService
     {
         return $this->locked($actor, $vaultId, true, function (Vault $vault) use ($reference, $data): array {
             $this->expectTree($vault, (int) $data['tree_version']);
-            $this->requireUniformAudience($vault);
             $id = NoteReference::canonicalUuid($reference);
             abort_if($id === null, 404);
             $note = $vault->notes()->whereKey($id)->where('version', '>=', 1)->lockForUpdate()->firstOrFail();
@@ -151,6 +150,7 @@ final class FolderService
             $rows = $this->rows($vault);
             $parent = isset($data['parent_id']) ? (int) $data['parent_id'] : null;
             $this->activeParent($rows, $parent);
+            $this->requireSameNoteAudience($vault, $note->folder_id, $parent);
             $paths = $this->paths($vault, $rows);
             $storage->read($note);
             if (! ($data['confirm'] ?? false)) {
@@ -182,6 +182,20 @@ final class FolderService
             // Não divulgar SQL, bindings ou nomes privados.
             abort(in_array((string) $error->getCode(), ['23505', '23514', '23503', '23000'], true) ? 409 : 503,
                 'Operação de árvore não confirmada.');
+        }
+    }
+
+    private function requireSameNoteAudience(Vault $vault, ?int $source, ?int $destination): void
+    {
+        // O lock de identidade/cofre estabiliza a audiência; só capacidades
+        // da nota, não poderes administrativos do cofre, participam da comparação.
+        $content = ['read', 'download', 'write', 'archive', 'restore'];
+        foreach (User::query()->where('is_active', true)->orderBy('id')->cursor() as $actor) {
+            $snapshot = AccessResolver::snapshot($actor, $vault->id);
+            foreach ($content as $ability) {
+                abort_if(AccessResolver::scopeAllows($snapshot, $ability, $source) !== AccessResolver::scopeAllows($snapshot, $ability, $destination),
+                    409, 'Movimento altera audiência; nenhuma alteração aplicada.');
+            }
         }
     }
 

@@ -65,6 +65,14 @@ return new class extends Migration
                             UPDATE vaults SET authorization_epoch = authorization_epoch + 1 WHERE id = NEW.vault_id;
                         END IF;
                     ELSIF TG_TABLE_NAME = 'group_memberships' THEN
+                        IF TG_OP <> 'INSERT' THEN
+                            IF TG_OP = 'DELETE' OR (OLD.membership_active AND NOT NEW.membership_active) OR OLD.user_id <> NEW.user_id OR OLD.group_id <> NEW.group_id THEN
+                                UPDATE acl_grants SET revoked_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP
+                                WHERE revoked_at IS NULL AND issuer_id = OLD.user_id AND delegated_from_id IN (
+                                    SELECT id FROM acl_grants WHERE group_id = OLD.group_id
+                                );
+                            END IF;
+                        END IF;
                         UPDATE vaults SET authorization_epoch = authorization_epoch + 1 WHERE id IN (
                             SELECT vault_id FROM acl_grants WHERE group_id IN (
                                 CASE WHEN TG_OP <> 'INSERT' THEN OLD.group_id ELSE NULL END,
@@ -73,6 +81,12 @@ return new class extends Migration
                         );
                     ELSE
                         IF OLD.archived_at IS DISTINCT FROM NEW.archived_at THEN
+                            IF NEW.archived_at IS NOT NULL THEN
+                                UPDATE acl_grants SET revoked_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP
+                                WHERE revoked_at IS NULL AND (group_id = NEW.id OR delegated_from_id IN (
+                                    SELECT id FROM acl_grants WHERE group_id = NEW.id
+                                ));
+                            END IF;
                             UPDATE vaults SET authorization_epoch = authorization_epoch + 1 WHERE id IN (
                                 SELECT vault_id FROM acl_grants WHERE group_id = NEW.id AND revoked_at IS NULL
                             );

@@ -133,6 +133,9 @@ def fixture(kind):
     revoked.api("POST", endpoint + "/actions/respond", {"invitation_id": invitation, "decision": "accept"})
     owner.api("POST", endpoint + "/actions/associate", {"vault_id": vid})
     verify_groups(owner, viewer, revoked, path)
+    sql(kind, f"""INSERT INTO acl_grants(vault_id,folder_id,user_id,issuer_id,role,created_at,updated_at)
+        SELECT {vid},{root['id']},u.id,o.id,'editor',now(),now() FROM users u CROSS JOIN users o
+        WHERE u.email='backup-viewer@example.invalid' AND o.email='backup-owner@example.invalid';""")
     return accounts, path, archive_path, f"/api/vaults/{vid}/notes/{legacy_id}", owner
 
 

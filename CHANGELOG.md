@@ -5,6 +5,13 @@ Registro de mudanças integradas em português brasileiro. A seção [Não lanç
 ## [Não lançado]
 
 ### Adicionado
+- Sincroniza rastreabilidade RF/RNF/CX, roadmap, matriz de homologação e evidências da ACL granular.
+- Documenta modelo ACL, contratos, matriz de acesso, guia, ameaças e recuperação core-v7.
+- Destino de criação por pasta autorizada no workspace, entrada virtual e regressão E2E de subárvore e revogação; upgrade preserva vínculo direto sem duplicar grants. HTTP distingue alvo legível sem escrita de alvo invisível.
+- Registra core-v7/contrato 8 com fingerprints de DDL medidos; teste de revogação em duas conexões PostgreSQL e verificação de concessão restaurada por HTTP.
+- Testes de isolamento de subárvore, grupo, delegação sem união de poderes e revoke/regrant entre preparo/publicação. Movimento de nota compara capacidades efetivas de conteúdo na origem e destino.
+- Delegação limitada a uma única origem explícita, revogação em cadeia e contrato de recuperação v8 com grants, principais, emissores e vínculos de escopo; registro de schema pendente da medição real.
+- Tarefa 08: concessões persistentes de usuário/grupo/cofre/pasta, capacidades aditivas, filtragem de notas e caminhos compartilhados, revogação serializada e reautorização do journal; bloqueia movimentos de audiência ainda não comprovada.
 - Primeira etapa da tarefa 08: centraliza a autorização persistida de titular e vínculos diretos em AccessResolver, revalida titularidade/geração em Policies, listagem e journal, serializa leituras de notas com a revogação e cobre papéis inválidos/estado obsoleto. Sem ativar ACL de grupo/pasta antes do contrato completo.
 - Ensaio de upgrade core-v5 → core-v6 com notas legadas ativa/arquivada, comparação integral dos metadados anteriores e SHA-256 de Markdown sintético.
 - Sincroniza requisitos, roteiro, modelo de autorização, guia e continuidade da tarefa 07; registra 06 integrada.

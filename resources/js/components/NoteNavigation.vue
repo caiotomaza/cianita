@@ -11,6 +11,7 @@ const matching = computed(() => filterNoteTitles(props.vaultId, props.notes, fil
 <template>
     <aside class="notes-sidebar" aria-label="Notas do cofre">
         <div class="section-heading"><span>Notas</span><AppButton aria-label="Nova nota" :disabled="busy || !canEdit" @click="$emit('create')">+</AppButton></div>
+        <slot />
         <label v-if="vaultId !== null" class="filter-label">Filtrar títulos neste cofre
             <input v-model="filter" type="search" :disabled="busy" autocomplete="off" placeholder="Título da nota">
         </label>

@@ -60,7 +60,7 @@ final class GroupService
                 ->orderBy('u.name')->get(['m.user_id', 'u.name', 'm.role']);
             // A associação de espaço jamais participa do cálculo de autorização de conteúdo.
             $vaults = Vault::query()->visibleTo($fresh)->where('collective_space_id', $groupId)
-                ->orderBy('name')->get(['id', 'name']);
+                ->orderBy('id')->lockForUpdate()->get(['id', 'name'])->filter(fn (Vault $vault) => AccessResolver::current($fresh, $vault->id) !== null)->sortBy('name')->values();
             $invitations = [];
             $available = [];
             $events = [];
@@ -121,6 +121,7 @@ final class GroupService
             switch ($action) {
                 case 'archive':
                     $this->revokeInvitations($groupId, $fresh->id);
+                    DB::table('acl_grants')->where('group_id', $groupId)->whereNull('revoked_at')->update(['revoked_at' => now(), 'updated_at' => now()]);
                     $group->archived_at = now();
                     $group->save();
                     $this->event($groupId, $fresh->id, 'archive');
@@ -175,6 +176,12 @@ final class GroupService
 
     private function membership(int $groupId, int $userId, string $role, bool $active): void
     {
+        if (! $active) {
+            // Não reativar concessões emitidas durante um vínculo anterior.
+            $parents = DB::table('acl_grants')->where('group_id', $groupId)->pluck('id');
+            DB::table('acl_grants')->where('issuer_id', $userId)->whereIn('delegated_from_id', $parents)->whereNull('revoked_at')
+                ->update(['revoked_at' => now(), 'updated_at' => now()]);
+        }
         $key = ['group_id' => $groupId, 'user_id' => $userId];
         $values = ['role' => $role, 'membership_active' => $active, 'updated_at' => now()];
         if (DB::table('group_memberships')->where($key)->exists()) {

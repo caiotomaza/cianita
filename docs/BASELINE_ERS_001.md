@@ -235,3 +235,7 @@ CX-RF-02/07/08/09/13; CX-RNF-01/13; D01/D02; RP-01; T01/T02: implementação can
 ### Atualização 07 — 11/12/2026
 
 CX-RF-03/10/14/22/23, CX-RNF-01, T01/T06, RP-01: persistência e organização implementadas na PR #54, links não reescritos; namespace de exportação, ACL granular e mudança de audiência ficam nos gates correspondentes. IDs e prioridades preservados.
+
+### Tarefa 08 — implementação candidata
+
+D02, CX-RF-10–14, CX-RNF-01/02/13 e T01/T02: ACL persistida aditiva com escopos, origem explícita e legado preservado; revogação transacional e filtro de metadados; nenhum deny ou delegação por união. RP-01 continua dependente da gestão de compartilhamentos 09 e homologação.

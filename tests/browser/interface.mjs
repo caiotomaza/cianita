@@ -89,6 +89,14 @@ async function fixture() {
     await ready();
     await until(() => evaluate('document.querySelectorAll("nav[aria-label=Notas] button").length===2'), 'notas listadas');
 }
+function aclFixture(sql, expected) {
+    const result = spawnSync('docker', ['compose', 'exec', '-T', 'db', 'sh', '-c',
+        'exec psql -X -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -v owner="$1" -v member="$2"',
+        'sh', credentials[0].email, credentials[1].email], { input: sql, encoding: 'utf8', timeout: 15000 });
+    assert.equal(result.status, 0, 'mutação ACL da fixture');
+    assert.ok(result.stdout.trim().endsWith(expected), 'exatamente uma concessão sintética alterada');
+}
+
 async function contrast(label) {
     const results = await evaluate(`(()=>{
         const root=getComputedStyle(document.documentElement);
@@ -338,6 +346,8 @@ try {
     await evaluate('document.documentElement.style.removeProperty("font-size");true');
     await viewport(1280,800);
     await panel('vault',true); await panel('notes',true);
+    // Criar a nota em descendente de ancestral privado antes de compartilhar.
+    await evaluate('(async()=>{const v=(await (await fetch("/api/vaults")).json()).data.find(v=>v.name==="Cofre de interface A");const csrf=document.querySelector("meta[name=csrf-token]").content;const tree=(await (await fetch("/api/vaults/"+v.id+"/folders")).json()).data;const parent=tree.folders.find(f=>f.name==="Pasta renomeada");const post=async(url,body)=>{const r=await fetch(url,{method:"POST",headers:{Accept:"application/json","Content-Type":"application/json","X-CSRF-TOKEN":csrf},body:JSON.stringify(body)});if(!r.ok)throw Error();return (await r.json()).data};const shared=await post("/api/vaults/"+v.id+"/folders",{folder_name:"Compartilhada no navegador",parent_id:parent.id,tree_version:tree.tree_version});await post("/api/vaults/"+v.id+"/notes",{title:"Nota da subárvore",body:"Conteúdo autorizado",folder_id:shared.id});return true})()');
     await click('.logout');
     await until(() => evaluate('!!document.querySelector("#email")'), 'logout');
     await login(credentials[0]);
@@ -369,6 +379,32 @@ try {
     assert.ok(await evaluate('document.body.textContent.includes("Nenhum cofre acessível neste espaço.")'), 'grupo sem acesso implícito');
     await click('a[href="/"]');
     await ready();
+    aclFixture(`INSERT INTO acl_grants(vault_id,folder_id,user_id,issuer_id,role,created_at,updated_at)
+        SELECT v.id,f.id,u.id,o.id,'viewer',now(),now()
+        FROM vaults v JOIN folders f ON f.vault_id=v.id JOIN users o ON o.id=v.owner_id CROSS JOIN users u
+        WHERE v.name='Cofre de interface A' AND f.name='Compartilhada no navegador' AND o.email=:'owner' AND u.email=:'member';`, 'INSERT 0 1');
+    await click('.vault-sidebar > .button-subtle');
+    await ready();
+    await viewport(1280,800);
+    await panel('vault',true);
+    await panel('notes',true);
+    await click('nav[aria-label="Compartilhados comigo"] button');
+    await until(() => evaluate('document.querySelectorAll("nav[aria-label=Notas] button").length===1 && document.querySelector("nav[aria-label=Notas] button").textContent==="Nota da subárvore"'), 'entrada granular');
+    assert.equal(await evaluate('document.body.textContent.includes("Cofre de interface A") || document.body.textContent.includes("Pasta renomeada") || document.body.textContent.includes("Redes")'),false,'ancestral e irmãos ocultos');
+    await click('nav[aria-label="Notas"] button');
+    await until(() => evaluate('document.querySelector("textarea")?.value==="Conteúdo autorizado" && document.querySelector("textarea").readOnly'), 'leitura autorizada sem escrita');
+    await click('a[href$="/folders"]');
+    await until(() => evaluate('!!document.querySelector("#folders-main")'), 'árvore compartilhada');
+    assert.equal(await evaluate('document.body.textContent.includes("Pasta renomeada") || document.body.textContent.includes("Cofre de interface A")'),false,'breadcrumb privado oculto');
+    await click('a[href="/"]');
+    await ready();
+    aclFixture(`UPDATE acl_grants SET revoked_at=now(),updated_at=now()
+        WHERE revoked_at IS NULL AND user_id=(SELECT id FROM users WHERE email=:'member')
+          AND issuer_id=(SELECT id FROM users WHERE email=:'owner');`, 'UPDATE 1');
+    await click('.vault-sidebar > .button-subtle');
+    await ready();
+    await until(() => evaluate('!document.querySelector("nav[aria-label=\\"Compartilhados comigo\\"] button") && !document.querySelector("textarea")'), 'revogação remove contexto');
+    console.log('APROVADO: entrada de subárvore, ancestral e irmãos ocultos, leitor sem edição e revogação no navegador.');
     await mkdir(evidenceDir,{recursive:true});
     const manifestPath = join(evidenceDir, 'manifesto.json');
     const manifest = { timestamp:new Date().toISOString(), sha:process.env.GITHUB_SHA??null, run:process.env.GITHUB_RUN_ID??null, browser:await send('Browser.getVersion'), captures, measurements };

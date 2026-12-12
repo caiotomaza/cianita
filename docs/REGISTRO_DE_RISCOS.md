@@ -71,3 +71,7 @@ Mitigações: titular único, lock compartilhado, constraints diferidas, expira�
 ## Árvore (07)
 
 Mitiga travessia, colisões Unicode, ciclos e referência cruzada via normalização, chave de colisão, FKs e locks de cofre. Riscos residuais: custo de snapshot e trigger para árvores grandes; limites defensivos documentados, não cotas; diferenças futuras ICU exigem validação de chaves; namespace de notas/anexos na exportação, referências quebradas após rename/move (aviso sem reescrita); ACL uniforme atual não equivale a ACL granular. Negar movimentos entre cofres/alteração de audiência até 08–09. Nenhuma evidência física ou gate alpha concluído.
+
+## ACL granular (08)
+
+Mitiga escalada por união, IDOR, ancestral privado, revoke/regrant e publicação concorrente. Riscos residuais: lock global de identidade e cálculo integral por árvore/usuário, histórico de grants legados sem emissor conhecido, identificador de cofre de roteamento em entrada virtual, resposta entregue não revogável. Movimento de nota exige audiência igual e demais mutações de pasta com grants ativos são negadas; 09 conclui gestão/auditoria. Nenhuma homologação física.

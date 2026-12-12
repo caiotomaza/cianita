@@ -27,21 +27,24 @@ final class BackupRecoveryCandidate
 
     public const TREE_MIGRATIONS = [...self::GROUP_MIGRATIONS, '2026_12_11_000005_create_logical_folders'];
 
+    public const ACL_MIGRATIONS = [...self::TREE_MIGRATIONS, '2026_12_11_000006_create_acl_grants'];
+
     public static function create(string $commit, int $postgresMajor, array $entries, array $core, string $logicalHash): array
     {
         $inventory = BackupManifest::create($commit, $postgresMajor, $entries);
         self::require(preg_match('/\A[0-9a-f]{64}\z/', $logicalHash) === 1);
         $migrations = $core['migrations'] ?? null;
-        self::require(in_array($migrations, [self::MIGRATIONS, self::JOURNAL_MIGRATIONS, self::BASELINE_MIGRATIONS, self::IDENTITY_MIGRATIONS, self::GROUP_MIGRATIONS, self::TREE_MIGRATIONS], true));
+        self::require(in_array($migrations, [self::MIGRATIONS, self::JOURNAL_MIGRATIONS, self::BASELINE_MIGRATIONS, self::IDENTITY_MIGRATIONS, self::GROUP_MIGRATIONS, self::TREE_MIGRATIONS, self::ACL_MIGRATIONS], true));
         $journal = $migrations !== self::MIGRATIONS;
-        $tree = $migrations === self::TREE_MIGRATIONS;
+        $acl = $migrations === self::ACL_MIGRATIONS;
+        $tree = $acl || $migrations === self::TREE_MIGRATIONS;
         $groups = $tree || $migrations === self::GROUP_MIGRATIONS;
         $identity = $groups || $migrations === self::IDENTITY_MIGRATIONS;
         $baseline = $identity || $migrations === self::BASELINE_MIGRATIONS;
-        $types = self::validateCore($inventory['entries'], $core, $journal, $baseline, $identity, $groups, $tree);
+        $types = self::validateCore($inventory['entries'], $core, $journal, $baseline, $identity, $groups, $tree, $acl);
 
         return [
-            'format_version' => $tree ? 7 : ($groups ? 6 : ($identity ? 5 : ($baseline ? 4 : ($journal ? 3 : 2)))),
+            'format_version' => $acl ? 8 : ($tree ? 7 : ($groups ? 6 : ($identity ? 5 : ($baseline ? 4 : ($journal ? 3 : 2))))),
             'state' => 'complete',
             'inventory' => $inventory,
             'logical_sha256' => $logicalHash,
@@ -56,9 +59,9 @@ final class BackupRecoveryCandidate
     }
 
     /** Valida o modelo efetivamente persistido, sem inferir grupos ou ACL futura. */
-    private static function validateCore(array $entries, array $core, bool $journal, bool $baseline, bool $identity, bool $groups, bool $tree): array
+    private static function validateCore(array $entries, array $core, bool $journal, bool $baseline, bool $identity, bool $groups, bool $tree, bool $acl): array
     {
-        self::require(count($core) === ($tree ? 13 : ($groups ? 12 : ($identity ? 7 : 6))));
+        self::require(count($core) === ($acl ? 14 : ($tree ? 13 : ($groups ? 12 : ($identity ? 7 : 6)))));
         $users = self::index($core['users'] ?? null);
         $vaults = self::index($core['vaults'] ?? null);
         $notes = self::index($core['notes'] ?? null);
@@ -92,6 +95,9 @@ final class BackupRecoveryCandidate
         }
         if ($tree) {
             TreeRecoveryContract::validate($core['folders'] ?? null, $vaults, $notes);
+        }
+        if ($acl) {
+            AclRecoveryContract::validate($core, $users, $vaults);
         }
         $members = $core['members'] ?? null;
         self::require(is_array($members) && array_is_list($members));

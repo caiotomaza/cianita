@@ -20,7 +20,7 @@ from smoke_http import Session, await_http, provision  # noqa: E402
 TABLES = ("users", "password_reset_tokens", "sessions", "cache", "cache_locks",
           "jobs", "job_batches", "failed_jobs", "vaults", "vault_user", "notes",
           "note_revisions", "migrations", "personal_spaces", "knowledge_groups",
-          "collective_spaces", "group_memberships", "group_invitations", "group_events", "folders")
+          "collective_spaces", "group_memberships", "group_invitations", "group_events", "folders", "acl_grants")
 PORTS = {"source": 18080, "target": 18081, "failure": 18082}
 PROJECTS = {}
 PHASE = "preflight"
@@ -133,6 +133,9 @@ def fixture(kind):
     revoked.api("POST", endpoint + "/actions/respond", {"invitation_id": invitation, "decision": "accept"})
     owner.api("POST", endpoint + "/actions/associate", {"vault_id": vid})
     verify_groups(owner, viewer, revoked, path)
+    sql(kind, f"""INSERT INTO acl_grants(vault_id,folder_id,user_id,issuer_id,role,created_at,updated_at)
+        SELECT {vid},{root['id']},u.id,o.id,'editor',now(),now() FROM users u CROSS JOIN users o
+        WHERE u.email='backup-viewer@example.invalid' AND o.email='backup-owner@example.invalid';""")
     return accounts, path, archive_path, f"/api/vaults/{vid}/notes/{legacy_id}", owner
 
 
@@ -149,6 +152,17 @@ def verify_groups(owner, viewer, member, path):
     check([f["path"] for f in owner.api("GET", folders)["folders"]] == ["Café", "Café/Arquivo"], "Árvore restaurada divergente")
     check([f["path"] for f in viewer.api("GET", folders)["folders"]] == ["Café"], "Pasta arquivada exposta")
     member.api("GET", folders, expected=403)
+
+
+def verify_acl_scope(owner, viewer, path):
+    vault = "/".join(path.split("/")[:4])
+    folders = owner.api("GET", vault + "/folders")["folders"]
+    root = next(f["id"] for f in folders if f["path"] == "Café")
+    viewer.api("POST", vault + "/notes", {"title": "Raiz proibida"}, expected=403)
+    scoped = viewer.api("POST", vault + "/notes", {"title": "Grant restaurado", "body": "Escopo restaurado", "folder_id": root}, expected=201)
+    scoped_path = vault + "/notes/" + scoped["id"]
+    check(viewer.api("GET", scoped_path)["body"] == "Escopo restaurado", "Grant de pasta não restaurado")
+    viewer.api("DELETE", scoped_path, {"version": 1})
 
 
 def quiescent(kind):
@@ -185,6 +199,7 @@ def state(kind):
         'group_memberships',(SELECT COALESCE(json_agg(t ORDER BY group_id,user_id),'[]'::json) FROM (SELECT group_id,user_id,role,membership_active FROM group_memberships) t),
         'group_invitations',(SELECT COALESCE(json_agg(t ORDER BY id),'[]'::json) FROM (SELECT id,group_id,recipient_id,sender_id,state,resolved_at IS NOT NULL AS resolved FROM group_invitations) t),
         'group_events',(SELECT COALESCE(json_agg(t ORDER BY id),'[]'::json) FROM (SELECT id,group_id,actor_id,target_id,invitation_id,action FROM group_events) t),
+        'acl_grants',(SELECT COALESCE(json_agg(t ORDER BY id),'[]'::json) FROM (SELECT id,vault_id,folder_id,user_id,group_id,issuer_id,delegated_from_id,role,allow_import,allow_export,allow_share,revoked_at IS NOT NULL AS revoked FROM acl_grants) t),
         'folders',(SELECT COALESCE(json_agg(t ORDER BY id),'[]'::json) FROM (SELECT id,vault_id,parent_id,name,name_key,version,archived_at IS NOT NULL AS archived FROM folders) t),
         'vaults',(SELECT COALESCE(json_agg(t ORDER BY id),'[]'::json) FROM (SELECT id,owner_id,collective_space_id,tree_version FROM vaults) t),
         'members',(SELECT COALESCE(json_agg(t ORDER BY vault_id,user_id),'[]'::json)
@@ -379,6 +394,7 @@ def main():
             viewer.api("PUT", path, {"title": "Não", "body": "Não", "version": 2}, expected=403)
             revoked.api("GET", path, expected=403)
             verify_groups(owner, viewer, revoked, path)
+            verify_acl_scope(owner, viewer, path)
             owner.api("PUT", path, {"title": "Após restore", "body": "Terceira", "version": 2})
             check(owner.api("GET", path)["body"] == "Terceira", "Escrita após restore")
             # Mudança de papel confirmada no banco, mantendo a sessão HTTP original.
@@ -399,6 +415,12 @@ def main():
             viewer.api("POST", archive_path + "/restore", {"version": 2}, expected=403)
             check(viewer.api("GET", path)["body"] == "Quarta", "Leitura após downgrade")
             sql("target", f"""DELETE FROM vault_user WHERE vault_id={vid}
+                AND user_id=(SELECT id FROM users WHERE email='backup-viewer@example.invalid');""")
+            # Revogar a origem direta preserva a concessão independente.
+            viewer.api("GET", path, expected=404)
+            viewer.api("PUT", path, {"title": "Não", "body": "Não", "version": 4}, expected=404)
+            check(any(v["id"] == vid and v["access_origin"] == "subtree" for v in viewer.api("GET", "/api/vaults")), "Origem parcial divergente")
+            sql("target", f"""UPDATE acl_grants SET revoked_at=now(),updated_at=now() WHERE vault_id={vid}
                 AND user_id=(SELECT id FROM users WHERE email='backup-viewer@example.invalid');""")
             viewer.api("GET", path, expected=403)
             viewer.api("PUT", path, {"title": "Não", "body": "Não", "version": 4}, expected=403)

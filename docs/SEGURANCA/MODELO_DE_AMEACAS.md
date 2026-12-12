@@ -114,3 +114,7 @@ Filtrar antes de resolver e serializar; sem grau, contagem, nomes ou arestas do 
 ## Tarefa 24 — automação (PoC)
 
 Token roubado, escopo lateral, revogação após enqueue, replay, duplicação, DNS rebinding e redirecionamento são ameaças. Candidato restringe ação/cofre/pasta, interseção de ACL fornecida, expiração e hash, HMAC/janela, classificação de duplicatas e destinos HTTPS exatos com IP global. Sem transporte, não comprova bloqueio de egress, reserva atômica ou consistência de revogação concorrente. Não registrar headers, corpo, URL privada, segredo ou hash de token; auditoria futura apenas ator/alvo opaco, ação, resultado e instante. [ADR 0003](../DECISOES/0003-api-e-eventos.md).
+
+## ACL persistida (08)
+
+Ameaças: IDOR, união indevida de poderes delegados, reativação de grant derivado após saída, ancestral privado, revoke/regrant durante PREPARED e mudança de audiência. Controles: escopo por FK, snapshot atual, filtro SQL, origem única, revogação terminal, lock de identidade/cofre e epoch. Resposta autorizada em voo e cópias já entregues não são revogáveis; sem cache de capacidades. Serialização ampla e resolução de árvore integral são riscos de latência; sem medida de produção. Gestão/auditoria completas ainda dependem de 09.

@@ -70,3 +70,7 @@ A seção de propostas anterior descreve o estado histórico. A implementação 
 ## Árvore (07)
 
 FolderService obtém lock de cofre e conta, compara geração e usa VaultPolicy: view para consulta, transfer (titular) para mutações. Sem concessão por grupo/pasta. Snapshot completo somente no cofre autorizado; leitor/editor vê ativos, titular também arquivados. Parent e nota sempre filtrados pelo cofre; versão global e versão individual impedem ações obsoletas. Nota move verifica journal, hash e versão sob lock; não publica conteúdo. ACL granular posterior deve usar a mesma fronteira transacional e rever operações de audiência.
+
+## ACL granular (08, candidata)
+
+AccessResolver lê identidade, owner, vínculo direto, grupos ativos, grants ativos, ancestralidade e origem delegante, produz capacidades aditivas. Queries de notas filtram folder_id autorizado antes de materializar metadados. Entrada parcial usa nome genérico, owner_id null e caminhos relativos visíveis; IDs de roteamento não são permissões. NoteWriteService revalida sob lock de identidade/cofre/conta/nota antes de preparar/publicar. Grupo associado não concede conteúdo. Revogação perde efeito em novas operações após commit, não retira bytes entregues. Acesso a recursos futuros exige a mesma fronteira de escopo. GrantService emite/revoga e valida origem única; UI de gestão/auditoria é 09.

@@ -93,3 +93,7 @@ Referência: ADR 0004, ADR 0013 (D01), matriz de acesso e Runbook. A tarefa 05 i
 ## Engenharia de árvore (07)
 
 FolderService concentra mutações e leitura sob lock do cofre e conta, FolderNames reutiliza LogicalTree e TreeRecoveryContract verifica modelo no backup. Não usar caminhos lógicos no storage; note move só altera metadados e versão, sem interferir no journal. Não introduzir ACL paralela ou desvincular nota arquivada automaticamente. Ver ADR 0005, contrato HTTP, modelo e Runbook.
+
+## ACL granular (08)
+
+Usar AccessResolver para escopo de objetos e filtro de queries; nunca tratar can_edit do cofre como autorização da nota. Ordem advisory de identidade → cofre → conta → nota/revisão, GrantService com origem única, sem reusar cache de capacidade. Contratos futuros de jobs devem revalidar início/publicação/download. Ver ADR 0006 e matriz.

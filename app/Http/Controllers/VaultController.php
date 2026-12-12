@@ -18,20 +18,24 @@ class VaultController extends Controller
         Gate::authorize('viewAny', Vault::class);
 
         $actor = $request->user();
-        $vaults = Vault::query()->visibleTo($actor)
-            ->orderBy('name')->get(['id', 'name', 'owner_id', 'created_at'])
-            ->map(function (Vault $vault) use ($actor): ?array {
-                $current = AccessResolver::current($actor, $vault->id);
-                if ($current === null) {
-                    return null;
-                }
+        $vaults = DB::transaction(function () use ($actor) {
+            AccessResolver::serialize();
 
-                return array_merge([
-                    'id' => $vault->id,
-                    'name' => $current['name'],
-                    'owner_id' => $current['owner_id'],
-                ], $current['descriptor']);
-            })->filter()->values();
+            return AccessResolver::visibleVaults(Vault::query(), $actor, true)
+                ->orderBy('id')->lockForUpdate()->get(['id', 'name', 'owner_id', 'created_at'])
+                ->map(function (Vault $vault) use ($actor): ?array {
+                    $current = AccessResolver::snapshot($actor, $vault->id);
+                    if ($current === null) {
+                        return null;
+                    }
+
+                    return array_merge([
+                        'id' => $vault->id,
+                        'name' => $current['name'],
+                        'owner_id' => $current['owner_id'],
+                    ], $current['descriptor']);
+                })->filter()->sortBy('name')->values();
+        });
 
         return response()->json(['data' => $vaults]);
     }

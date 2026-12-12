@@ -5,11 +5,11 @@ namespace App\Services\Notes;
 use App\Models\Folder;
 use App\Models\User;
 use App\Models\Vault;
+use App\Services\Identity\AccessResolver;
 use App\Support\NoteReference;
 use Closure;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 
 final class FolderService
@@ -18,20 +18,37 @@ final class FolderService
     {
         return $this->locked($actor, $vaultId, false, function (Vault $vault) use ($actor): array {
             $rows = $this->rows($vault);
-            $paths = $this->paths($vault, $rows);
+            $this->paths($vault, $rows);
             $owner = $vault->owner_id === $actor->id;
-            $folders = [];
+            $snapshot = AccessResolver::snapshot($actor, $vault->id);
+            abort_if($snapshot === null, 403);
+            $visible = [];
             foreach ($rows as $row) {
+                if ((! $row['archived'] || $owner) && AccessResolver::scopeAllows($snapshot, 'read', $row['id'])) {
+                    $visible[$row['id']] = $row;
+                }
+            }
+            $folders = [];
+            foreach ($visible as $row) {
                 if ($row['archived'] && ! $owner) {
                     continue;
                 }
                 unset($row['name_key']);
-                $folders[] = $row + ['path' => $paths[$row['id']]];
+                $parts = [$row['name']];
+                $parent = $row['parent_id'];
+                while ($parent !== null && isset($visible[$parent])) {
+                    array_unshift($parts, $visible[$parent]['name']);
+                    $parent = $visible[$parent]['parent_id'];
+                }
+                if ($row['parent_id'] !== null && ! isset($visible[$row['parent_id']])) {
+                    $row['parent_id'] = null;
+                }
+                $folders[] = $row + ['path' => implode('/', $parts), 'can_create' => ! $row['archived'] && AccessResolver::scopeAllows($snapshot, 'create', $row['id'])];
             }
 
-            return ['vault_id' => $vault->id, 'vault_name' => $vault->name, 'tree_version' => (int) $vault->tree_version,
+            return ['vault_id' => $vault->id, 'vault_name' => $snapshot['name'], 'tree_version' => $owner ? (int) $vault->tree_version : null,
                 'can_manage' => $owner, 'folders' => $folders,
-                'notes' => $vault->notes()->where('version', '>=', 1)->orderBy('title')->get(['id', 'title', 'folder_id', 'version'])];
+                'notes' => AccessResolver::filterNotes($vault->notes()->getQuery()->where('version', '>=', 1), $snapshot, 'read')->orderBy('title')->get(['id', 'title', 'folder_id', 'version'])];
         });
     }
 
@@ -67,6 +84,9 @@ final class FolderService
     {
         return $this->locked($actor, $vaultId, true, function (Vault $vault) use ($folderId, $action, $data): array {
             $this->expectTree($vault, (int) $data['tree_version']);
+            if (in_array($action, ['move', 'archive', 'restore'], true)) {
+                $this->requireUniformAudience($vault);
+            }
             $folder = Folder::query()->where('vault_id', $vault->id)->whereKey($folderId)->lockForUpdate()->firstOrFail();
             abort_unless($folder->version === (int) $data['version'], 409, 'Versão da pasta desatualizada.');
             $rows = $this->rows($vault);
@@ -130,6 +150,7 @@ final class FolderService
             $rows = $this->rows($vault);
             $parent = isset($data['parent_id']) ? (int) $data['parent_id'] : null;
             $this->activeParent($rows, $parent);
+            $this->requireSameNoteAudience($vault, $note->folder_id, $parent);
             $paths = $this->paths($vault, $rows);
             $storage->read($note);
             if (! ($data['confirm'] ?? false)) {
@@ -153,10 +174,7 @@ final class FolderService
     {
         try {
             return DB::transaction(function () use ($actor, $vaultId, $write, $callback): mixed {
-                $vault = Vault::query()->whereKey($vaultId)->lockForUpdate()->firstOrFail();
-                $fresh = User::query()->whereKey($actor->id)->lockForUpdate()->first();
-                abort_unless($fresh?->is_active && $fresh->credential_epoch === $actor->credential_epoch, 403);
-                Gate::forUser($fresh)->authorize($write ? 'transfer' : 'view', $vault);
+                $vault = AccessResolver::lock($actor, $vaultId, $write ? 'transfer' : 'read', ! $write);
 
                 return $callback($vault);
             });
@@ -165,6 +183,26 @@ final class FolderService
             abort(in_array((string) $error->getCode(), ['23505', '23514', '23503', '23000'], true) ? 409 : 503,
                 'Operação de árvore não confirmada.');
         }
+    }
+
+    private function requireSameNoteAudience(Vault $vault, ?int $source, ?int $destination): void
+    {
+        // O lock de identidade/cofre estabiliza a audiência; só capacidades
+        // da nota, não poderes administrativos do cofre, participam da comparação.
+        $content = ['read', 'download', 'write', 'archive', 'restore'];
+        foreach (User::query()->where('is_active', true)->orderBy('id')->cursor() as $actor) {
+            $snapshot = AccessResolver::snapshot($actor, $vault->id);
+            foreach ($content as $ability) {
+                abort_if(AccessResolver::scopeAllows($snapshot, $ability, $source) !== AccessResolver::scopeAllows($snapshot, $ability, $destination),
+                    409, 'Movimento altera audiência; nenhuma alteração aplicada.');
+            }
+        }
+    }
+
+    private function requireUniformAudience(Vault $vault): void
+    {
+        abort_if(DB::table('acl_grants')->where('vault_id', $vault->id)->whereNotNull('folder_id')->whereNull('revoked_at')->exists(),
+            409, 'Operação exige comparação de audiência da subárvore; nenhuma alteração aplicada.');
     }
 
     private function rows(Vault $vault): array

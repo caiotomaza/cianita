@@ -149,6 +149,26 @@ class BackupRecoveryCandidateTest extends TestCase
         $bridge->setInput(json_encode(['commit' => self::COMMIT, 'postgres' => 17, 'entries' => $files, 'core' => $core, 'logical_sha256' => $hash, 'manifest' => $manifest], JSON_THROW_ON_ERROR));
         $bridge->mustRun();
         $this->assertSame("OK\n", $bridge->getOutput());
+        $acl = $core;
+        $acl['migrations'] = Recovery::ACL_MIGRATIONS;
+        $acl['acl_grants'] = [['id' => 1, 'vault_id' => 1, 'folder_id' => 10, 'user_id' => 2, 'group_id' => null,
+            'issuer_id' => 1, 'delegated_from_id' => null, 'role' => 'viewer', 'revoked' => true,
+            'allow_import' => false, 'allow_export' => false, 'allow_share' => false]];
+        $aclManifest = Recovery::create(self::COMMIT, 17, $files, $acl, $hash);
+        $this->assertSame(8, $aclManifest['format_version']);
+        $bridge->setInput(json_encode(['commit' => self::COMMIT, 'postgres' => 17, 'entries' => $files, 'core' => $acl, 'logical_sha256' => $hash, 'manifest' => $aclManifest], JSON_THROW_ON_ERROR));
+        $bridge->mustRun();
+        $this->assertSame("OK\n", $bridge->getOutput());
+        foreach (['folder_id' => 99, 'user_id' => 99, 'allow_share' => true, 'issuer_id' => 2, 'delegated_from_id' => 1] as $key => $value) {
+            $invalid = $acl;
+            $invalid['acl_grants'][0][$key] = $value;
+            try {
+                Recovery::create(self::COMMIT, 17, $files, $invalid, $hash);
+                $this->fail('Grant inconsistente aceito.');
+            } catch (InvalidArgumentException) {
+                $this->addToAssertionCount(1);
+            }
+        }
         foreach (['cycle', 'scope', 'key', 'archive', 'missing'] as $kind) {
             $invalid = $core;
             match ($kind) {

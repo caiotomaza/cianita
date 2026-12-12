@@ -60,3 +60,7 @@ app/Services/Identity/GroupService.php centraliza transações e auditoria; Know
 ### Tarefa 07
 
 FolderService e FolderNames em Services/Notes, FolderRequest/FolderController, Folder model e views/folders; TreeRecoveryContract em Services/Backup. LogicalTree permanece classe pura reutilizada, sem autoridade de ACL. Testes FolderOperationsTest, FolderTreePostgresTest, LogicalTreeTest, BackupRecoveryCandidateTest, browser e probes.
+
+### ACL granular (08)
+
+Services/Identity/AccessResolver e GrantService, migration acl_grants, AclRecoveryContract, testes GranularAccessTest e GranularRevocationPostgresTest. Reutiliza AclCandidate puro; nenhum motor paralelo. Workspace e FolderService consomem projeções autorizadas.

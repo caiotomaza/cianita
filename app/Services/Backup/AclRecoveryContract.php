@@ -41,7 +41,7 @@ final class AclRecoveryContract
                 && $parent['delegated_from_id'] === null && $parent['role'] === 'admin' && $parent['allow_share'] && ! $grant['allow_share']
                 && (! $grant['allow_import'] || $parent['allow_import']) && (! $grant['allow_export'] || $parent['allow_export']));
             self::require($parent['user_id'] === null || $parent['user_id'] === $grant['issuer_id']);
-            if ($parent['folder_id'] !== null) {
+            if ($parent['folder_id'] !== null && ! $parent['revoked'] && ! $grant['revoked']) {
                 $cursor = $grant['folder_id'];
                 $seen = [];
                 while ($cursor !== null && $cursor !== $parent['folder_id'] && ! isset($seen[$cursor])) {

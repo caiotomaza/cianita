@@ -154,6 +154,17 @@ def verify_groups(owner, viewer, member, path):
     member.api("GET", folders, expected=403)
 
 
+def verify_acl_scope(owner, viewer, path):
+    vault = "/".join(path.split("/")[:4])
+    folders = owner.api("GET", vault + "/folders")["folders"]
+    root = next(f["id"] for f in folders if f["path"] == "Café")
+    viewer.api("POST", vault + "/notes", {"title": "Raiz proibida"}, expected=403)
+    scoped = viewer.api("POST", vault + "/notes", {"title": "Grant restaurado", "body": "Escopo restaurado", "folder_id": root}, expected=201)
+    scoped_path = vault + "/notes/" + scoped["id"]
+    check(viewer.api("GET", scoped_path)["body"] == "Escopo restaurado", "Grant de pasta não restaurado")
+    viewer.api("DELETE", scoped_path, {"version": 1})
+
+
 def quiescent(kind):
     # Projetos exclusivos e sem publicação DB/Redis; não é fencing de host de produção.
     compose(kind, "stop", "app")
@@ -383,6 +394,7 @@ def main():
             viewer.api("PUT", path, {"title": "Não", "body": "Não", "version": 2}, expected=403)
             revoked.api("GET", path, expected=403)
             verify_groups(owner, viewer, revoked, path)
+            verify_acl_scope(owner, viewer, path)
             owner.api("PUT", path, {"title": "Após restore", "body": "Terceira", "version": 2})
             check(owner.api("GET", path)["body"] == "Terceira", "Escrita após restore")
             # Mudança de papel confirmada no banco, mantendo a sessão HTTP original.

@@ -54,6 +54,14 @@ SCHEMAS = {
         "restored_schema_sha256": "76b0b1548c171059c99c3bb14c5a0a75e3cce80d92308c62f2beec419a391dc1",
         "contract_version": 7,
     },
+    # DDL original e restaurado medidos em PG17 pinado, CI 48902644017.
+    "core-v7": {
+        "postgres_major": 17,
+        "migrations_sha256": "c797fab3023684bdf61f5388be5fb6b381efbab0f9a53ef52deb5e23ba8dd802",
+        "schema_sha256": "5e44963d5892ad48bb61c09bb0ae4b1b2ee3af6c7321422a8aa0feb3c0567cc4",
+        "restored_schema_sha256": "ab2e2ecdc620debfe72c50548ab168651a1259c0fcbdb5ef83625e822bbf7673",
+        "contract_version": 8,
+    },
 }
 
 

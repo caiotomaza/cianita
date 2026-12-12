@@ -22,19 +22,19 @@ class VaultController extends Controller
             AccessResolver::serialize();
 
             return AccessResolver::visibleVaults(Vault::query(), $actor, true)
-            ->orderBy('id')->lockForUpdate()->get(['id', 'name', 'owner_id', 'created_at'])
-            ->map(function (Vault $vault) use ($actor): ?array {
-                $current = AccessResolver::snapshot($actor, $vault->id);
-                if ($current === null) {
-                    return null;
-                }
+                ->orderBy('id')->lockForUpdate()->get(['id', 'name', 'owner_id', 'created_at'])
+                ->map(function (Vault $vault) use ($actor): ?array {
+                    $current = AccessResolver::snapshot($actor, $vault->id);
+                    if ($current === null) {
+                        return null;
+                    }
 
-                return array_merge([
-                    'id' => $vault->id,
-                    'name' => $current['name'],
-                    'owner_id' => $current['owner_id'],
-                ], $current['descriptor']);
-            })->filter()->sortBy('name')->values();
+                    return array_merge([
+                        'id' => $vault->id,
+                        'name' => $current['name'],
+                        'owner_id' => $current['owner_id'],
+                    ], $current['descriptor']);
+                })->filter()->sortBy('name')->values();
         });
 
         return response()->json(['data' => $vaults]);

@@ -5,6 +5,7 @@ Registro de mudanças integradas em português brasileiro. A seção [Não lanç
 ## [Não lançado]
 
 ### Adicionado
+- Registra core-v7/contrato 8 com fingerprints de DDL medidos; teste de revogação em duas conexões PostgreSQL e verificação de concessão restaurada por HTTP.
 - Testes de isolamento de subárvore, grupo, delegação sem união de poderes e revoke/regrant entre preparo/publicação. Movimento de nota compara capacidades efetivas de conteúdo na origem e destino.
 - Delegação limitada a uma única origem explícita, revogação em cadeia e contrato de recuperação v8 com grants, principais, emissores e vínculos de escopo; registro de schema pendente da medição real.
 - Tarefa 08: concessões persistentes de usuário/grupo/cofre/pasta, capacidades aditivas, filtragem de notas e caminhos compartilhados, revogação serializada e reautorização do journal; bloqueia movimentos de audiência ainda não comprovada.

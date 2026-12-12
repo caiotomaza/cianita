@@ -220,3 +220,7 @@ Retomada 08: CI 48896315787 e 48897449404 falharam em sha256sum antes da migrati
 ## ACL granular (08)
 
 CI 48903336384: 578 PHP/2121 assertions (6 casos SQLite omitidos), 54 PG/633 assertions, GranularRevocationPostgresTest 1/10 em duas conexões reais, SIGKILL e frontend aprovados. GranularAccessTest cobre grupo, herança, escopo, origem única, revoke/regrant e move recusado; BackupRecoveryCandidateTest inclui v8 e bridge standalone. Novo E2E de subárvore e migração de vínculo direto foram adicionados. Probes de restore verificam escrita de pasta e negação de raiz, revogação de origem independente; resultados do head final pendentes. Não usar fixtures em host real.
+
+## Integração temporária sem espera de CI
+
+[ADR 0018](../DECISOES/0018-integracao-temporaria-alpha.md): manter workflows, checks, testes reais e evidências. Durante implementação pré-alpha, registrar CI pendente sem polling obrigatório para merge ordinário em develop; aceite não concluído até prova. Reconsultar resultado na próxima execução, corrigir falha relevante, repetir ensaios afetados. Antes de 24, restaurar gate estrito e comprovar os onze jobs ou todos os vigentes no SHA final. Nenhum teste físico pré-release.

@@ -8,7 +8,7 @@ O checklist distingue feature compilada, MVP demonstrável e produção segura. 
 - [ ] Implementação revisável sem duplicação ou abstração desnecessária.
 - [ ] Auth, autorização e validação revisadas no backend.
 - [ ] Testes unitários reais da regra modificada, positivos, negativos, borda e regressão; Feature/integração/E2E, concorrência e falha conforme impacto; N/A justificado em docs/config sem regra testável.
-- [ ] CI PHP/TypeScript/infra relevante aprovada no commit exato.
+- [ ] CI PHP/TypeScript/infra relevante aprovada no commit exato para declarar aceite verificado; durante a [exceção temporária](../DECISOES/0018-integracao-temporaria-alpha.md), PR ordinária em develop pode ser integrada com CI pendente e DoD de validação ainda aberto. Não confundir merge com aceite.
 - [ ] Migrations, rollback e impactos sobre storage descritos.
 - [ ] Interface cobre erros, acessibilidade, estados e responsividade.
 - [ ] `docs/` e ADRs relevantes atualizados no mesmo PR.
@@ -72,6 +72,8 @@ A [matriz de 97 IDs](../MATRIZ_HOMOLOGACAO_ERS.md) e o [relatório](HOMOLOGACAO_
 Antes de liberar APK: ADR/API/auth aprovados, gates web críticos atendidos, MOB-01–05 demonstrados em Android suportado, build/lint/testes CI, assinatura, upgrade, LAN/VPN/HTTPS, isolamento, revogação, conflito e recuperação. [Cliente Android](../MOBILE/CLIENTE_ANDROID.md). Gate próprio, não substitui web.
 
 ## Gate da alpha controlada — tarefa 24
+
+- [ ] Política temporária encerrada, exigência estrita de CI pré/pós-merge restabelecida e eventuais regressões pendentes corrigidas. Todos os jobs atuais no SHA de homologação aprovados; sem dispensar a governança de release.
 
 - [ ] Todos P0/P1 aplicáveis da matriz, RP-01–06 e T01–T09 comprovados em ambiente descartável, sem diferimento por conveniência.
 - [ ] Restore em segundo runner/VM ou independência comprovada, upgrade entre builds, integridade, concorrência, falhas, isolamento e segurança demonstrados; não substituir por dois projetos no mesmo runner.

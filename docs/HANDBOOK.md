@@ -46,7 +46,7 @@ Consultar [estudo comparativo](PESQUISA/ESTUDO_OBSIDIAN.md) e [proposta de exper
 2. Abrir branch curta de `develop`; definir teste negativo de acesso entre cofres e casos de falha quando houver persistência.
 3. Modificar uma fatia revisável de código, testes, changelog e documentação afetada, sem mudanças cosméticas no restante.
 4. Rodar verificações apropriadas; registrar o que foi **executado**, **falhou** ou **não executado**.
-5. Abrir PR para `develop`, validar checks do SHA correto, integrar e confirmar o resultado antes de excluir a branch.
+5. Abrir PR para `develop`, revisar diff, testes e estado dos checks; integrar sem aguardar CI remota enquanto vigente a [ADR 0018](DECISOES/0018-integracao-temporaria-alpha.md). Confirmar merge antes de excluir branch; aceite segue pendente até evidência, gate estrito retorna antes de 24.
 
 A licença permanece **AGPL-3.0-only**. Uma aprovação de CI isolada não comprova integridade dos dados, segurança de produção ou restauração.
 

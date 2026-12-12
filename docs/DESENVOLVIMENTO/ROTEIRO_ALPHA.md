@@ -6,7 +6,7 @@
 
 O [contrato RP-01–07](../REGRAS_DO_PRODUTO.md) e [design normativo](../DESIGN/PADROES_DE_INTERFACE.md) integrados no #42 prevalecem sobre propostas de UX e ampliam critérios de aceite: gestão granular (05–09), portabilidade usuário/cofre/pasta (18), workspace responsivo e acessível (19), runtime exclusivamente Compose e HTTPS/protocolos (21), gates RP completos para produto inicial (24–26). Tarefa 00 concilia rastreabilidade e política de pré-release conforme ADR 0013, sem aprovar em bloco a ERS. [Android Kotlin/APK](../MOBILE/CLIENTE_ANDROID.md) é evolução posterior com gate próprio; não depende de n8n nem bloqueia MVP web.
 
-Uma tarefa por novo chat/execução, branches curtas desde develop atualizado, PR para develop, changelog/documentação/testes obrigatórios. Usar componentes candidatos existentes quando seguros; não entregar outra PoC como conclusão. Dividir tarefas grandes em PRs revisáveis; não executar dependências críticas em paralelo. Só avançar quando gate anterior atendido. Prioridade transversal: corrigir falha atual de segurança antes de integrar documentação e seguir o roteiro. D01–D08 seguem direção delimitada da [ADR 0013](../DECISOES/0013-baseline-e-politica-alpha.md); não assumir valores de retenção, cotas, RPO/RTO ou host.
+Uma tarefa por novo chat/execução, branches curtas desde develop atualizado, PR para develop, changelog/documentação/testes obrigatórios. Usar componentes candidatos existentes quando seguros; não entregar outra PoC como conclusão. Dividir tarefas grandes em PRs revisáveis; não executar dependências críticas em paralelo. Avançar quando pré-requisitos funcionais e riscos críticos estiverem cobertos; durante a [ADR 0018](../DECISOES/0018-integracao-temporaria-alpha.md), não usar CI remota pendente isoladamente como bloqueio de integração/continuidade. Registrar dívida de validação, corrigir falhas observadas e restabelecer gate estrito antes de 24. Prioridade transversal: corrigir falha atual de segurança antes de integrar documentação e seguir o roteiro. D01–D08 seguem direção delimitada da [ADR 0013](../DECISOES/0013-baseline-e-politica-alpha.md); não assumir valores de retenção, cotas, RPO/RTO ou host.
 
 ## Sequência e aceite mínimo
 
@@ -72,9 +72,11 @@ nenhum teste na máquina do usuário/NAS/host de destino.
 Atualize CHANGELOG.md em [Não lançado], docs/ADRs/requisitos/matriz/risco
 e checkpoint conforme impacto. Registre evidências saneadas conforme AGENTS.
 Commit semântico PT-BR, push, PR para develop, diff e CI no SHA exato.
-Merge na mesma execução se todos os checks aprovados e permitido;
-confirme integração, CI pós-merge e exclua branch temporária se possível.
-Se CI falhar, não faça merge; relate PR/SHA, testes reais, riscos e próxima ação.
+Durante ADR 0018, merge ordinário em develop na mesma execução se permitido
+sem aguardar CI remota; registrar estado, confirmar integração e limpar branch
+exclusiva se possível, sem esperar CI pós-merge. Não ignorar falha relevante
+conhecida; corrigir regressões e preservar pendência de aceite. Antes da 24,
+restaurar CI estrita; gates de publicação e main nunca são flexibilizados.
 Não altere main, proteção, release, licença ou produção sem autorização própria.
 ```
 

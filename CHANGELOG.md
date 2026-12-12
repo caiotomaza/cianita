@@ -93,6 +93,8 @@ Registro de mudanças integradas em português brasileiro. A seção [Não lanç
 
 ### Alterado
 
+- Política temporária pré-alpha: PRs ordinárias em develop podem ser integradas sem aguardar a conclusão da CI remota; manter workflows, testes, registros de estado e correção de falhas relevantes. Restabelecer gate estrito antes da homologação 24; main e releases não flexibilizadas. ADR 0018 e documentos de engenharia sincronizados.
+
 - Reorganiza serviços PHP por responsabilidade e candidatos experimentais por domínio, módulos de frontend por funcionalidade/composable, probes de integração em tests/probes e smoke tests com nomes técnicos; elimina colisão de capitalização em Windows e adiciona verificação estrutural automatizada. Mantém rotas, migrations, dados, configuração de runtime e cobertura funcional; não ativa PoCs.
 
 - Regras obrigatórias de produto RP-01–06, guia normativo de design responsivo e padrões de desenvolvimento/DevOps vinculados ao contrato, com critérios de gestão, portabilidade, Docker e HTTPS. Objetivos aceitos sem ativar funcionalidades, aprovar em bloco ADRs ou homologar release.

@@ -31,8 +31,8 @@ Preservar o monólito Laravel 13 + Vue 3/TypeScript, PostgreSQL para metadados, 
 **Objetivo:** estabelecer fluxo rastreável para alterações pequenas e seguras.
 
 1. Preservar `main` como branch padrão/linha de release e `develop` como integração; branches temporárias saem de `develop`.
-2. Resolver [#9](https://github.com/caiotomaza/cianita/issues/9): proteção real de `main` e `develop`, checks de CI obrigatórios, configuração nativa **Automatically delete head branches** e eliminação de refs antigas já integradas. Uma PR fechada sem merge **não** autoriza exclusão sem revisão.
-3. Revisar `AGENTS.md`, o template de PR, [fluxo Git](DESENVOLVIMENTO/FLUXO_GIT_CI_CD.md) e [definição de pronto](DESENVOLVIMENTO/DEFINICAO_DE_PRONTO.md). O merge para `develop` ocorre somente após checks exigidos e revisão do diff.
+2. Resolver [#9](https://github.com/caiotomaza/cianita/issues/9): proteção real de `main` e `develop` e checks de CI obrigatórios no gate final (ADR 0018; não alterar configurações na exceção), configuração nativa **Automatically delete head branches** e eliminação de refs antigas já integradas. Uma PR fechada sem merge **não** autoriza exclusão sem revisão.
+3. Revisar `AGENTS.md`, o template de PR, [fluxo Git](DESENVOLVIMENTO/FLUXO_GIT_CI_CD.md) e [definição de pronto](DESENVOLVIMENTO/DEFINICAO_DE_PRONTO.md). O merge para develop segue revisão de diff, verificações disponíveis e [ADR 0018](DECISOES/0018-integracao-temporaria-alpha.md): temporariamente não aguardar jobs remotos; manter gates críticos e restabelecer CI estrita antes da homologação.
 4. Manter `docs/README.md` como índice canônico e [Handbook](HANDBOOK.md)/[Runbook](RUNBOOK.md) como portas de entrada. Preservar diretórios documentais `ARQUITETURA/`, `DECISOES/`, `DESENVOLVIMENTO/`, `INFRAESTRUTURA/` e `SEGURANCA/`; não renomear em massa sem benefício e migração de links testada.
 
 **Aceite:** duas branches permanentes com regras ativas; novo PR comum tem base `develop`, checks comprovados e limpeza de sua branch; documentação consistente com estado real. **Configuração de GitHub não é efetuada por este plano.**
@@ -103,7 +103,7 @@ docs/
 - **Issue:** problema, risco, RF/RNF, escopo, aceite, testes positivos/negativos, recuperação e docs afetadas.
 - **PR:** base `develop`, Conventional Commits em pt-BR, diff revisado, CI no SHA do head, análise de segurança e links para evidências. Atualizar changelog em [Não lançado] e documentação afetada no mesmo commit lógico; conferir links e IDs, justificar N/A e registrar evidências reais.
 - **Rastreabilidade local:** identificar execuções relevantes como `YYYY-MM-DD_HH-MM-SS__acao__alvo` e guardar `.log`, `.relatorio.md` e `.evidencias.json` em `.artifacts/` ignorado, sem dados privados. CI guarda artefatos protegidos com retenção.
-- **Parar e investigar:** perda ou divergência de Markdown/DB, acesso cruzado, segredos expostos, migração irreversível sem recuperação, CI obrigatória falha ou restore não confiável.
+- **Parar e investigar:** perda ou divergência de Markdown/DB, acesso cruzado, segredos expostos, migração irreversível sem recuperação, falha relevante de CI observada ou restore não confiável; CI pendente isoladamente não bloqueia merge ordinário na exceção ADR 0018.
 - **Entrega concluída:** commit/PR realmente integrados em `develop`, resultado de checks no commit exato, documentação revisada e confirmação da branch final. **Release** e **deploy** são processos separados, sem promoção automática.
 
 Backlog existente: [issues](https://github.com/caiotomaza/cianita/issues); critérios de qualidade: [DoD](DESENVOLVIMENTO/DEFINICAO_DE_PRONTO.md).

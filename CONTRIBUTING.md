@@ -20,7 +20,7 @@ Formato de commits: `tipo(escopo opcional): descrição no imperativo em portugu
 
 ## Continuidade e ambiente de teste
 
-Antes de iniciar, consulte [AGENTS](AGENTS.md), [checkpoint](docs/DESENVOLVIMENTO/CONTEXTO_E_CONTINUIDADE.md) e [roteiro Alpha](docs/DESENVOLVIMENTO/ROTEIRO_ALPHA.md); valide develop/PRs/CI atuais. Até a primeira alpha, testes exclusivamente em ambientes controlados com dados sintéticos; máquina real de destino somente após publicação e autorização. Não mesclar com falha de CI, mesmo preexistente, nem avançar dependências bloqueadas. Registrar passagem de trabalho e evidências, sem depender de conversa externa.
+Antes de iniciar, consulte [AGENTS](AGENTS.md), [checkpoint](docs/DESENVOLVIMENTO/CONTEXTO_E_CONTINUIDADE.md) e [roteiro Alpha](docs/DESENVOLVIMENTO/ROTEIRO_ALPHA.md); valide develop/PRs/CI atuais. Até a primeira alpha, testes exclusivamente em ambientes controlados com dados sintéticos; máquina real de destino somente após publicação e autorização. Durante a [política temporária](docs/DECISOES/0018-integracao-temporaria-alpha.md), não aguardar conclusão da CI remota para merge ordinário em develop; registrar estado, preservar verificações e corrigir falhas relevantes conhecidas. Não avançar dependência funcional ausente; não usar CI pendente como único bloqueio. Gates de release permanecem integrais. Registrar passagem de trabalho e evidências, sem depender de conversa externa.
 
 ## Qualidade mínima
 
@@ -41,7 +41,7 @@ Dados reais de notas não devem constar de fixtures do repositório público.
 
 ## Configuração de CI e proteção
 
-Administradores do repositório devem configurar proteção de `main` e `develop`, requerendo PR e checks de CI aprovados. **A existência deste documento não ativa essas proteções no GitHub.**
+Administradores devem tratar proteção de `main` e `develop` conforme #9. Durante a exceção temporária de develop, não modificar configurações por inferência; restaurar exigência estrita antes do gate final, respeitando permissões e regras efetivas. **A existência deste documento não ativa essas proteções no GitHub.**
 
 ## Estado da entrega
 

@@ -150,3 +150,7 @@ Em laboratório, validar backup core-v4 no build anterior, aplicar migration e r
 ## Organização lógica (07)
 
 Preservar snapshot core-v5 autenticado no build anterior, aplicar migration em cópia descartável e verificar raiz/vínculos/bytes e hashes. Use API/tela para organização; não editar parent_id manualmente, renomear arquivo ou forçar remoção. Se 409 recarregue árvore e nota, preserve rascunho. Restaure pasta antes da nota; reconcilie/migre legado antes de mover. Backup core-v6 e restore em ambiente novo compatível. Falha de upgrade: preservar origem e recuperar snapshot anterior em ambiente distinto. Sem host real.
+
+## ACL granular (08)
+
+Antes de atualizar, preservar restore core-v6 comprovado. Não alterar grants por SQL em operação ordinária; gerenciamento de compartilhamentos na 09. Revogação pode deixar revisões PREPARED; preservar objeto e versão anterior e usar reconciliação supervisionada, sem publicar sob epoch antigo. Rollback por snapshot pareado no build anterior; sem down destrutivo.

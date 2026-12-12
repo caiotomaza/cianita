@@ -49,3 +49,7 @@ Na implementação candidata, use **Grupos e convites** no workspace. Criar grup
 ## Pastas e organização — tarefa 07
 
 No workspace, selecione cofre e abra Pastas e organização. A tela lista caminhos lógicos, notas ativas e suas pastas; o titular pode renomear cofre, criar pastas, revisar rename/move, confirmar, arquivar e restaurar. Para mover nota, escolha destino, revise e confirme. Raiz é destino válido. Nenhum arquivo ou link é reescrito; conflitos de versão exigem recarregar. Arquive/mova filhos ativos antes de arquivar a pasta; restaure pai antes de filho/nota. Nomes arquivados permanecem reservados. Editor/leitor direto pode consultar árvore ativa, mas não alterá-la; sem ACL granular ou movimento entre cofres. Não usar dados importantes nesta candidata.
+
+## Compartilhamento por subárvore (08, candidata)
+
+Pastas compartilhadas aparece como entrada genérica, sem identificar o cofre privado nem ancestrais. Nota informa leitura/edição efetiva; destino de criação lista somente raiz/pastas com capacidade. Atualizar acessos recarrega o escopo; negação encerra contexto e oculta rascunho conforme política atual. Concessões não são gerenciáveis pela UI até 09. Não mover conteúdo para alterar audiência: operação recusada; links não reescritos. Bytes já entregues não podem ser recolhidos.

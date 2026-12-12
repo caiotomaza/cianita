@@ -155,3 +155,7 @@ A migração `2026_12_11_000003_add_account_identity` acrescenta `users.is_activ
 ## Árvore lógica — core-v6 (07)
 
 `folders(id,vault_id,parent_id,name,name_key,version,archived_at,timestamps)`: FK composta (vault_id,parent_id), chave única por irmão, índice parcial de raiz, sem cascata; `notes.folder_id` anulável, FK composta por cofre; `vaults.tree_version` inicia 0. Constraints PG diferidas recusam ciclos e pasta/nota ativa em pai arquivado; triggers serializam na linha do cofre, serviço valida snapshot integral com NFC/case fold. Migração aditiva: notas anteriores têm folder_id NULL; UUID e arquivos não mudam. Versão lógica de nota aumenta ao mover, referência de revisão não muda. Arquivadas reservam nome e não desaparecem do backup.
+
+## ACL granular (08)
+
+`acl_grants`: id, vault_id, folder_id anulável (raiz = cofre inteiro), user_id ou group_id exclusivos, issuer_id, delegated_from_id, papel, flags allow_import/export/share, revoked_at e timestamps. FK composta para pasta e origem no mesmo cofre. Grant derivado não redelega. Vínculo histórico `vault_user` preservado sem copiar, fonte de grant direto legado. Revogação terminal; nenhuma remoção física no serviço. `authorization_epoch` avança por mutações de ACL, grupo e revogação de sessão relevante; journal conserva versão/hash e preparado antigo não publica.

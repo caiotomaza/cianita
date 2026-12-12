@@ -109,3 +109,7 @@ Conta inativa: nenhum acesso. Convite respondível apenas por destinatário ativ
 ## Árvore (07)
 
 Titular: listar ativos/arquivados, criar/renomear/mover/arquivar/restaurar pastas, mover notas e renomear cofre, com versão/locks e confirmação de impacto. Editor/leitor direto: lista árvore ativa do cofre e notas atualmente autorizadas; não organiza pastas. Não membro/admin sem vínculo/grupo sem concessão direta: negado. Destinos cruzados e pais arquivados negados; nenhuma ACL de pasta antes de 08. Arquivamento de cofre inteiro/movimento de espaço que mude audiência não habilitado. Todos os filhos ativos herdam somente a ACL uniforme atual, sem vazamento entre cofres.
+
+## ACL granular (08)
+
+Titular: conteúdo e organização, transfer, import/export/share. Admin por grant: edição no escopo, import/export/share somente explicitamente concedidos; export em lote só cofre inteiro, delegação por origem única não derivada. Editor: leitura/criação/edição/arquivamento/restauração no escopo, sem emissão/revogação. Leitor: leitura no escopo. Admin de instância sem grant: nenhum conteúdo. Herança aditiva a descendentes, sem deny. Grupo ativo com membro ativo e grant explícito; associação não concede. Sem revelar ancestrais, irmãos ou notas não autorizadas. Movimento de nota exige audiência igual; move/archive/restore de pasta com ACL granular ativa bloqueados até prova integral. UI de gestão, auditoria de compartilhamentos e gate #6 continuam 09.

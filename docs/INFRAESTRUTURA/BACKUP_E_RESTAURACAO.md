@@ -190,3 +190,7 @@ Cinco novas tabelas e coluna de associação integram o digest de todas as linha
 ## Árvore — core-v6 / contrato 7
 
 `folders`, folder_id e tree_version entram no digest lógico e contrato de backup; validação verifica escopo, nomes/chaves, colisão, ciclos, versões, arquivamento e vínculos de notas, inclusive arquivadas. DDL e pg_restore medidos na CI 48895751479, job 150373694167. Fixture cria pastas, move nota antes de arquivar, restaura e verifica árvore/ACL. Schema anterior preservado no registro. Upgrade somente cópia descartável com restore core-v5 comprovado, sem mover Markdown; validar hash antes/depois e preservar legado. Rollback por snapshot pareado no build anterior. Restore completo do SHA final ainda pendente.
+
+## ACL granular — core-v7 / contrato 8
+
+Fingerprint de migrations e DDL original/restaurado medidos em CI 48902644017, registrados em backup_schema.py; contrato inclui todos os grants, origem delegante, flags e estado de revogação, além do digest de todas as tabelas/sequências. Valida referências, principais, escopo, papéis e origem única. Restore verifica ACL granular por HTTP; não restaurar sobre instância ativa. Compatibilidade aditiva mantém pivot e não inventa origem histórica. Reversão exclusivamente por snapshot pareado core-v6 em ambiente limpo no build anterior.

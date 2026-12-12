@@ -154,3 +154,7 @@ Tarefa 05 — PARCIAL. RP-01/T01/T02 e RF-01/02/03/04/07: PHP e suíte PostgreSQ
 ### Evidência 06/07 — 11/12/2026
 
 06 integrada #53, develop 1e148beae42241f7bc78c9e42cc49ea1d2fe928c; 07 PARCIAL, RF-09/RNF-01/03/06, CX-RF-03/10/14/22/23, CX-RNF-01, RP-01/T01/T06. DDL e filtro PostgreSQL 50 testes/545 assertions aprovados no run 48895751479; ainda sem comprovação de todos os checks no SHA final. Não fechar #6, não promover gate alpha.
+
+### Tarefa 08 — evidências incrementais
+
+PR #56 integrada em 1629fe5f1f45ddd095f386b6edb026c7f7a41dd3, CI pós-merge 48900920899 11/11 aprovada. PR #57 implementa ACL granular. CI 48903336384 head 2986f8ccf181f13d82ce89f60dc3ac369d9e28fb: 578 PHP/2121 assertions, 54 PG/633 assertions, integração concorrente 1/10, SIGKILL e frontend aprovados. E2E e restore do head final ainda pendentes de evidência. RF-04/07, CX-RF-10–14 e T01/T02 permanecem PARCIAL até conclusão dos gates. #6 não fechada.

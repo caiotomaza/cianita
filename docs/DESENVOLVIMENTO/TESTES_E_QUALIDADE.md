@@ -216,3 +216,7 @@ CI 48895751479 / job 150373694167: PostgreSQL real aprovou DDL original e restau
 A medição de schema também passa a aplicar a migration de pastas separadamente sobre core-v5 com duas notas legadas, uma arquivada, comparar a representação JSON de todos os campos anteriores e os SHA-256 dos objetos sintéticos, e exigir folder_id nulo. Resultado do novo ensaio ainda não observado.
 
 Retomada 08: CI 48896315787 e 48897449404 falharam em sha256sum antes da migration de pastas por divergência de caminho da fixture (app/private versus private). Reparo isolado mantém exatamente as duas notas, compara metadados e verifica hashes após upgrade. A validação integral do reparo ainda não foi observada.
+
+## ACL granular (08)
+
+CI 48903336384: 578 PHP/2121 assertions (6 casos SQLite omitidos), 54 PG/633 assertions, GranularRevocationPostgresTest 1/10 em duas conexões reais, SIGKILL e frontend aprovados. GranularAccessTest cobre grupo, herança, escopo, origem única, revoke/regrant e move recusado; BackupRecoveryCandidateTest inclui v8 e bridge standalone. Novo E2E de subárvore e migração de vínculo direto foram adicionados. Probes de restore verificam escrita de pasta e negação de raiz, revogação de origem independente; resultados do head final pendentes. Não usar fixtures em host real.

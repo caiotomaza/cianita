@@ -146,3 +146,7 @@ Tarefa 04: aplicação de baseline e ensaios operacionais adicionados; aceite co
 ### Estado 06/07 — 11/12/2026
 
 06 integrada #53; 07 em feat/pastas-operacionais, PR #54, árvore lógica, organização de notas, UI/API e contrato core-v6; validação final pendente. 08 tratará ACL persistida, audiência e revogação; não introduzir concessões de pasta antes disso.
+
+### Estado 08
+
+PR #56 integrada, primeira etapa validada 11/11 após merge. PR #57 continua 08 com grants persistidos, filtro granular, revogação, delegação, core-v7 e UI de entrada compartilhada. Validação final pendente. 09–11 ainda dependem dos gates funcionais; não repetir tarefa 07.

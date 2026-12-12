@@ -136,3 +136,7 @@ RF-03/04/07; RNF-01/02: grupos privados, espaço coletivo 1:1, convites, papéis
 ### Atualização 07 — 11/12/2026
 
 RF-09; RNF-01/03/06: árvore lógica, NFC, colisões por pai/cofre, FKs, raiz, versão, preview/aviso, arquivamento/restauração de pasta, movimento de nota e rename de cofre implementados na branch. Operações de audiência desconhecida negadas até 08–09. Validação final pendente.
+
+### Tarefa 08 — implementação candidata
+
+RF-04/07, RNF-01/02/08/12: grants de usuário/grupo/cofre/pasta, herança, filtros SQL, revalidação de journal, delegação de origem única e revogação, sem acesso administrativo implícito. RF-07 gestão/auditoria completa na 09. Não declarar aceite até CI integral do SHA e E2E/restore.

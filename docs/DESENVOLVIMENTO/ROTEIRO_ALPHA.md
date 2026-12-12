@@ -97,3 +97,7 @@ Checkpoint tarefa 04: PR #51 implementa aplicação e validações; confirmar CI
 ### Atualização 07
 
 06 integrada #53 em 1e148beae42241f7bc78c9e42cc49ea1d2fe928c; 07 implementada na PR #54, fingerprint core-v6 medido, gates finais pendentes. 08 não iniciada.
+
+### Atualização 08
+
+#56 integrada e validada; #57 continua a ACL granular (08). DDL core-v7 medido e contrato 8 registrado; CI PHP/PG e concorrência aprovadas em head intermediário. Revalidar head final, E2E e restore antes de integrar; 09 exige gestão/auditoria completa.

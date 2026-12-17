@@ -1,0 +1,28 @@
+{
+  "name": "cianita",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vue-tsc --noEmit && vite build",
+    "typecheck": "vue-tsc --noEmit",
+    "test": "node --experimental-strip-types --test tests/frontend/*.test.mjs"
+  },
+  "dependencies": {
+    "vue": "^3.5.0",
+    "codemirror": "^6.0.1",
+    "@codemirror/state": "^6.4.1",
+    "@codemirror/view": "^6.34.1",
+    "@codemirror/language": "^6.10.2",
+    "@codemirror/commands": "^6.6.0",
+    "@codemirror/search": "^6.5.6",
+    "@codemirror/lang-markdown": "^6.2.4"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^6.0.0",
+    "laravel-vite-plugin": "^2.0.0",
+    "typescript": "^5.9.0",
+    "vite": "^7.0.0",
+    "vue-tsc": "^3.0.0"
+  }
+}

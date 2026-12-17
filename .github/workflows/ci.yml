@@ -1,0 +1,457 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+permissions:
+  contents: read
+
+jobs:
+  php:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          tools: composer:v2
+          extensions: mbstring, intl, dom, pdo_sqlite, sqlite3, xml, curl, fileinfo, zip
+          coverage: none
+      - name: Validar estrutura e nomenclatura do repositório
+        run: |
+          python3 scripts/check_repository_structure.py
+          python3 -m unittest discover -s tests/probes -p test_repository_structure.py
+      - name: Validar manifesto e lockfile Composer
+        run: composer validate --strict --no-check-publish
+      - name: Conferir plataforma e processos do bootstrap
+        run: |
+          php -v
+          composer --version
+          composer check-platform-reqs --lock
+          python3 -m unittest discover -s tests/probes -p test_bootstrap.py
+          python3 -m unittest discover -s tests/probes -p test_backup_format.py
+          sh -n docker/storage-guard.sh
+          sh -n docker/backup-guard.sh
+      - name: Instalar dependências PHP travadas
+        run: |
+          composer install --no-interaction --prefer-dist --no-progress
+          composer check-platform-reqs
+      - name: Auditar dependências PHP
+        run: composer audit --locked
+      - name: Verificar sintaxe PHP
+        run: find app bootstrap config database routes tests lang -name '*.php' -print0 | xargs -0 -n1 php -l
+      - name: Verificar padrão PHP
+        run: vendor/bin/pint --test -v
+      - name: Executar PHPUnit
+        run: |
+          cp .env.example .env
+          php artisan key:generate --force
+          php artisan test
+
+      - name: Integração ZIP real e ensaio de portabilidade externo
+        env:
+          CIANITA_PORTABILITY_LAB: '1'
+        run: |
+          vendor/bin/phpunit tests/Integration/PortableZipCandidateTest.php
+          python3 tests/probes/portability_probe.py
+
+  frontend:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Instalar dependências JS travadas
+        run: npm ci --engine-strict --no-audit --no-fund
+      - name: Auditar dependências JS
+        run: npm audit --audit-level=high
+      - name: Testes unitários de frontend
+        run: npm test
+      - name: Navegação candidata em Chrome descartável
+        run: node tests/browser/navigation-probe.mjs
+      - name: Verificar tipos
+        run: npm run typecheck
+      - name: Build de frontend
+        run: npm run build
+
+  docker:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Identificar digests das imagens de base
+        shell: bash
+        run: |
+          for image in \
+            node:22-bookworm-slim@sha256:e9f565d32859f0cbfb52125eafe8be39390f24dac302dc3cdf566e8ba3ab21ee \
+            dunglas/frankenphp:1-php8.4-bookworm@sha256:bd101be4e0f384dba7da85bfc8d13911998b4fee4ed42ec7959dc0e67619c161 \
+            composer:2@sha256:ca11f643d7791ebdd90a34fc20caf11380d434007ae539a9ea75cd9212e13dca \
+            postgres:17-alpine@sha256:a77aa70e641402a21411b92b721c58d10f23b50ae5fdd2333efd22d166e1e5f7 \
+            redis:7-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe; do
+            echo "Imagem $image"
+            # Somente consulta imutável de manifesto; falha final continua bloqueando.
+            for attempt in 1 2 3; do
+              if docker buildx imagetools inspect "$image" | sed -n '1,7p'; then
+                break
+              fi
+              if [ "$attempt" -eq 3 ]; then exit 1; fi
+              sleep "$((attempt * 5))"
+            done
+          done
+      - name: Preparar configuração efêmera sem divulgar segredos
+        run: |
+          python3 scripts/bootstrap.py init
+          python3 scripts/bootstrap.py check
+          docker compose config --quiet
+      - name: Verificar exclusões Git e contexto Docker real
+        env:
+          CIANITA_BOOTSTRAP_LAB: '1'
+        run: python3 tests/probes/bootstrap_compose_probe.py context
+      - name: Build de contêiner a partir dos lockfiles
+        run: docker compose build app
+      - name: Migrations em PostgreSQL e smoke HTTP
+        run: |
+          docker compose up -d --wait db redis
+          docker compose run --rm --no-deps app php artisan cianita:bootstrap --initial
+          docker compose run --rm app php artisan migrate --force
+          docker compose run --rm app php artisan migrate:status
+          docker compose up -d app
+          ok=0
+          for attempt in $(seq 1 40); do
+            if curl --fail --silent --show-error http://127.0.0.1:8080/up >/dev/null 2>&1; then
+              ok=1
+              break
+            fi
+            sleep 2
+          done
+          test "$ok" -eq 1
+          curl --fail --silent --show-error --output /dev/null http://127.0.0.1:8080/login
+      - name: Smoke HTTP autenticado com dados sintéticos
+        env:
+          CIANITA_SMOKE_LAB: '1'
+        run: python3 scripts/smoke_http.py
+      - name: Verificar bootstrap repetido e dados sintéticos existentes
+        env:
+          CIANITA_BOOTSTRAP_LAB: '1'
+        run: python3 tests/probes/bootstrap_compose_probe.py existing
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Aguardar expiração natural do limitador de login
+        # O smoke anterior comprova HTTP 429 no mesmo IP; não limpar cache nem alterar throttle.
+        run: sleep 65
+      - name: Ensaio de interface no navegador local
+        env:
+          CIANITA_SMOKE_LAB: '1'
+        run: python3 scripts/smoke_browser.py
+      - name: Preservar evidências visuais sintéticas
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: design-system-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            .artifacts/evidencias/design-system/*.png
+            .artifacts/evidencias/design-system/manifesto.json
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
+      - name: Ensaio de operação, falhas reais e rede interna sem egress
+        env:
+          CIANITA_OPERATION_LAB: '1'
+        run: |
+          bash -n tests/probes/operation_probe.sh
+          bash tests/probes/operation_probe.sh
+      - name: Saturação de reservas documentais em Redis descartável
+        env:
+          CIANITA_DOCUMENT_LAB: '1'
+        run: python3 tests/probes/document_queue_probe.py
+      - name: Amostra de recursos e latência em laboratório
+        env:
+          CIANITA_HOMOLOGATION_LAB: '1'
+        run: python3 tests/probes/homologation_probe.py
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, intl
+          coverage: none
+      - name: Ensaio pareado de backup e restauração em projetos isolados
+        env:
+          CIANITA_BACKUP_LAB: '1'
+        run: python3 tests/probes/backup_probe.py
+      - name: Logs saneados em caso de falha
+        if: failure()
+        run: |
+          if [ -f .env ]; then
+            docker compose ps
+            docker compose logs --tail=50 app db redis
+          fi
+      - name: Encerrar contêineres preservando volumes
+        if: always()
+        run: |
+          if [ -f .env ]; then docker compose down; fi
+
+  postgres-integrity:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:17-alpine@sha256:a77aa70e641402a21411b92b721c58d10f23b50ae5fdd2333efd22d166e1e5f7
+        env:
+          POSTGRES_DB: cianita_test
+          POSTGRES_USER: cianita_ci
+          POSTGRES_PASSWORD: ci-test-only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U cianita_ci -d cianita_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DB_CONNECTION: pgsql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 5432
+      DB_DATABASE: cianita_test
+      DB_USERNAME: cianita_ci
+      DB_PASSWORD: ci-test-only
+      DB_URL: ""
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          tools: composer:v2
+          extensions: mbstring, intl, dom, pdo_pgsql, xml, curl, fileinfo, pcntl, posix, zip
+          coverage: none
+      - name: Instalar dependencias PHP
+        run: |
+          composer install --no-interaction --prefer-dist --no-progress
+          composer check-platform-reqs
+      - name: Medir DDL de identidade, grupos e pastas restaurado em PostgreSQL pinado
+        env:
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          docker exec "$PG_CONTAINER" createdb -U cianita_ci cianita_identity_origin
+          for migration in database/migrations/*.php; do
+            case "$migration" in *000003_add_account_identity.php|*000004_create_collective_groups.php|*000005_create_logical_folders.php|*000006_create_acl_grants.php) continue;; esac
+            DB_DATABASE=cianita_identity_origin php artisan migrate --force --path="$migration"
+          done
+          docker exec "$PG_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U cianita_ci -d cianita_identity_origin -c "INSERT INTO users(name,email,password) VALUES ('Fixture','fixture@example.invalid','fixture'); INSERT INTO vaults(name,owner_id) VALUES ('Fixture',1);"
+          DB_DATABASE=cianita_identity_origin php artisan migrate --force --path=database/migrations/2026_12_11_000003_add_account_identity.php
+          DB_DATABASE=cianita_identity_origin php artisan migrate --force --path=database/migrations/2026_12_11_000004_create_collective_groups.php
+          # Acervo sintético do schema imediatamente anterior, inclusive arquivado.
+          docker exec "$PG_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U cianita_ci -d cianita_identity_origin -c "INSERT INTO notes(id,vault_id,title,version,created_at,updated_at,deleted_at) VALUES ('00000000-0000-4000-8000-000000000071',1,'Legado',4,now(),now(),NULL), ('00000000-0000-4000-8000-000000000072',1,'Legado arquivado',2,now(),now(),now());"
+          legacy_dir="$(mktemp -d)"
+          legacy_notes="$legacy_dir/app/private/vaults/1/notes"
+          mkdir -p "$legacy_notes"
+          printf 'legado\r\n[[link]]\n' > "$legacy_notes/00000000-0000-4000-8000-000000000071.md"
+          printf 'arquivado\n' > "$legacy_notes/00000000-0000-4000-8000-000000000072.md"
+          sha256sum "$legacy_notes/00000000-0000-4000-8000-000000000071.md" "$legacy_notes/00000000-0000-4000-8000-000000000072.md" > "$legacy_dir/hashes"
+          docker exec "$PG_CONTAINER" psql -X -qAt -v ON_ERROR_STOP=1 -U cianita_ci -d cianita_identity_origin -c "SELECT to_jsonb(n)::text FROM notes n ORDER BY id" > "$legacy_dir/before"
+          DB_DATABASE=cianita_identity_origin LARAVEL_STORAGE_PATH="$legacy_dir" php artisan migrate --force --path=database/migrations/2026_12_11_000005_create_logical_folders.php
+          docker exec "$PG_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U cianita_ci -d cianita_identity_origin -c "INSERT INTO users(name,email,password) VALUES ('Leitor sintético','fixture-reader@example.invalid','fixture'); INSERT INTO vault_user(vault_id,user_id,role) SELECT 1,id,'viewer' FROM users WHERE email='fixture-reader@example.invalid';"
+          DB_DATABASE=cianita_identity_origin php artisan migrate --force
+          test "$(docker exec "$PG_CONTAINER" psql -X -qAt -v ON_ERROR_STOP=1 -U cianita_ci -d cianita_identity_origin -c "SELECT count(*) FROM vault_user WHERE vault_id=1 AND role='viewer'")" = 1
+          test "$(docker exec "$PG_CONTAINER" psql -X -qAt -v ON_ERROR_STOP=1 -U cianita_ci -d cianita_identity_origin -c "SELECT count(*) FROM acl_grants")" = 0
+          echo "APROVADO: upgrade core-v6 para core-v7 preserva vínculo direto sem concessão adicional."
+          docker exec "$PG_CONTAINER" psql -X -qAt -v ON_ERROR_STOP=1 -U cianita_ci -d cianita_identity_origin -c "SELECT (to_jsonb(n)-'folder_id')::text FROM notes n ORDER BY id" > "$legacy_dir/after"
+          cmp "$legacy_dir/before" "$legacy_dir/after"
+          sha256sum -c "$legacy_dir/hashes"
+          test "$(docker exec "$PG_CONTAINER" psql -X -qAt -v ON_ERROR_STOP=1 -U cianita_ci -d cianita_identity_origin -c "SELECT count(*) FROM notes WHERE folder_id IS NULL")" = 2
+          echo "APROVADO: upgrade core-v5 para core-v6 preserva metadados, raiz e hashes sintéticos."
+          docker exec "$PG_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U cianita_ci -d cianita_identity_origin -c "DO \$\$ BEGIN IF NOT EXISTS(SELECT 1 FROM users u JOIN personal_spaces s ON s.user_id=u.id JOIN vaults v ON v.owner_id=u.id WHERE u.id=1 AND v.id=1 AND u.is_active AND NOT u.is_instance_admin) THEN RAISE EXCEPTION 'Backfill divergente'; END IF; END \$\$;"
+          docker exec "$PG_CONTAINER" pg_dump --schema-only --no-owner --no-privileges -U cianita_ci -d cianita_identity_origin > /tmp/identity-origin.sql
+          docker exec "$PG_CONTAINER" pg_dump -Fc --no-owner --no-privileges -U cianita_ci -d cianita_identity_origin > /tmp/identity.dump
+          docker exec "$PG_CONTAINER" createdb -U cianita_ci cianita_identity_restored
+          docker exec -i "$PG_CONTAINER" pg_restore --single-transaction --exit-on-error --no-owner --no-privileges -U cianita_ci -d cianita_identity_restored < /tmp/identity.dump
+          docker exec "$PG_CONTAINER" pg_dump --schema-only --no-owner --no-privileges -U cianita_ci -d cianita_identity_restored > /tmp/identity-restored.sql
+          PYTHONPATH=scripts python3 - <<'PY'
+          from pathlib import Path
+          from backup_schema import migration_digest, schema_digest
+          print("MIGRATIONS_SHA", migration_digest(Path("database/migrations")))
+          for name in ("origin", "restored"):
+              print(name, schema_digest(Path("/tmp/identity-"+name+".sql").read_bytes()))
+          PY
+          diff -u /tmp/identity-origin.sql /tmp/identity-restored.sql || test "$?" = 1
+      - name: Testes unitários da classificação experimental de legado
+        run: vendor/bin/phpunit --testsuite Unit --filter LegacyMigrationPlannerTest
+      - name: Validar padrao PHP para a nova persistencia
+        run: vendor/bin/pint --test -v
+      - name: Testes unitários do contrato experimental de inventário
+        run: vendor/bin/phpunit --testsuite Unit --filter BackupManifestTest
+      - name: Testes unitários da classificação experimental do journal
+        run: vendor/bin/phpunit --testsuite Unit --filter JournalInspectionTest
+      - name: Ensaio isolado de publicação no filesystem Linux
+        run: vendor/bin/phpunit tests/Integration/JournalPublicationProbeTest.php
+      - name: Testes unitários dos papéis de vínculo por cofre
+        run: vendor/bin/phpunit --testsuite Unit --filter VaultMembershipTest
+      - name: Testes unitários das regras candidatas de grupos
+        run: vendor/bin/phpunit --testsuite Unit --filter GroupGovernanceTest
+      - name: Testes unitários da árvore lógica candidata
+        run: vendor/bin/phpunit --testsuite Unit --filter LogicalTreeTest
+      - name: Testes unitários de referência e capacidades candidatas
+        run: vendor/bin/phpunit --testsuite Unit --filter '(NoteReferenceTest|AclCandidateTest)'
+      - name: Testes de revisoes, falhas e autorizacao em PostgreSQL 17
+        run: |
+          cp .env.example .env
+          php artisan key:generate --force
+          php artisan test --filter='(NoteConsistencyTest|VaultAndNoteTest|LegacyMigrationServiceTest|AccountIdentityTest|GroupOperationsTest|FolderOperationsTest|AccessResolverTest|GranularAccessTest)'
+      - name: Busca experimental em PostgreSQL real, ACL e reconstrução
+        env:
+          CIANITA_SEARCH_LAB: '1'
+        run: |
+          vendor/bin/phpunit tests/Integration/SearchPostgresCandidateTest.php
+          vendor/bin/phpunit tests/Integration/SearchCommittedRevocationTest.php
+          vendor/bin/phpunit tests/Integration/GroupOwnershipPostgresTest.php
+          vendor/bin/phpunit tests/Integration/FolderTreePostgresTest.php
+          vendor/bin/phpunit tests/Integration/GranularRevocationPostgresTest.php
+          vendor/bin/phpunit tests/Integration/DocumentIndexLabTest.php
+          vendor/bin/phpunit tests/Integration/NavigationPostgresLabTest.php
+      - name: SIGKILL real e reconciliação em PostgreSQL descartável
+        env:
+          APP_ENV: testing
+          CIANITA_CRASH_TEST: '1'
+        run: |
+          php artisan migrate --force
+          set -o pipefail
+          php tests/probes/crash_notes_process.php | tee /tmp/cianita-journal-probe.log
+          grep -q '^APROVADO: SIGKILL real' /tmp/cianita-journal-probe.log
+
+  preview-sandbox-probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ensaio descartável de fronteiras do sandbox (sem conversor)
+        run: python3 tests/probes/preview_sandbox_probe.py
+
+  pdfjs-probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, intl
+          coverage: none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Ensaio PDF.js pinado em navegador descartável
+        run: python3 tests/probes/pdfjs_probe.py
+
+  docx-probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, intl, dom, fileinfo, zip
+          coverage: none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validar DOCX e converter fixture em sandbox descartável
+        run: python3 tests/probes/docx_probe.py
+
+  xlsx-probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: zip, mbstring, intl
+          coverage: none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --engine-strict --no-audit --no-fund
+      - name: Ensaio XLSX em sandbox descartável e grade no navegador
+        run: python3 tests/probes/xlsx_probe.py
+
+  backup-capture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Preparar configuração e imagem sintéticas
+        run: |
+          python3 scripts/bootstrap.py init
+          docker compose build --build-arg CIANITA_SOURCE_SHA="$(git rev-parse HEAD)" app
+      - name: Captura operacional, falhas e transferência cifrada
+        env:
+          CIANITA_BACKUP_LAB: '1'
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tests/probes/backup_operational_probe.py capture
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: backup-encrypted-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/cianita-backup-transfer/snapshot.cms
+            ${{ runner.temp }}/cianita-backup-transfer/fixture.cms
+          if-no-files-found: error
+          retention-days: 1
+
+  backup-restore:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Gerar destinatário efêmero independente
+        env:
+          CIANITA_BACKUP_LAB: '1'
+        run: python3 tests/probes/backup_operational_probe.py recipient
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: backup-recipient-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/cianita-backup-transfer/recipient.pem
+          if-no-files-found: error
+          retention-days: 1
+      - name: Restore operacional em runner independente e ACL HTTP
+        env:
+          CIANITA_BACKUP_LAB: '1'
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tests/probes/backup_operational_probe.py restore
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: backup-post-migration-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/cianita-backup-transfer/post-snapshot.cms
+            ${{ runner.temp }}/cianita-backup-transfer/post-fixture.cms
+          if-no-files-found: error
+          retention-days: 1
+
+  legacy-post-restore:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Gerar destinatário independente pós-migração
+        env:
+          CIANITA_BACKUP_LAB: '1'
+        run: python3 tests/probes/backup_operational_probe.py recipient
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: backup-post-recipient-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/cianita-backup-transfer/recipient.pem
+          if-no-files-found: error
+          retention-days: 1
+      - name: Restore independente após migração e edição
+        env:
+          CIANITA_BACKUP_LAB: '1'
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tests/probes/backup_operational_probe.py post-restore

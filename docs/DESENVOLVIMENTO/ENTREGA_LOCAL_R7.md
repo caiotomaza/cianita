@@ -1,0 +1,15 @@
+# Entrega local r7 — 13/12/2026
+
+Base: Cianita-Local-r6.zip, SHA-256 2f96f3898ddcbf1392c59ef31f63300f6d3c6c6cf7cb48620a0271bbc61ddd21. Revisão cianita-local-2026-12-13-r7. Sem consulta/alteração GitHub ou intervenção no host do mantenedor. A avaliação visual da r6 pelo mantenedor é a fonte das correções; não é homologação da r6 ou r7.
+
+## Implementação
+
+[Contrato vigente r7](../DESIGN/INTERACOES_R7.md). Geometria de controles com raios 4–8 px e até 12 px para superfícies grandes; preserva avatar circular, cores e estrutura. Administração em Contas (mesmos formulários e autorização), grupos em diálogo compacto com criação recolhível e lista de grupos, foco editorial sem contorno. Autosave com verificação a cada 5000 ms, sem gravação limpa/duplicada, serializado e com versão-base/idempotência; mantém texto novo durante PUT, pausa em falha, conflito e recuperação histórica. Mapa mental em aba própria do cofre, explorador oculto, zoom/pan/filtros/arraste de nó e abertura de notas. Mantém contratos da API, schema, locks, licença, journal e volumes. Nenhum limite de quota implementado.
+
+## Verificação real
+
+ID 2026-12-13_10-11-06__validacao__pacote-local-r7 (America/Fortaleza, UTC−03:00). Node v22.16.0, PHP 8.4.24. 73 testes frontend aprovados; 192 fontes PHP (excluídos templates Blade) passaram no lint. 25 ensaios Chromium aprovados com Vue em harness local, APIs e HTML sintéticos, incluindo 5 segundos reais entre verificações, duas gravações com texto digitado durante resposta lenta, ausência de gravação sem mudanças, HTTP 409 e preservação de rascunho. Também verificadas geometria, navegação, diálogos, aba própria, zoom, filtro, arraste, wikilinks, tema, lixeira e medição. Logs e JSON/capturas de evidência sob .artifacts com ID comum. O harness monta componentes via Vue runtime e compilação de template em documento isolado; não executa Vite, Laravel ou Blade. Dados fictícios, não incluídos no runtime distribuído.
+
+## Limites e riscos
+
+Build de produção, typecheck Vue completo, PHPUnit, Blade compilado, PostgreSQL/Redis/Docker e fluxo de autorização real não executados nesta revisão. Não afirmar homologação. O autosave aumenta a quantidade de revisões, consumo de armazenamento e trabalho do journal; não reduzir retenção nem apagar objetos para compensar. A revisão histórica requer confirmação manual, e rascunho não confirmado permanece somente em memória. Timers de navegador em background podem atrasar. O mapa tem layout calculado e arraste, não simulação física contínua; até 64 notas com escopo integral autorizado. Ativação reconsulta servidor; coordenadas não são persistidas. Administração não concede acesso aos cofres. A interface de grupos mantém as operações existentes, com apresentação revisada, não nova governança. A validação real de permissões, concorrência de duas sessões, backup/restore, importação, acervo e quotas continua pendente. Reversão: restaurar fontes r6 sem mudar banco ou volumes; realizar backup pareado antes de atualizar instância existente. Não usar down -v. Não é release.

@@ -1,0 +1,67 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Cianita: atualizar e iniciar no Windows",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}/INICIAR.ps1"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "Cianita: validar na stack cianita",
+      "type": "process",
+      "command": "python3",
+      "windows": {
+        "command": "python"
+      },
+      "args": [
+        "-B",
+        "scripts/validate_local.py",
+        "--full"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "group": {
+        "kind": "test",
+        "isDefault": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Cianita: diagnóstico de schema de backup (somente leitura)",
+      "type": "process",
+      "command": "docker",
+      "args": [
+        "compose",
+        "-p",
+        "cianita",
+        "-f",
+        "compose.yaml",
+        "-f",
+        "compose.local.yaml",
+        "--profile",
+        "checks",
+        "run",
+        "--rm",
+        "--no-deps",
+        "-T",
+        "probes",
+        "python",
+        "-B",
+        "scripts/backup_schema.py"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    }
+  ]
+}

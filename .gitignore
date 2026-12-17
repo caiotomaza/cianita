@@ -1,21 +1,61 @@
-# the composer package lock file and install directory
-# Commit your application's lock file http://getcomposer.org/doc/01-basic-usage.md#composer-lock-the-lock-file
-# You may choose to ignore a library lock file http://getcomposer.org/doc/02-libraries.md#lock-file
-# /composer.lock
-/fuel/vendor
+# Laravel / PHP
+/vendor/
+/.env
+/.env.*
+!/.env.example
+/bootstrap/cache/*.php
+/storage/*.key
+/storage/logs/*
+!/storage/logs/.gitignore
+/storage/framework/cache/data/*
+!/storage/framework/cache/data/.gitignore
+/database/*.sqlite
+.phpunit.result.cache
+.phpunit-watcher.yml
+/.phpactor.json
 
-# the fuelphp document
-/docs/
+# Vue / Vite
+/node_modules/
+/public/build/
+/public/hot
+/.vite/
+/coverage/
+*.tsbuildinfo
 
-# you may install these packages with `oil package`.
-# http://fuelphp.com/docs/packages/oil/package.html
-# /fuel/packages/auth/
-# /fuel/packages/email/
-# /fuel/packages/oil/
-# /fuel/packages/orm/
-# /fuel/packages/parser/
+# Editors, OS, local artifacts
+.idea/
+/.vscode/*
+!/.vscode/tasks.json
+.DS_Store
+Thumbs.db
+*.log
+/backups/
+/.artifacts/
+/logs/
 
-# dynamically generated files
-/fuel/app/logs/*/*/*
-/fuel/app/cache/*/*
-/fuel/app/config/crypt.php
+# Python laboratory tooling
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Fronteira privada: arquivos de configuração e dados em qualquer nível
+**/.env
+**/.env.*
+!/.env.example
+**/*.key
+**/*.pem
+**/*.p12
+**/*.pfx
+**/*.sqlite*
+**/backups/
+**/.artifacts/
+**/logs/
+# Arquivos públicos são código/assets explicitamente revisados, não uploads.
+/public/*
+!/public/index.php
+!/public/.htaccess
+!/public/robots.txt
+
+# Pacote local Windows; configuração e credenciais jamais versionadas.
+/.cianita-local.json
+/ACESSO_LOCAL.txt

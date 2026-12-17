@@ -1,0 +1,9 @@
+# Contrato r23 — leitura em fluxo, rolagem e navegação
+
+A decisão do mantenedor substitui a centralização da r22 e a edição em caixa com botão Concluir. Em leitura, um clique sobre trecho com intervalo verificado (ou Enter com foco no trecho) abre um campo integrado à tipografia e largura do texto; cresce com conteúdo, sem borda, barra de rolagem própria ou controle de redimensionamento. Indicador lateral discreto de foco; sair do campo ou Ctrl+Enter solicita nova interpretação. A área ativa permanece enquanto aguarda a prévia do mesmo rascunho; não publicar respostas obsoletas. Células simples usam campo dentro da célula. Código cercado de nível superior com corpo e delimitadores verificáveis edita o corpo, preserva cercas e mantém botão Copiar; o botão não aparece em parágrafos. Trechos complexos podem mostrar sintaxe local ou exigir Origem; não converter HTML em Markdown. Não alterar modos contínuo, origem e dividido. Respeitar proteções r20, autosave, versão e ACL.
+
+A página autenticada contém o workspace no viewport; `.document-scroll` e `.library-scroll` possuem rolagens independentes. A região de status invisível é ancorada localmente; não gerar altura da página. Em telas estreitas, a biblioteca aberta ocupa até 40% da altura e o documento usa o restante; outros modos de rolagem locais (tabelas/código, diálogos, abas) permanecem. Os cinco botões usam o mesmo inset de 8 CSS px e gap de 2 px da linha inferior; SVG 18 × 18 e alvos existentes preservados. Sem mudança de dados.
+
+Aceite: nota longa com rolagem independente, foco/célula/código editáveis sem caixa ou lápis, cópia apenas em código, bloqueios preservados, alinhamento de ambas as barras. Ver [entrega r23](../DESENVOLVIMENTO/ENTREGA_LOCAL_R23.md).
+
+**Atualização r24:** o indicador lateral e a rolagem de código seguem [Leitura editorial r24](LEITURA_EDITORIAL_R24.md); demais regras preservadas.

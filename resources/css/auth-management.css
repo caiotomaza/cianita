@@ -1,0 +1,68 @@
+/* Form, management and modal surfaces, shared with the workspace tokens. */
+.login-screen { background: var(--panel-alt); padding: var(--space-24); min-height: 100dvh; grid-template-rows: minmax(min-content, 1fr) auto; row-gap: var(--space-24); }
+.login-card { max-width: 26rem; background: var(--bg); padding: var(--space-32); border-radius: var(--radius-12); border-color: var(--divider); }
+.login-brand { display: flex; align-items: center; gap: var(--space-12); font-size: 1.5rem; font-weight: 700; letter-spacing: -.03em; padding-bottom: var(--space-24); border-bottom: 1px solid var(--divider); }
+.login-intro { margin-top: var(--space-24); }
+.login-card h1 { font-size: var(--type-h2); letter-spacing: -.025em; }
+.login-intro p { margin-block: var(--space-8) 0; }
+.login-form { gap: var(--space-8); margin-top: var(--space-20); }
+.login-form label { font-weight: 550; margin-top: var(--space-8); }
+.login-card input:not([type=checkbox]), .login-card button { min-height: 2.75rem; }
+.login-card input:not([type=checkbox]) { padding-inline: var(--space-12); }
+.login-card button { justify-content: space-between; }
+.login-foot { margin-top: var(--space-24); padding-top: var(--space-16); border-top: 1px solid var(--divider); }
+.login-card .login-remember { display: flex; align-items: center; gap: var(--space-8); margin: 0; min-height: var(--action-height); width: fit-content; cursor: pointer; font-weight: 500; }
+.login-card .login-remember input { flex: none; width: var(--icon-size); height: var(--icon-size); min-width: var(--icon-size); min-height: var(--icon-size); margin: 0; padding: 0; accent-color: var(--accent); cursor: pointer; }
+.login-remember-help { margin: calc(-1 * var(--space-8)) 0 0; }
+.login-links { display: flex; align-items: center; justify-content: center; gap: var(--space-8); align-self: end; }
+.login-links a { display: inline-flex; align-items: center; justify-content: center; width: var(--action-height); height: var(--action-height); border-radius: var(--radius-6); color: var(--muted); text-decoration: none; transition: background-color var(--duration-fast), color var(--duration-fast); }
+.login-links a:hover, .login-links a:focus-visible { color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--bg)); }
+.login-links a:active { background: var(--active); }
+.local-badge { color: var(--muted); display: inline-flex; align-items: center; gap: var(--space-8); font-size: var(--type-small); }
+.local-dot { width: var(--space-8); height: var(--space-8); border-radius: 50%; background: var(--accent); }
+.management-screen { background: var(--panel); }
+.management-header { display: flex; align-items: center; flex-wrap: wrap; border-bottom: 1px solid var(--divider); background: var(--bg); }
+.management-header .brand { color: var(--text); text-decoration: none; }
+.management-header > a:last-child { color: var(--text); margin-inline-start: auto; }
+.account-admin { background: var(--bg); max-width: 64rem; padding: var(--space-32); min-height: calc(100vh - 3.5rem); border-inline: 1px solid var(--divider); }
+.account-admin > h1 { margin-block: var(--space-12); letter-spacing: -.025em; }
+.account-admin > p { max-width: 72ch; line-height: 1.65; color: var(--muted); }
+.account-admin > section { border-top: 1px solid var(--divider); padding-top: var(--space-24); margin-block: var(--space-24); }
+.account-admin > section.management-card { padding: var(--space-24); }
+.account-admin h2 { margin: 0 0 var(--space-12); font-size: var(--type-h3); }
+.account-admin h3 { font-size: var(--type-h4); margin-block: var(--space-12); }
+.account-admin a:not(.button-subtle) { color: var(--accent); text-underline-offset: .2em; }
+.account-admin nav { gap: var(--space-16); }
+.account-record { padding: var(--space-20) 0; }
+.account-record > p { margin-block: var(--space-8); }
+.account-form { max-width: 34rem; }
+.account-form label { font-size: var(--type-small); }
+.account-form input:not([type=checkbox]), .account-form select { min-height: var(--control-size); }
+.account-form fieldset { margin: var(--space-8) 0; }
+.account-form input[type=checkbox] { min-height: 1.125rem; min-width: 1.125rem; accent-color: var(--accent); }
+.account-admin details { padding: var(--space-12) 0; }
+.account-admin summary { cursor: pointer; min-height: var(--control-size); }
+.management-screen button:not([class]) { border: 1px solid var(--border); background: var(--panel); color: var(--text); font-weight: 550; }
+.management-screen .login-form button:not([class]) { background: var(--primary); color: var(--primary-text); border-color: var(--primary); }
+.management-screen .login-form button:not([class]):hover { background: var(--primary-hover); }
+.account-admin [role=status], .account-admin [role=alert] { border: 1px solid currentColor; border-radius: var(--radius-6); padding: var(--space-12) var(--space-16); overflow-wrap: anywhere; }
+.account-admin [role=status] { color: var(--success); }
+.account-admin [role=alert] { color: var(--error); }
+.creation-dialog { width: min(27rem,calc(100% - 2rem)); max-height: calc(100% - 2rem); border: 1px solid var(--border); border-radius: var(--radius-12); background: var(--bg); color: var(--text); padding: var(--space-24); overflow: auto; }
+.creation-dialog[open] { animation: reveal var(--duration-normal) ease-out both; }
+.creation-dialog::backdrop { background: rgba(0,0,0,.55); }
+.creation-dialog h2 { margin: 0; font-size: var(--type-h3); }
+.creation-dialog p { color: var(--muted); line-height: 1.6; }
+.creation-dialog .login-form { margin-top: var(--space-16); }
+.creation-dialog .actions { margin-top: var(--space-16); justify-content: flex-end; }
+.creation-dialog .actions button { margin-top: 0; }
+.creation-dialog .actions .button-subtle { background: var(--panel); color: var(--text); border-color: var(--border); }
+@media (max-width: 56rem) {
+    .login-screen { padding: var(--space-16); }
+    .login-card { padding: var(--space-24); }
+    .account-admin { padding: var(--space-16); border: 0; }
+    .management-header { padding: var(--space-8) var(--space-12); }
+    .management-header > a:last-child { flex: 1 1 100%; margin: 0; }
+    .account-admin .account-form input[type=checkbox] { min-width: var(--space-24); min-height: var(--space-24); }
+}
+@media (prefers-reduced-motion: reduce) { .creation-dialog[open] { animation: none; } }

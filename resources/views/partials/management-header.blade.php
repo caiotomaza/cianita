@@ -1,0 +1,1 @@
+<header class="management-header"><a class="brand" href="/" aria-label="Cianita — voltar à página inicial"><img src="/brand/cianita.svg" width="30" height="30" alt=""><span>Cianita</span></a><span class="header-divider" aria-hidden="true"></span><span class="helper">Gerenciamento</span><a class="button-subtle" href="/">Página inicial</a></header>

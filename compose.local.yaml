@@ -1,0 +1,95 @@
+name: cianita
+services:
+  app:
+    environment:
+      CIANITA_LOCAL_LAB: "1"
+  worker:
+    environment:
+      CIANITA_LOCAL_LAB: "1"
+  scheduler:
+    environment:
+      CIANITA_LOCAL_LAB: "1"
+  checks:
+    image: cianita-checks
+    build: {context: ., target: checks}
+    profiles: ["checks"]
+    working_dir: /app
+    healthcheck: {disable: true}
+    network_mode: none
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    volumes:
+      - ./docs:/app/docs:ro
+      - ./vendor:/app/vendor:ro
+      - ./tests:/app/tests:ro
+      - ./phpunit.xml:/app/phpunit.xml:ro
+      - ./Dockerfile:/app/Dockerfile:ro
+      - ./.dockerignore:/app/.dockerignore:ro
+      - ./compose.yaml:/app/compose.yaml:ro
+      - ./compose.local.yaml:/app/compose.local.yaml:ro
+      - ./scripts:/app/scripts:ro
+      - ./.env.example:/app/.env.example:ro
+      - ./AGENTS.md:/app/AGENTS.md:ro
+      - ./INICIAR.ps1:/app/INICIAR.ps1:ro
+  probes:
+    image: python@sha256:d7b6a37ac99f6b70421289ab39653d5afa3442dbf8da38fe9da1faed005561d8
+    profiles: ["checks"]
+    working_dir: /app
+    healthcheck: {disable: true}
+    network_mode: none
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    volumes:
+      - ./scripts:/app/scripts:ro
+      - ./tests:/app/tests:ro
+      - ./app:/app/app:ro
+      - ./database:/app/database:ro
+      - ./config:/app/config:ro
+      - ./routes:/app/routes:ro
+      - ./lang:/app/lang:ro
+      - ./resources:/app/resources:ro
+      - ./composer.json:/app/composer.json:ro
+      - ./composer.lock:/app/composer.lock:ro
+      - ./package.json:/app/package.json:ro
+      - ./package-lock.json:/app/package-lock.json:ro
+      - ./.env.example:/app/.env.example:ro
+      - ./compose.yaml:/app/compose.yaml:ro
+      - ./compose.local.yaml:/app/compose.local.yaml:ro
+      - ./INICIAR.ps1:/app/INICIAR.ps1:ro
+      - ./.vscode/tasks.json:/app/.vscode/tasks.json:ro
+  operation:
+    profiles: ["operation"]
+    image: cianita:local
+    env_file: .env
+    environment:
+      APP_DEBUG: "false"
+    networks: [backend]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+  pg-check:
+    profiles: ["checks"]
+    image: postgres:17-alpine@sha256:a77aa70e641402a21411b92b721c58d10f23b50ae5fdd2333efd22d166e1e5f7
+    networks: [verification]
+    tmpfs: [/var/lib/postgresql/data]
+    environment:
+      POSTGRES_DB: synthetic
+  php-check:
+    profiles: ["checks"]
+    image: cianita-checks
+    networks: [verification]
+    healthcheck: {disable: true}
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      DB_CONNECTION: pgsql
+      DB_HOST: cianita-pg-check
+      DB_PORT: "5432"
+      DB_DATABASE: synthetic
+      DB_USERNAME: postgres
+    volumes:
+      - ./vendor:/app/vendor:ro
+      - ./tests:/app/tests:ro
+      - ./phpunit.xml:/app/phpunit.xml:ro
+networks:
+  verification:
+    internal: true
